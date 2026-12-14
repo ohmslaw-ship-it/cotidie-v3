@@ -1,7 +1,10 @@
 use rusqlite::{Connection, Result};
 use std::path::Path;
 
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/001_metadata.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/001_metadata.sql"),
+    include_str!("../migrations/002_notes.sql"),
+];
 
 pub fn initialize(path: &Path) -> Result<()> {
     migrate(&mut Connection::open(path)?)
@@ -25,6 +28,24 @@ fn migrate(db: &mut Connection) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn failed_upgrade_rolls_back() -> Result<()> {
+        let mut db = Connection::open_in_memory()?;
+        db.execute_batch(
+            "CREATE TABLE notes(existing TEXT); INSERT INTO notes VALUES ('preserved');",
+        )?;
+        assert!(migrate(&mut db).is_err());
+        assert_eq!(
+            db.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0))?,
+            0
+        );
+        assert_eq!(
+            db.query_row("SELECT existing FROM notes", [], |r| r.get::<_, String>(0))?,
+            "preserved"
+        );
+        assert!(!db.table_exists(None, "schema_migrations")?);
+        Ok(())
+    }
     #[test]
     fn repeatable_and_rejects_newer_schema() -> Result<()> {
         let mut db = Connection::open_in_memory()?;

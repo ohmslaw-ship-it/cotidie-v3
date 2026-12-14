@@ -1,6 +1,6 @@
 # cotidie
 
-Windows-first notes and journal workspace built with Tauri 2, React and TypeScript. This foundation includes the desktop shell and Home dashboard. Writing and protected storage are pending. Development uses labeled sample records.
+Windows-first notes and journal workspace built with Tauri 2, React and TypeScript. The Windows app includes Home and [Notes](docs/NOTES.md). Note content is encrypted with Windows DPAPI for the current account. There is no in-app recovery for lost account keys. Browser development uses temporary sample data.
 
 ## Launch on Windows
 

@@ -3,11 +3,11 @@
 ## Confirmed by the owner
 
 - SQLite only. No mirrored Markdown directory or sync conflicts.
-- Password protection or encryption is required from launch. The review build accepts no personal writing. Its metadata database has no encryption or password protection.
+- The initial release requires protection for personal writing. The foundation stored only migration metadata.
 - Offer close to tray. The foundation uses a session-only tray checkbox with ordinary exit by default. Persist the preference when Settings exists.
 - Plan for a future commercial product. The local identifier `local.cotidie.foundation` is provisional. Choose a publisher-controlled identifier and migration path before distributing builds. Review licensing, signing, updates and installer assets first. The Windows generic application icon is a temporary OS resource for the executable and tray.
 
-## Engineering choices
+## Foundation engineering choices (historical)
 
 - Keep browser preview and desktop development on separate loopback ports with independent Vite caches. Use an exact release path in the Windows launcher to avoid resolving a different installed copy. Allow normal window operation if tray creation fails.
 
@@ -17,6 +17,17 @@
 - Defer TipTap until the editor model is approved. Defer Zustand until shared state warrants it. Current state is small and component-owned.
 - The light theme and Monday week start are review defaults. Development data is visibly labeled. Release shows empty lists. No false unread dot is drawn.
 
-## Pending product decisions
+## Notes • December 15, 2026
 
-Before content migrations decide between a password gate and encrypted data at rest, recovery expectations, one entry per day versus multiple entries versus daily sections, and conventional rich text versus Markdown-first versus blocks. Before organization and appearance work decide whether tags or folders lead and whether dark mode ships initially.
+The owner approved Notes and its shared infrastructure. Journal remains paused until Notes review.
+
+- Use Windows user-scoped DPAPI, with no separate password and no in-app recovery after account key loss. The SQLite file contains protected payloads and visible structural metadata. See [Notes](NOTES.md).
+- Use TipTap 3 rich text with JSON documents. It supplies the ProseMirror schema, commands, keyboard bindings and history required by Notes and future Journal work. Consider a dedicated Markdown mode later.
+- Include embedded images and files now. Store media inside the protected document for transactional copying and restoration. Bound sizes to limit memory use and repeated serialization.
+- Include tags, notebooks and folders. The review implementation uses names on each note and one folder level per notebook. Tags are shared through normalized names. A future catalog can migrate these values without changing editor documents.
+- Delete moves to recoverable Trash. No permanent purge is enabled. Focus mode ships now. Plan multiple tabs for a future phase.
+- Preserve the existing shell and text-only wordmark. Use a local check indicator and no cloud icon.
+
+## Pending
+
+Review Notes before starting Journal. Journal cardinality, dark mode timing, backups and commercial distribution details remain open.

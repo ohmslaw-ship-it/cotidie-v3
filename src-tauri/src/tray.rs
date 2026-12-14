@@ -23,9 +23,10 @@ pub fn menu_action(app: &tauri::AppHandle, event: MenuEvent, option: &CheckMenuI
         "quit" => {
             // Let the main window finish normal WebView2 and state cleanup.
             if let Some(window) = app.get_webview_window("main") {
-                if option.set_checked(false).is_ok() && window.close().is_ok() {
-                    return;
+                if option.set_checked(false).is_err() || window.close().is_err() {
+                    let _ = window.show();
                 }
+                return;
             }
             app.exit(0);
         }
@@ -59,6 +60,12 @@ pub fn install(
     let close_to_tray = option.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { api, .. } = event {
+            if target
+                .try_state::<std::sync::atomic::AtomicBool>()
+                .is_some_and(|s| s.load(std::sync::atomic::Ordering::Acquire))
+            {
+                return;
+            }
             if close_to_tray.is_checked().unwrap_or(false) && target.hide().is_ok() {
                 api.prevent_close();
             }

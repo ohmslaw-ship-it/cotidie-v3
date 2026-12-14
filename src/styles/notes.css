@@ -1,0 +1,514 @@
+.workspace {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.writing-main {
+  padding: 4px 10px 6px 16px;
+  overflow: hidden;
+}
+.writing {
+  display: flex;
+  gap: 7px;
+  height: 100%;
+  min-height: 0;
+}
+.writing .card {
+  min-width: 0;
+  background: color-mix(in srgb, var(--color-surface) 64%, transparent);
+}
+.writing .collection {
+  width: clamp(328px, 27vw, 420px);
+  flex: none;
+  padding: var(--pad) 12px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.collection header {
+  padding: 0 4px;
+  gap: 6px;
+}
+.collection header > div {
+  flex: 1;
+}
+.collection h1 {
+  font-size: clamp(23px, 1.8vw, 31px);
+}
+.collection header small {
+  font-size: 0.94em;
+}
+.writing .new-note {
+  background: var(--color-accent);
+  color: var(--color-light);
+  padding: 10px 14px;
+  gap: 8px;
+  font-weight: 550;
+}
+.writing .new-note:hover {
+  background: var(--color-deep);
+}
+.tools,
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: var(--text-caption);
+}
+.tools > *,
+.filters select,
+.field,
+.tags input {
+  border: var(--stroke);
+  border-radius: var(--radius-control);
+  padding: 8px;
+  min-width: 0;
+}
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.tools input {
+  min-width: 0;
+  width: 100%;
+  outline: none;
+}
+.tools label:focus-within {
+  outline: 2px solid var(--color-accent);
+}
+.tools select {
+  width: 42%;
+  font-size: 0.96em;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin-top: 0;
+}
+.rows {
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1;
+  min-height: 120px;
+}
+.note-row {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 13px 12px;
+  border-bottom: var(--stroke);
+  outline-offset: -2px;
+}
+.note-row > svg {
+  margin-top: 3px;
+  color: var(--color-deep);
+  width: 1.12em;
+}
+.note-row > svg:first-child {
+  width: 1.55em;
+  height: 1.55em;
+  margin-top: 7px;
+}
+.note-row[aria-current],
+.tools button[aria-pressed='true'],
+.format button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-sage) 50%, transparent);
+  border-radius: var(--radius-control);
+  border-color: transparent;
+}
+.note-row .preview {
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  margin: 2px -18px 8px 0;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--text-caption);
+  color: var(--color-deep);
+}
+.note-row .chips {
+  margin-right: -24px;
+  font-size: 0.76em;
+}
+.chips > span,
+.tags > button {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--color-sage) 55%, transparent);
+  padding: 2px 9px;
+}
+.chips small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.writing .document {
+  flex: 1;
+  overflow: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  padding: 16px clamp(18px, 2vw, 32px);
+  container-type: inline-size;
+}
+.blank,
+.quiet {
+  color: var(--color-muted);
+  text-align: center;
+  padding: 30px 10px;
+}
+.blank {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: 100%;
+}
+.blank svg {
+  width: 38px;
+  height: 38px;
+  color: var(--color-accent);
+}
+.document-head,
+.save,
+.format,
+.format > div,
+.tags form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.document-head {
+  font-size: 0.93em;
+  min-width: 0;
+}
+.document-head > button:first-child,
+.document-head > button[aria-pressed] {
+  color: var(--color-deep);
+}
+.document-head .button,
+.document-head summary {
+  padding: 6px;
+}
+.document-head summary {
+  list-style: none;
+  cursor: pointer;
+}
+.document-head details {
+  position: relative;
+}
+.pop {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 6;
+  padding: 6px;
+  background: var(--color-surface);
+  border: var(--stroke);
+  border-radius: var(--radius-control);
+  min-width: 154px;
+  box-shadow: 0 6px 18px var(--color-hover);
+}
+.pop button {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  padding: 10px;
+}
+.danger,
+.save button {
+  color: var(--color-error);
+}
+.save {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.note-title {
+  font-weight: 680;
+  font-size: clamp(28px, 4.6cqw, 42px);
+  letter-spacing: -0.035em;
+  width: 100%;
+  margin: 10px 0 8px;
+  outline-offset: 4px;
+  text-overflow: ellipsis;
+}
+.note-title:focus {
+  outline: none;
+}
+.tags {
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  font-size: 0.91em;
+  gap: 10px;
+}
+.tags > button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 4px 12px;
+}
+.tags > button.button {
+  background: transparent;
+  border: var(--stroke);
+  gap: 6px;
+}
+.tags svg {
+  display: inline;
+  width: 1em;
+  height: 1em;
+  margin-left: 4px;
+}
+.tags button:hover {
+  background: var(--color-sage);
+}
+.field {
+  display: block;
+  margin: 6px 0 14px;
+  width: 100%;
+}
+.format {
+  border: var(--stroke);
+  border-radius: var(--radius-control);
+  padding: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  background: var(--color-surface);
+  position: sticky;
+  top: -18px;
+  z-index: 2;
+  font-size: clamp(13px, 1.7cqw, 16px);
+}
+.format > div {
+  gap: 1px;
+  border-left: var(--stroke);
+  padding-left: 5px;
+}
+.format select {
+  font-size: 0.9em;
+  padding: 4px;
+}
+.format button {
+  padding: 6px;
+  border-radius: 6px;
+}
+.format svg {
+  width: 1.22em;
+  height: 1.22em;
+  stroke-width: 2;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.paper {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+.paper .tiptap {
+  padding: 20px 10px 28vh;
+  min-height: 45vh;
+  outline: none;
+  font-size: clamp(15px, 1.14vw, 19px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.tiptap p {
+  margin-bottom: 0.75em;
+}
+.tiptap > p:only-child:has(> br:only-child)::before {
+  content: 'Start writing…';
+  float: left;
+  height: 0;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.tiptap :is(h1, h2, h3) {
+  font-weight: 680;
+  color: var(--color-deep);
+  margin: 0.8em 0 0.3em;
+  line-height: 1.28;
+}
+.tiptap h1 {
+  font-size: 1.85em;
+}
+.tiptap h2 {
+  font-size: 1.44em;
+}
+.tiptap h3 {
+  font-size: 1.18em;
+}
+.tiptap > :first-child {
+  margin-top: 0;
+}
+.tiptap ol,
+.tiptap ul {
+  padding-left: 1.7em;
+  list-style: disc;
+  margin-bottom: 0.7em;
+}
+.tiptap ol {
+  list-style: decimal;
+}
+.tiptap li p,
+.tiptap li :is(ol, ul) {
+  margin: 0;
+}
+.tiptap ul[data-type='taskList'] {
+  list-style: none;
+  padding: 0;
+}
+.tiptap ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 11px;
+  align-items: start;
+}
+.tiptap li > div {
+  flex: 1;
+  min-width: 0;
+}
+input[type='checkbox'] {
+  accent-color: var(--color-accent);
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+.tiptap blockquote {
+  border-left: 3px solid var(--color-bar);
+  color: var(--color-secondary);
+  padding-left: 16px;
+}
+.tiptap pre,
+.tiptap code {
+  background: var(--color-sidebar);
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+.tiptap pre {
+  white-space: pre-wrap;
+  padding: 14px;
+  margin-bottom: 1em;
+}
+.tiptap a {
+  color: var(--color-deep);
+  text-decoration: underline;
+}
+.tiptap img,
+.attachment {
+  display: block;
+  max-width: 100%;
+  margin: 1em 0;
+  border-radius: var(--radius-control);
+}
+.attachment {
+  background: var(--color-sidebar);
+  padding: 10px;
+}
+.tiptap .ProseMirror-selectednode {
+  outline: 2px solid var(--color-accent);
+}
+.shell.focused {
+  grid-template-columns: 1fr;
+}
+.focused .sidebar,
+.focused .toolbar {
+  display: none;
+}
+.focused .workspace {
+  grid-template-rows: 100%;
+}
+.focused main {
+  padding: 0;
+}
+.focused .writing .document {
+  padding-inline: max(6vw, (100vw - 1050px)/2);
+}
+@container (max-width:660px) {
+  .format {
+    justify-content: flex-start;
+  }
+  .document-head {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .save {
+    font-size: 12px;
+  }
+  .format [role='tooltip'] {
+    right: auto;
+    left: 0;
+  }
+  .format > div:nth-last-child(-n + 3) [role='tooltip'] {
+    right: 0;
+    left: auto;
+  }
+}
+@media (max-width: 960px) {
+  .writing .collection {
+    width: 280px;
+    padding: 14px 8px;
+  }
+  .collection .new-note {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .tools {
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .tools select {
+    width: 100%;
+  }
+  .writing-main {
+    padding: 0 4px;
+  }
+  .writing .document {
+    padding-inline: 12px;
+  }
+  .note-row {
+    padding: 10px 6px;
+  }
+}
+
+.tools label input::placeholder {
+  color: var(--color-secondary);
+}
+.format .tooltip:not(:hover, :focus-within) [role='tooltip'] {
+  display: none;
+}
+.writing.hide-list .collection {
+  display: none;
+}
+.save-error {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10;
+  background: var(--color-surface);
+  border: 1px solid var(--color-error);
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  color: var(--color-error);
+  white-space: normal;
+}
+.save-error button {
+  margin-left: 8px;
+}
+@media (min-width: 961px) and (max-width: 1400px) {
+  .tools {
+    gap: 5px;
+  }
+  .tools select {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}

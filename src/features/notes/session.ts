@@ -1,0 +1,185 @@
+import type { Node } from '@tiptap/pm/model'
+import { Autosave, type SaveState } from '../../components/editor/autosave'
+import type { JSONContent } from '@tiptap/core'
+const editorModel = () => import('../../components/editor/document')
+import { repository, type Note, type Repository } from '../../repositories/notes'
+import type { Workspace } from '../../types/workspace'
+
+type Draft = { note: Note; doc: Node }
+type State = { notes: Note[]; draft?: Draft; status: SaveState; error?: string; busy: boolean }
+export class Session {
+  private state: State
+  private listeners = new Set<() => void>()
+  private imports = new Set<Promise<void>>()
+  track = (work: Promise<void>) => {
+    this.imports.add(work)
+    void work.finally(() => this.imports.delete(work))
+  }
+  private queue = Promise.resolve()
+  private recover = false
+  private saver = new Autosave<Draft>(
+    async (draft) => {
+      const { serialize } = await editorModel()
+      const { content, text } = serialize(draft.doc)
+      if (this.recover) {
+        const now = Date.now()
+        const note = await this.commit(
+          {
+            ...draft.note,
+            id: crypto.randomUUID(),
+            revision: 0,
+            created: now,
+            modified: now,
+            text,
+          },
+          content,
+        )
+        this.set({ draft: { note, doc: draft.doc } })
+        return
+      }
+      const latest = this.state.notes.find((n) => n.id === draft.note.id)
+      if (!latest) throw Error()
+      const note = await this.commit({ ...draft.note, text, revision: latest.revision }, content)
+      if (this.state.draft === draft) this.set({ draft: { ...draft, note } })
+    },
+    (status) => {
+      if (this.state.status !== status) this.set({ status })
+    },
+  )
+  constructor(
+    data: Workspace,
+    private repo: Repository | undefined = repository(data.items),
+  ) {
+    this.state = {
+      status: 'saved',
+      busy: false,
+      notes:
+        data.notes ??
+        data.items
+          .filter((i) => i.kind === 'Notes')
+          .map((i) => ({
+            id: i.id,
+            title: i.title,
+            created: i.created,
+            modified: i.modified,
+            revision: 1,
+            tags: i.tags,
+            favorite: !!i.favorite,
+            text: i.preview,
+            status: 'active',
+            notebook: '',
+            folder: '',
+          })),
+    }
+  }
+  snapshot = () => this.state
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn)
+    return () => {
+      this.listeners.delete(fn)
+    }
+  }
+  private set(patch: Partial<State>) {
+    this.state = { ...this.state, ...patch }
+    this.listeners.forEach((fn) => fn())
+  }
+  private async commit(note: Note, content: JSONContent) {
+    if (!this.repo) throw Error()
+    const revision = await this.repo.save(note, content)
+    const saved = { ...note, revision }
+    this.set({ notes: [saved, ...this.state.notes.filter((n) => n.id !== note.id)] })
+    return saved
+  }
+  edit = (
+    changes: Partial<Pick<Note, 'title' | 'favorite' | 'tags' | 'notebook' | 'folder'>>,
+    doc?: Node,
+  ) => {
+    const current = this.state.draft
+    if (!current || (this.state.busy && !this.imports.size) || current.note.status !== 'active')
+      return
+    const draft = {
+      note: { ...current.note, ...changes, modified: Math.max(current.note.created, Date.now()) },
+      doc: doc ?? current.doc,
+    }
+    if (doc && this.state.status === 'saving') this.state = { ...this.state, draft }
+    else this.set({ draft })
+    this.saver.change(draft)
+  }
+  flush = async () => {
+    if (this.imports.size) await Promise.all(this.imports)
+    return this.saver.flush()
+  }
+  saveCopy = () => {
+    if (this.state.status !== 'failed' || this.state.busy) return
+    this.recover = true
+    void this.run(() => undefined).finally(() => {
+      this.recover = false
+    })
+  }
+  dismiss = () => this.set({ error: undefined })
+  report = (error: string) => this.set({ error })
+  // Serialize switches, lifecycle actions and close behind the latest save.
+  run = (task: () => Promise<void> | void, onFailure?: () => void) => {
+    this.set({ busy: true, error: undefined })
+    const next = this.queue.then(async () => {
+      try {
+        if (await this.flush()) await task()
+        else onFailure?.()
+      } catch {
+        this.report(
+          this.repo
+            ? 'Could not complete that action. Check storage or reopen the workspace if the note changed elsewhere.'
+            : 'Open the Windows app to work with notes.',
+        )
+        onFailure?.()
+      } finally {
+        if (this.queue === next) this.set({ busy: false })
+      }
+    })
+    this.queue = next
+    return next
+  }
+  open = async (id: string) => {
+    const note = this.state.notes.find((n) => n.id === id)
+    if (!note || !this.repo) throw Error()
+    if (this.state.draft?.note.id === id) return
+    const { validate } = await editorModel()
+    const doc = validate(await this.repo.read(note))
+    this.set({ draft: { note, doc }, status: 'saved' })
+  }
+  clear = () => this.set({ draft: undefined })
+  create = async (copy = false, notebook = '', folder = '') => {
+    const { blank, validate, serialize } = await editorModel()
+    const source = copy ? this.state.draft : undefined
+    const doc = source?.doc ?? validate(blank)
+    const { content, text } = serialize(doc)
+    const now = Date.now()
+    const note = await this.commit(
+      {
+        id: crypto.randomUUID(),
+        revision: 0,
+        title: source ? ((source.note.title || 'Untitled') + ' (copy)').slice(0, 400) : '',
+        text,
+        created: now,
+        modified: now,
+        status: 'active',
+        favorite: false,
+        tags: source?.note.tags ?? [],
+        notebook: source?.note.notebook ?? notebook,
+        folder: source?.note.folder ?? folder,
+      },
+      content,
+    )
+    this.set({ draft: { note, doc }, status: 'saved' })
+  }
+  move = async (status: Note['status']) => {
+    const current = this.state.draft
+    if (!current) return
+    const { doc, note } = current
+    await this.commit(
+      { ...note, status, modified: Math.max(Date.now(), note.created) },
+      doc.toJSON(),
+    )
+    this.clear()
+  }
+}

@@ -1,7 +1,25 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod notes;
+mod protection;
 mod storage;
 mod tray;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
+
+#[tauri::command]
+fn editor_ready(ready: tauri::State<AtomicBool>) {
+    ready.store(true, Ordering::Release)
+}
+
+#[tauri::command]
+fn finish_close(window: tauri::WebviewWindow) -> Result<(), String> {
+    if let Some(option) = window.try_state::<tauri::menu::CheckMenuItem<tauri::Wry>>() {
+        if option.is_checked().unwrap_or(false) && window.hide().is_ok() {
+            return Ok(());
+        }
+    }
+    window.destroy().map_err(|_| "Cannot close window.".into())
+}
 
 #[tauri::command]
 fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
@@ -15,17 +33,43 @@ fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
     })
 }
 
-fn main() {
+pub fn builder() -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
         .plugin(tray::window_state())
         .setup(|app| {
             // An unavailable notification area must not prevent opening the workspace.
-            if let Err(error) = tray::install(app) {
-                eprintln!("Tray unavailable, using standard close behavior: {error}");
+            match tray::install(app) {
+                Ok(option) => {
+                    app.manage(option);
+                }
+                Err(error) => {
+                    eprintln!("Tray unavailable, using standard close behavior: {error}");
+                }
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![initialize_storage])
+        .manage(AtomicBool::new(false))
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.state::<AtomicBool>().load(Ordering::Acquire) {
+                    api.prevent_close();
+                    if let Some(main) = window.get_webview_window("main") {
+                        let _ = main.eval("window.dispatchEvent(new Event('cotidie-close'))");
+                    }
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            initialize_storage,
+            notes::list_notes,
+            notes::read_note,
+            notes::save_note,
+            editor_ready,
+            finish_close
+        ])
+}
+fn main() {
+    builder()
         .run(tauri::generate_context!())
         .expect("Unable to start cotidie desktop runtime");
 }

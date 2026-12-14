@@ -1,6 +1,7 @@
 @import 'tailwindcss' source('../');
 @import './shell.css';
 @import './home.css';
+@import './notes.css';
 
 @theme {
   --color-canvas: #f8f6f4;

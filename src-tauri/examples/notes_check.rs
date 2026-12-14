@@ -1,0 +1,99 @@
+//! Two real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+#[allow(dead_code)]
+#[path = "../src/main.rs"]
+mod desktop;
+use std::{process::Command, thread, time::Duration};
+use tauri::Manager;
+
+fn main() {
+    let args: Vec<_> = std::env::args().collect();
+    if args.len() == 1 {
+        let id = format!("local.cotidie.notescheck.p{}", std::process::id());
+        for phase in ["create", "restart"] {
+            let status = Command::new(&args[0]).args([phase, &id]).status().unwrap();
+            assert!(status.success(), "failed {phase}");
+            println!("PASS {phase}");
+        }
+        return;
+    }
+    let mut context = tauri::generate_context!();
+    assert!(args[2].starts_with("local.cotidie.notescheck."));
+    context.config_mut().identifier = args[2].clone();
+    let tray_check = args[1] == "restart";
+    let script = if args[1] == "create" {
+        r#"
+ document.querySelector('.action.primary').click()
+ const title=await find('.note-title')
+ const editor=await find('.tiptap')
+ editor.focus()
+ document.execCommand('insertText',false,'Restart check')
+ const input=await find('.document input[type=file]')
+ const files=new DataTransfer()
+ files.items.add(new File(['Disposable'],'sample.txt'))
+ input.files=files.files
+ input.dispatchEvent(new Event('change',{bubbles:true}))
+ await find('.tiptap a[download]')
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(title,'Disposable note')
+ title.dispatchEvent(new Event('input',{bubbles:true}))
+ "#
+    } else {
+        r#"
+ const entry=await find('.highlights.notes .entry')
+ if(!entry.textContent.includes('Disposable note'))throw Error()
+ entry.click()
+ const editor=await find('.tiptap')
+ if(!editor.textContent.includes('Restart check')||!editor.querySelector('a[download="sample.txt"]'))throw Error()
+ "#
+    };
+    let app = desktop::builder().build(context).unwrap();
+    let handle = app.handle().clone();
+    thread::spawn(move || {
+        let window = loop {
+            if let Some(window) = handle.get_webview_window("main") {
+                break window;
+            }
+            thread::sleep(Duration::from_millis(20))
+        };
+        for _ in 0..400 {
+            if window
+                .state::<std::sync::atomic::AtomicBool>()
+                .load(std::sync::atomic::Ordering::Acquire)
+            {
+                break;
+            }
+            thread::sleep(Duration::from_millis(50))
+        }
+        window.eval(format!(r#"(async()=>{{
+ async function find(selector){{while(!document.querySelector(selector))await new Promise(r=>setTimeout(r,15));return document.querySelector(selector)}}
+ await find('.home')
+ {script}
+ history.replaceState(null,'','#check-complete')
+ }})()"#)).unwrap();
+        for _ in 0..400 {
+            if window.url().unwrap().fragment() == Some("check-complete") {
+                if tray_check {
+                    let option = handle.state::<tauri::menu::CheckMenuItem<tauri::Wry>>();
+                    option.set_checked(true).unwrap();
+                    window.close().unwrap();
+                    for _ in 0..200 {
+                        if !window.is_visible().unwrap() {
+                            break;
+                        }
+                        thread::sleep(Duration::from_millis(25));
+                    }
+                    assert!(!window.is_visible().unwrap());
+                    option.set_checked(false).unwrap();
+                }
+                window.close().unwrap();
+                return;
+            }
+            thread::sleep(Duration::from_millis(25))
+        }
+        std::process::exit(3)
+    });
+    thread::spawn(|| {
+        thread::sleep(Duration::from_secs(40));
+        std::process::exit(2)
+    });
+    std::process::exit(app.run_return(|_, _| {}))
+}

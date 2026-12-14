@@ -1,0 +1,39 @@
+# Notes review
+
+Use the Windows executable for persistent writing. Browser development stores changes in memory until refresh. The browser production build has no writable repository.
+
+## Everyday use
+
+- Choose New Note on Home or in Notes. A blank note is created immediately. Enter a title, then press Enter to write. Changes save locally after 550 ms without edits. Switching notes, leaving Notes, closing the window and quitting from the tray wait for pending saves.
+- Use the star to add or remove a favorite. Use Add tag and press Enter to assign a tag. Select a tag chip to remove it. Tags are normalized to lowercase.
+- Choose Move to… in the note menu. Enter or select a notebook and optionally one folder inside it. Clear the notebook to return to unfiled notes. Names exist while used by notes. There is no separate tree of empty folders. Filter by notebook, folder, tag and favorites. Local search includes organization names. Global search covers titles, text and tags.
+- Archive keeps a read-only copy in Archive. Delete moves the note to Archive → Trash. Restore returns either kind to Notes, including its tags, location and favorite. There is no automatic purge or permanent delete. Weekly counts cover active notes created since local Monday.
+- Use Insert image for PNG, JPEG, GIF and WebP. Attach file embeds other files as downloadable content. Each file may be up to 8 MiB, with 12 MiB total per note. Select media and use Delete or Backspace to remove it. Downloaded copies leave the protected database. Web links accept HTTP and HTTPS. Use Edit link to inspect or change an address. The editor does not navigate to external sites.
+- Collapse the list for more space. Focus mode also hides the shell. Escape exits focus mode.
+
+## Keyboard
+
+| Keys                      | Action                                               |
+| ------------------------- | ---------------------------------------------------- |
+| Ctrl+N                    | Create and open a note                               |
+| Ctrl+S                    | Flush pending note edits                             |
+| Ctrl+K                    | Focus global search, leaving focus mode if necessary |
+| Up / Down, Home / End     | Move focus within the collection                     |
+| Enter / Space             | Open the focused row                                 |
+| Ctrl+B / I / U            | Bold, italic or underline in the body                |
+| Ctrl+Shift+S              | Strikethrough                                        |
+| Ctrl+Alt+1 / 2 / 3        | Heading level                                        |
+| Ctrl+Shift+7 / 8 / 9      | Numbered, bulleted or task list                      |
+| Ctrl+Shift+B / Ctrl+Alt+C | Quote or code block                                  |
+| Ctrl+Z / Ctrl+Shift+Z     | Undo or redo in the current editor                   |
+| Tab / Shift+Tab           | Nest or unnest supported list items                  |
+
+## Storage and recovery
+
+Windows DPAPI protects note payloads under the signed-in Windows account. No separate app password or lock is provided. An unlocked session can read notes. SQLite schema, random IDs, revisions, row counts and approximate payload lengths remain visible. Account key loss may make notes unreadable permanently. There is no in-app key recovery, backup or export yet. A copy of the database alone is insufficient for portable recovery.
+
+On save failure, keep the window open and retry. Save as copy creates a separate record if another process changed the original. Reopen the app to refresh external changes. Remove large content if necessary. The encoded summary and body are limited to 8 and 24 MiB respectively. Neither retry nor duplication can resolve a full disk. Forced termination, power loss or a renderer crash can lose changes since the last successful write.
+
+## Extension points
+
+Journal, daily pages and templates can mount DocumentEditor with a document key, validated content, edit callback and import tracker. Give each independent editor its own Autosave and lifecycle owner. Tabs and split views need per-document coordination before concurrent editing. Add future node types, internal references and backlinks through the extension list and validator. Use serialization boundaries for Markdown or export. Revisions guard writes and do not provide version history. Future history or external media storage needs its own tested migration.

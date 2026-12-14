@@ -7,7 +7,7 @@ export function matches(items: readonly Item[], text: string) {
   const query = text.trim().toLowerCase()
   return query
     ? items.filter((item) =>
-        [item.title, item.preview, ...item.tags].some((value) =>
+        [item.title, item.text ?? item.preview, ...item.tags].some((value) =>
           value.toLowerCase().includes(query),
         ),
       )
@@ -83,7 +83,7 @@ export function Search({ items, open }: { items: readonly Item[]; open: (item: I
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => select(item)}
           >
-            {item.title}
+            <span className="truncate">{item.title}</span>
             <small>{item.kind}</small>
           </li>
         ))}

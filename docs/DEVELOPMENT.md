@@ -11,7 +11,7 @@ npm.cmd run desktop
 
 Desktop starts its own Vite server at 127.0.0.1 port 1421. Use `npm.cmd start` for a browser preview at [127.0.0.1:5173](http://127.0.0.1:5173/) or the next free port printed by Vite. These commands use separate cache directories so both can run together. Use the printed HTTP URL. Opening index.html from disk does not compile TypeScript.
 
-If Vite reports a command lock, check the listed PID and URL before restarting that project server. A server running inside a sandbox can hold the lock while remaining unreachable from the desktop. Start the preview in the desktop's network environment. Set `$env:VITE_EMPTY = '1'` before starting development to hide sample records. Production excludes the fixture module.
+If Vite reports a command lock, check the listed PID and URL before restarting that project server. A server running inside a sandbox can hold the lock while remaining unreachable from the desktop. Start the preview in the desktop's network environment. Set `$env:VITE_EMPTY = '1'` before starting development to hide sample records. Browser edits are temporary. The desktop development runtime uses the Windows database and excludes fixtures, as does production. Use the isolated native check for disposable records.
 
 ## Checks
 
@@ -31,6 +31,7 @@ cargo fmt --check
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 cargo run --locked --example window_check
+cargo run --locked --features custom-protocol --example notes_check
 Pop-Location
 npm.cmd run build:desktop
 .\src-tauri\target\release\cotidie.exe
@@ -44,4 +45,6 @@ The window_check example opens three short-lived Windows processes under a separ
 
 Check the release Home for empty lists, zero counts and no sample label. Check development with Ctrl+K, arrow keys, Escape, route links, prompt refresh and Write in Journal. Check keyboard focus and narrow panes. Compare 1366×768 and 1920×1080 with the reference and inspect 4K at display scaling.
 
-Resize and restart. Verify geometry, minimize, maximize and restore. Enable Close to tray this session from the tray menu, close, select Show cotidie and then Quit. Confirm ordinary close exits on a fresh launch. Verify migration metadata in `%LOCALAPPDATA%\local.cotidie.foundation\cotidie.sqlite3`. Do not put personal writing in this unprotected build.
+Resize and restart. Verify geometry, minimize, maximize and restore. Enable Close to tray this session from the tray menu, close, select Show cotidie and then Quit. Confirm ordinary close exits on a fresh launch. Verify migration metadata in `%LOCALAPPDATA%\local.cotidie.foundation\cotidie.sqlite3`. The notes_check example uses a separate local.cotidie.notescheck profile and embedded dist assets. It creates disposable text and a file attachment, closes after a title change, relaunches to verify all three, then tests hiding and closing. Rebuild the frontend before running it.
+
+For browser smoke testing, create a note from Home, format text, insert a checklist, toggle a task, add a tag and favorite, then use Move to assign a notebook and folder. Check local filters and global search. Duplicate and delete the copy, then open Archive → Trash and restore. Verify that editor undo stays within one document. Check media insertion, download, long text, focus mode and layout at 760, 1024, 1366, 1672 and 1920 pixels. Never use personal text for browser tests.

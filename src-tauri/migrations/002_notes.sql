@@ -1,0 +1,6 @@
+CREATE TABLE notes (
+ id TEXT PRIMARY KEY NOT NULL,
+ revision INTEGER NOT NULL CHECK(revision > 0),
+ summary BLOB NOT NULL,
+ document BLOB NOT NULL
+) STRICT;
