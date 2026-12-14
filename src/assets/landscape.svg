@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 208" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="white"/></linearGradient>
+ <mask id="edge"><rect width="680" height="208" fill="url(#fade)"/></mask>
+ <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#a1aca6"/><stop offset="1" stop-color="#eeede8"/></linearGradient>
+ <linearGradient id="pine" x2="0" y2="1"><stop stop-color="#65766b"/><stop offset="1" stop-color="#96a39a"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f5e6d1"/><stop offset="1" stop-color="#f7f3ec"/></linearGradient>
+ <radialGradient id="mist"><stop stop-color="#f8f6f3" stop-opacity=".95"/><stop offset="1" stop-color="#f8f6f3" stop-opacity="0"/></radialGradient>
+ <filter id="grain" x="-5%" width="110%" y="-10%" height="125%">
+ <feTurbulence type="fractalNoise" baseFrequency=".4" numOctaves="3" result="noise"/>
+ <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+</defs>
+<g mask="url(#edge)">
+ <circle cx="542" cy="70" r="54" fill="url(#sun)"/>
+ <g filter="url(#grain)">
+ <path fill="#dfe0dc" d="M0 112L125 132 210 118 280 90 326 102 360 93 394 99 520 111 680 103V210H0Z"/>
+ <path fill="#d5d8d3" d="M0 126L142 146 223 128 286 97 323 103 399 128 507 113 680 95V210H0Z"/>
+ <path fill="url(#ridge)" d="M0 163L232 161 316 137 371 118 407 110Q478 68 495 75L572 94 626 83 680 94V216H0Z"/>
+ <path fill="#8b9a92" opacity=".35" d="M0 202L280 176 359 157 426 150 476 130 535 121 680 97V216H0"/>
+ </g>
+ <ellipse cx="340" cy="169" rx="312" ry="51" fill="url(#mist)"/>
+ <path filter="url(#grain)" fill="url(#pine)" d="M390 215L426 195 453 184 465 176 483 173 508 160 516 161 545 149 556 150 585 139 604 135 629 126 653 125 685 119V216Z"/>
+ <ellipse cx="427" cy="206" rx="238" ry="38" fill="url(#mist)" opacity=".68"/>
+</g></svg>

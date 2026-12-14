@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "No plugin or core commands exposed to the frontend",
+  "windows": ["main"],
+  "permissions": []
+}

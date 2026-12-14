@@ -1,0 +1,24 @@
+import { Archive, BookOpen, Calendar, FileText, House, Settings, Tag } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
+export const routes = {
+  Home: House,
+  Notes: FileText,
+  Journal: BookOpen,
+  Calendar,
+  Tags: Tag,
+  Archive,
+  Settings,
+}
+export type Route = keyof typeof routes
+export const destinations = Object.keys(routes) as Route[]
+export const href = (route: Route) => '#/' + route.toLowerCase()
+function subscribe(listener: () => void) {
+  window.addEventListener('hashchange', listener)
+  return () => window.removeEventListener('hashchange', listener)
+}
+export function useRoute() {
+  return useSyncExternalStore(
+    subscribe,
+    () => destinations.find((r) => href(r) === location.hash) ?? 'Home',
+  )
+}
