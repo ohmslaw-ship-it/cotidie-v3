@@ -2,7 +2,10 @@ import { invoke, isTauri } from '@tauri-apps/api/core'
 import type { JSONContent } from '@tiptap/core'
 import type { Item } from '../types/workspace'
 
+import { label } from '../components/ui/dates'
+export type JournalMetadata = { date: string; prompt?: string | null; dismissed: boolean }
 export type Note = Pick<Item, 'id' | 'created' | 'modified' | 'title' | 'tags'> & {
+  journal?: JournalMetadata
   revision: number
   favorite: boolean
   text: string
@@ -50,8 +53,9 @@ export function repository(items: readonly Item[]): Repository | undefined {
 export function asItem(note: Note): Item {
   return {
     id: note.id,
-    title: note.title.trim() || 'Untitled',
-    kind: 'Notes',
+    title: displayTitle(note),
+    date: note.journal?.date,
+    kind: note.journal ? 'Journal' : 'Notes',
     preview: note.text.slice(0, 240),
     text: note.text,
     created: note.created,
@@ -59,4 +63,8 @@ export function asItem(note: Note): Item {
     favorite: note.favorite,
     tags: note.tags,
   }
+}
+
+export function displayTitle(note: Note) {
+  return note.title.trim() || (note.journal ? label(note.journal.date) : 'Untitled')
 }

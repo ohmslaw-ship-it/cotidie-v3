@@ -1,6 +1,6 @@
 # cotidie
 
-Windows-first notes and journal workspace built with Tauri 2, React and TypeScript. The Windows app includes Home and [Notes](docs/NOTES.md). Note content is encrypted with Windows DPAPI for the current account. There is no in-app recovery for lost account keys. Browser development uses temporary sample data.
+Windows-first notes and journal workspace built with Tauri 2, React and TypeScript. The Windows app includes Home, [Notes](docs/NOTES.md) and [Journal](docs/JOURNAL.md). Writing is encrypted with Windows DPAPI for the current account. There is no in-app recovery for lost account keys. Browser development uses temporary sample data.
 
 ## Launch on Windows
 

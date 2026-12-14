@@ -1,19 +1,9 @@
 import { useRef, useState } from 'react'
-import {
-  CheckCheck,
-  ChevronRight,
-  Ellipsis,
-  Expand,
-  Folder,
-  Minimize,
-  Plus,
-  Star,
-  X,
-} from 'lucide-react'
-import { isTauri } from '@tauri-apps/api/core'
+import { ChevronRight, Ellipsis, Expand, Folder, Minimize, Star } from 'lucide-react'
+import { Tags, SaveStatus } from '../../components/editor/Metadata'
+import { displayTitle } from '../../repositories/notes'
 import { Button, IconButton } from '../../components/ui'
 import { DocumentEditor } from '../../components/editor/DocumentEditor'
-import { tagNames, normalizeTag } from '../tags/tags'
 import { unique } from './Collection'
 import type { Session } from './session'
 
@@ -30,11 +20,10 @@ export function NoteEditor({
   browse: () => void
   duplicate: () => void
 }) {
-  const { draft, status, notes } = session.snapshot()
+  const { draft, notes } = session.snapshot()
   const { note: n, doc } = draft!
   const [initial] = useState(() => doc.toJSON())
   const title = useRef<HTMLInputElement>(null)
-  const [tag, setTag] = useState<string>()
   const [book, setBook] = useState(n.notebook)
   const location = useRef<HTMLDialogElement>(null)
   const menu = useRef<HTMLDetailsElement>(null)
@@ -47,25 +36,11 @@ export function NoteEditor({
         </button>
         <ChevronRight />
         <span className="truncate grow">
-          {[n.notebook, n.folder, n.title || 'Untitled'].filter(Boolean).join(' / ')}
+          {[n.notebook, n.folder, n.journal ? 'Journal · ' + n.journal.date : displayTitle(n)]
+            .filter(Boolean)
+            .join(' / ')}
         </span>
-        <span role="status" className="save">
-          {status === 'failed' ? (
-            <span className="save-error" role="alert">
-              Unable to save <Button onClick={session.flush}>Retry</Button>
-              <Button onClick={session.saveCopy}>Save as copy</Button>
-            </span>
-          ) : status === 'saving' ? (
-            'Saving…'
-          ) : isTauri() ? (
-            <>
-              <CheckCheck />
-              All changes saved
-            </>
-          ) : (
-            'Preview · memory only'
-          )}
-        </span>
+        <SaveStatus session={session} />
         <IconButton
           label={focus ? 'Exit focus mode' : 'Focus mode'}
           icon={focus ? Minimize : Expand}
@@ -90,7 +65,10 @@ export function NoteEditor({
             if (e.key === 'Escape') e.currentTarget.open = false
           }}
         >
-          <summary aria-label="Note actions" title="Note actions">
+          <summary
+            aria-label={n.journal ? 'Entry actions' : 'Note actions'}
+            title={n.journal ? 'Entry actions' : 'Note actions'}
+          >
             <Ellipsis />
           </summary>
           <div
@@ -113,7 +91,7 @@ export function NoteEditor({
                 </Button>
               </>
             )}
-            <Button onClick={duplicate}>Duplicate</Button>
+            {!n.journal && <Button onClick={duplicate}>Duplicate</Button>}
             <Button onClick={() => session.run(() => session.move(active ? 'archived' : 'active'))}>
               {active ? 'Archive' : 'Restore'}
             </Button>
@@ -128,8 +106,8 @@ export function NoteEditor({
       <input
         ref={title}
         className="note-title"
-        aria-label="Note title"
-        placeholder="Untitled"
+        aria-label={n.journal ? 'Entry title' : 'Note title'}
+        placeholder={displayTitle(n)}
         readOnly={!active}
         autoFocus={active && !n.title}
         maxLength={400}
@@ -142,54 +120,15 @@ export function NoteEditor({
           }
         }}
       />
-      <div className="tags chips">
-        {n.tags.map((t) => (
-          <button
-            disabled={!active}
-            key={t}
-            aria-label={'Remove tag ' + t}
-            onClick={() => session.edit({ tags: n.tags.filter((v) => v !== t) })}
-          >
-            # {t}
-            {active && <X />}
-          </button>
-        ))}
-        {active &&
-          n.tags.length < 100 &&
-          (tag === undefined ? (
-            <Button onClick={() => setTag('')}>
-              <Plus /> Add tag
-            </Button>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                const value = normalizeTag(tag)
-                if (value && !n.tags.includes(value)) session.edit({ tags: [...n.tags, value] })
-                setTag(undefined)
-              }}
-            >
-              <input
-                autoFocus
-                list="tags"
-                aria-label="Tag name"
-                maxLength={60}
-                placeholder="Tag name"
-                value={tag}
-                onChange={(e) => setTag(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setTag(undefined)
-                }}
-              />
-              <datalist id="tags">
-                {tagNames(notes.filter((n) => n.status === 'active')).map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </datalist>
-              <Button type="submit">Add</Button>
-            </form>
-          ))}
-      </div>
+      <Tags session={session} />
+      {n.journal?.prompt && !n.journal.dismissed && (
+        <section className="reflection">
+          <div>
+            <h2>Reflection Prompt</h2>
+            <p>{n.journal.prompt}</p>
+          </div>
+        </section>
+      )}
       <dialog ref={location} aria-label="Move note">
         <form
           onSubmit={(e) => {
@@ -240,7 +179,7 @@ export function NoteEditor({
       <DocumentEditor
         track={session.track}
         content={initial}
-        change={(value) => session.edit({}, value)}
+        change={(value) => session.editBody(n.id, value)}
         editable={active}
       />
     </>

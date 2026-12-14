@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, FileText } from 'lucide-react'
+import { label } from '../../components/ui/dates'
 import { href } from '../../app/routes'
 import { Button, Card, Heading } from '../../components/ui'
 import type { Item } from '../../types/workspace'
@@ -7,11 +8,13 @@ import { recent, relative } from './model'
 export function Highlights({
   kind,
   items,
+  viewAll,
   now,
   open,
 }: {
   kind: Item['kind']
   items: readonly Item[]
+  viewAll?: () => void
   now: Date
   open: (item: Item) => void
 }) {
@@ -20,7 +23,7 @@ export function Highlights({
   return (
     <Card className={'highlights ' + (notes ? 'notes' : 'journal')}>
       <Heading icon={notes ? FileText : BookOpen} title={notes ? 'Recent Notes' : 'Journal'}>
-        <a href={href(kind)} aria-label={'View all ' + kind}>
+        <a onClick={viewAll} href={href(kind)} aria-label={'View all ' + kind}>
           View All <ArrowRight />
         </a>
       </Heading>
@@ -34,9 +37,11 @@ export function Highlights({
             {notes ? (
               <FileText />
             ) : (
-              <time dateTime={date.toISOString()}>
-                {date.toLocaleString('en-US', { month: 'short' })}
-                <strong>{date.getDate()}</strong>
+              <time dateTime={item.date ?? date.toISOString()}>
+                {item.date
+                  ? label(item.date, { month: 'short' })
+                  : date.toLocaleString('en-US', { month: 'short' })}
+                <strong>{item.date ? Number(item.date.slice(-2)) : date.getDate()}</strong>
               </time>
             )}
             <span className="min-w-0">

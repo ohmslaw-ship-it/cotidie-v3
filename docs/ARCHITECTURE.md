@@ -5,9 +5,9 @@ Windows hosts a Tauri 2 process with a WebView2 renderer. Vite assembles React, 
 ## Ownership
 
 - `src/main.tsx` initializes the workspace, displays startup errors with retry and catches rendering failures. Expose actionable error text at the native boundary without including personal content.
-- `src/app` owns the persistent shell, hash routing and transient cross-feature interactions. Hashes contain route names only. Prompt context stays in memory. Unknown routes resolve to Home.
+- `src/app` owns the persistent shell, hash routing and transient cross-feature interactions. Hashes contain route names only. The editor stores prompt context per journal entry. Unknown routes resolve to Home.
 - `src/components/layout` assembles navigation and toolbar. `src/components/ui` holds reusable controls. `src/styles` contains semantic tokens and responsive rules. `src/assets/landscape.svg` can be replaced independently.
-- `src/features/home` separates date, ordering and activity calculations from rendering. Counts use creation times and local Monday weeks. `src/features/search` matches titles, full note text and tags from active summaries.
+- `src/features/home` separates date, ordering and activity calculations from rendering. Counts use creation times and local weeks starting on the configured weekday. `src/features/search` matches titles, full document text and tags from active summaries.
 - `src/types` describes the read model. `src/repositories/workspace.ts` initializes the workspace. `src/repositories/notes.ts` exposes typed list, read and save operations. Only browser development can import fixtures. Keep local interaction state with the component that uses it. Share data through typed props.
 - `src-tauri/src` owns window integration and SQLite. The renderer supplies no paths or SQL. The main capability grants no general file, shell or plugin operations. The application command initializes the database in the app-local data directory.
 
@@ -17,6 +17,12 @@ A transaction reads SQLite user_version, rejects newer versions and applies pend
 
 Migration 002 adds a strict notes table. A random UUID and integer revision identify each row. DPAPI separately protects two JSON payloads, the summary and document. The summary holds title, full extracted text, tags, notebook, folder, timestamps, favorite and lifecycle status. The document contains TipTap JSON including local media. Both payloads carry the ID and revision, checked on read. One insert or conditional update commits both. A stale revision cannot overwrite a newer record. Search runs on decrypted summaries in process memory. Opening a note loads its body on demand.
 
-The React shell owns one Notes Session and subscribes through useSyncExternalStore. The committed summaries feed Home, weekly counts, navigation and search. Each editor mount has separate TipTap history. Shared editor configuration, schema checks, serialization, plain text, media nodes, formatting and autosave live under `src/components/editor`. The Notes session supplies immutable snapshots and the repository callback. Tag normalization and enumeration live in `src/features/tags`.
+The React shell owns one shared writing Session and subscribes through useSyncExternalStore. The committed summaries feed Home, weekly counts, navigation and search. Each editor mount has separate TipTap history. Shared editor configuration, schema checks, serialization, plain text, media nodes, formatting and autosave live under `src/components/editor`. The Notes session supplies immutable snapshots and the repository callback. Tag normalization and enumeration live in `src/features/tags`.
 
 Document switches, route changes and native exit wait for media imports and the serialized write queue. The native close handler dispatches a renderer event once the editor is ready. The renderer invokes finish_close after a successful flush. Rust checks the tray preference and hides or destroys the window. Tray Quit clears that preference first. Failure keeps the draft open. See [Notes](NOTES.md) for constraints and extension points.
+
+## Journal
+
+Migration 003 renames notes to documents without rewriting existing payloads. Older summaries lack the optional journal object and remain regular notes. An entry carries a validated YYYY-MM-DD date, optional prompt and dismissal flag. The existing list, read and conditional save commands handle both kinds. SQLite calendar_preferences holds one row for the first weekday and the latest manual Home prompt selection. Only the index and local refresh date are stored there.
+
+Journal history filters committed active entries, orders by date and creation, and supplies calendar activity and neighbors. Local clock fields identify today. Calendar arithmetic and formatting use UTC fields on civil day keys so travel and daylight saving do not move a stored date. Search runs on decrypted summaries in memory. Notes and Journal use the same document renderer, metadata controls, serialized switching and close handler. See [Journal](JOURNAL.md).

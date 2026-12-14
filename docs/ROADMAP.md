@@ -19,11 +19,18 @@
 - [x] Notes collection, filtering, sorting, tags, notebook and folder assignment, favorites, focus mode, Archive and recoverable Trash.
 - [x] Connect Home, global note search and active-note weekly totals. Keep browser samples isolated.
 - [x] Check Edge layouts from 760 through 1920 pixels, long writing, media, lifecycle, shortcuts and Windows restart with disposable data.
-- [ ] Owner review of Notes. Stop here before Journal.
+- [x] Owner authorized the Journal phase.
 - [ ] Stress-test large collections, near-limit attachments, forced shutdown, accessibility and recovery before commercial release.
+
+## Journal review • December 15, 2026
+
+- [x] Migration 003, protected journal metadata, shared editor and save queue, multiple entries per local date and optional titles.
+- [x] Keyboard calendar, week preference, history and same-day navigation, per-entry prompt context, Home, favorites, tags, search, Archive and Trash.
+- [x] Verify calendar and switching tests, Edge layouts at 760–1920 pixels, Windows restart with disposable content and unbundled Windows build.
+- [ ] Owner review of Journal. Check assistive technology, large histories and scaled displays before release.
 
 ## Later phases
 
-1. Decide Journal cardinality and reuse the editor after approval. Add calendar, shared tag management and journal search.
+1. After review, reuse the mini calendar and date queries in full Calendar and complete shared tag management. Consider reminders, streaks, independent password protection and multiple journals in later design work. Leave mood tracking undecided.
 2. Complete preferences, persistent tray behavior, appearance, notifications, backups and recovery. Plan independent note tabs. Revisit Markdown mode.
 3. Verify licensing, signing, high DPI, multi-monitor behavior, installation and migration from the provisional application identifier.

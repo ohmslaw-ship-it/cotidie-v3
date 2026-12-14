@@ -22,8 +22,12 @@ export function Notes({
   const [collapsed, setCollapsed] = useState(false)
   const mode = archive ? (trash ? 'trash' : 'archived') : 'active'
   const { notes, draft, busy } = session.snapshot()
-  const collection = useMemo(() => notes.filter((n) => n.status === mode), [notes, mode])
-  const selected = draft?.note.status === mode ? draft.note : undefined
+  const collection = useMemo(
+    () => notes.filter((n) => n.status === mode && (archive || !n.journal)),
+    [notes, mode, archive],
+  )
+  const selected =
+    draft?.note.status === mode && (archive || !draft.note.journal) ? draft.note : undefined
   const hidden = (collapsed || focus) && !!selected
   return (
     <div className={hidden ? 'writing hide-list' : 'writing'} aria-busy={busy}>
@@ -43,7 +47,7 @@ export function Notes({
       <section
         key={selected?.id ?? 'empty'}
         className="document card"
-        aria-label="Note editor"
+        aria-label={selected?.journal ? 'Archived journal entry' : 'Note editor'}
         inert={busy}
       >
         {hidden && !focus && (
@@ -66,8 +70,10 @@ export function Notes({
           <div className="blank">
             <FilePenLine />
             <h2>
-              {notes.some((n) => n.status === mode)
-                ? 'Select a note'
+              {collection.length
+                ? archive
+                  ? 'Select an item'
+                  : 'Select a note'
                 : archive
                   ? 'Nothing here yet'
                   : 'Start a note'}

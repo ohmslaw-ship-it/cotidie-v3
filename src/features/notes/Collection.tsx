@@ -1,7 +1,7 @@
 import { useState, useEffect, useDeferredValue, useMemo } from 'react'
 import { Plus, Search, SlidersHorizontal, Star, FileText, PanelLeftClose } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui'
-import type { Note } from '../../repositories/notes'
+import { displayTitle, type Note } from '../../repositories/notes'
 import { tagNames } from '../tags/tags'
 import { relative } from '../home/model'
 
@@ -24,8 +24,8 @@ export function filterNotes(
         (!book || n.notebook === book) &&
         (!folder || n.folder === folder) &&
         (!term ||
-          [n.title || 'Untitled', n.text, ...n.tags, n.notebook, n.folder].some((v) =>
-            v.toLowerCase().includes(term),
+          [displayTitle(n), n.journal?.date ?? '', n.text, ...n.tags, n.notebook, n.folder].some(
+            (v) => v.toLowerCase().includes(term),
           )),
     )
     .sort((a, b) =>
@@ -77,7 +77,14 @@ export function Collection({
         <div>
           <h1>{active ? 'Notes' : mode === 'trash' ? 'Trash' : 'Archive'}</h1>
           <small>
-            {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+            {notes.length}{' '}
+            {active
+              ? notes.length === 1
+                ? 'note'
+                : 'notes'
+              : notes.length === 1
+                ? 'item'
+                : 'items'}
           </small>
         </div>
         {active ? (
@@ -96,8 +103,8 @@ export function Collection({
           <input
             id="note-search"
             type="search"
-            aria-label="Search notes"
-            placeholder="Search notes..."
+            aria-label={active ? 'Search notes' : 'Search items'}
+            placeholder={active ? 'Search notes...' : 'Search items...'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -194,12 +201,14 @@ export function Collection({
         {!rows.length && (
           <p className="quiet">
             {notes.length
-              ? 'No matching notes.'
+              ? active
+                ? 'No matching notes.'
+                : 'No matching items.'
               : active
                 ? 'No notes yet.'
                 : mode === 'trash'
                   ? 'Trash is empty.'
-                  : 'No archived notes.'}
+                  : 'No archived items.'}
           </p>
         )}
         {rows.map((n) => (
@@ -211,8 +220,11 @@ export function Collection({
           >
             <FileText />
             <span className="min-w-0">
-              <b className="block truncate">{n.title.trim() || 'Untitled'}</b>
-              <span className="preview">{n.text.slice(0, 220) || 'Empty note'}</span>
+              <b className="block truncate">{displayTitle(n)}</b>
+              <span className="preview">
+                {n.journal && 'Journal · ' + n.journal.date + ' · '}
+                {n.text.slice(0, 220) || (n.journal ? 'Empty entry' : 'Empty note')}
+              </span>
               <span className="chips">
                 {n.tags.slice(0, 2).map((t) => (
                   <span key={t}># {t}</span>

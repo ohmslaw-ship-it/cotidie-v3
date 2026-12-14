@@ -19,7 +19,7 @@
 
 ## Notes • December 15, 2026
 
-The owner approved Notes and its shared infrastructure. Journal remains paused until Notes review.
+The owner approved Notes and its shared infrastructure. The later Journal request authorized the next phase.
 
 - Use Windows user-scoped DPAPI, with no separate password and no in-app recovery after account key loss. The SQLite file contains protected payloads and visible structural metadata. See [Notes](NOTES.md).
 - Use TipTap 3 rich text with JSON documents. It supplies the ProseMirror schema, commands, keyboard bindings and history required by Notes and future Journal work. Consider a dedicated Markdown mode later.
@@ -28,6 +28,9 @@ The owner approved Notes and its shared infrastructure. Journal remains paused u
 - Delete moves to recoverable Trash. No permanent purge is enabled. Focus mode ships now. Plan multiple tabs for a future phase.
 - Preserve the existing shell and text-only wordmark. Use a local check indicator and no cloud icon.
 
-## Pending
+## Journal • December 15, 2026
 
-Review Notes before starting Journal. Journal cardinality, dark mode timing, backups and commercial distribution details remain open.
+- The owner approved multiple entries per day, a stable daily Home prompt until refreshed and dismissal per entry until restored. Titles are optional with a date fallback.
+- Keep a local calendar date independent of creation and modification. Order by date, then creation time, then ID. Previous moves older. Weekly totals continue using active creation times. The calendar and Home use the same configurable first weekday.
+- Reuse the shared protected document store and editing session. Keep journal metadata inside the protected summary. Store only week start and a Home refresh day and prompt index in the preferences table. The entry keeps the actual prompt text so historical context survives changes to the collection.
+- Plan reminders, streaks, an independent password and multiple journals for later. No decision on mood tracking. Backup and recovery design, appearance timing and commercial distribution details remain open.

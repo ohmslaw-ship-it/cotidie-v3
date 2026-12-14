@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { ArrowRight, BookOpen, FileText } from 'lucide-react'
 import { Button } from '../../components/ui'
 import type { Workspace, Item } from '../../types/workspace'
@@ -40,18 +39,23 @@ function QuickAction({ kind, onClick }: { kind: Item['kind']; onClick: () => voi
 
 export function Home({
   data,
+  viewHistory,
+  now,
+  prompt,
+  refresh,
+  weekStart,
   open,
   start,
 }: {
   data: Workspace
+  viewHistory: () => void
+  now: Date
+  prompt: string
+  refresh: () => void
+  weekStart: number
   open: (item: Item) => void
   start: (kind: Item['kind'], prompt?: string) => void
 }) {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60000)
-    return () => clearInterval(timer)
-  }, [])
   return (
     <div className="home">
       <div className="center-pane">
@@ -62,12 +66,18 @@ export function Home({
         </div>
         <div className="pair lists">
           <Highlights kind="Notes" items={data.items} now={now} open={open} />
-          <Highlights kind="Journal" items={data.items} now={now} open={open} />
+          <Highlights
+            viewAll={viewHistory}
+            kind="Journal"
+            items={data.items}
+            now={now}
+            open={open}
+          />
         </div>
       </div>
       <aside className="context" aria-label="Reflection and activity">
-        <Prompt now={now} write={(prompt) => start('Journal', prompt)} />
-        <Week {...activity(data.items, now)} />
+        <Prompt prompt={prompt} refresh={refresh} write={(prompt) => start('Journal', prompt)} />
+        <Week {...activity(data.items, now, weekStart)} />
       </aside>
     </div>
   )

@@ -61,6 +61,9 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
         })
         .invoke_handler(tauri::generate_handler![
             initialize_storage,
+            notes::calendar_preferences,
+            notes::set_week_start,
+            notes::set_daily_prompt,
             notes::list_notes,
             notes::read_note,
             notes::save_note,

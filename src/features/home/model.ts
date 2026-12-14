@@ -36,15 +36,16 @@ export function relative(timestamp: number, now: Date) {
       ? minutes + 'm ago'
       : Math.floor(minutes / 60) + 'h ago'
 }
-export function activity(items: readonly Item[], now: Date) {
-  const monday = dayNumber(now) - ((now.getDay() + 6) % 7)
+export function activity(items: readonly Item[], now: Date, start = 1) {
+  const weekBeginning = dayNumber(now) - ((now.getDay() + 7 - start) % 7)
   const counts = { Notes: 0, Journal: 0 }
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label) => ({
+  const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const days = [...labels.slice(start), ...labels.slice(0, start)].map((label) => ({
     label,
     total: 0,
   }))
   for (const item of items) {
-    const day = days[dayNumber(new Date(item.created)) - monday]
+    const day = days[dayNumber(new Date(item.created)) - weekBeginning]
     if (day && item.created <= now.getTime()) {
       day.total++
       counts[item.kind]++

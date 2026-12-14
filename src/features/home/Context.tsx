@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
@@ -8,19 +7,21 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { Button, Card, Heading, IconButton } from '../../components/ui'
-import { activity, dayNumber, prompts } from './model'
+import { activity } from './model'
 
-export function Prompt({ now, write }: { now: Date; write: (text: string) => void }) {
-  const [offset, setOffset] = useState(0)
-  const prompt = prompts[(dayNumber(now) + offset) % prompts.length]!
+export function Prompt({
+  prompt,
+  refresh,
+  write,
+}: {
+  prompt: string
+  refresh: () => void
+  write: (text: string) => void
+}) {
   return (
     <Card className="prompt flex flex-col">
       <Heading icon={Quote} title="Today’s Prompt">
-        <IconButton
-          label="Refresh prompt"
-          icon={RefreshCw}
-          onClick={() => setOffset((n) => n + 1)}
-        />
+        <IconButton label="Refresh prompt" icon={RefreshCw} onClick={refresh} />
       </Heading>
       <p aria-live="polite">{prompt}</p>
       <Button onClick={() => write(prompt)}>

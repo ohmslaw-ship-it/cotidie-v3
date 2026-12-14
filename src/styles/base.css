@@ -2,6 +2,7 @@
 @import './shell.css';
 @import './home.css';
 @import './notes.css';
+@import './journal.css';
 
 @theme {
   --color-canvas: #f8f6f4;

@@ -4,6 +4,7 @@ use std::path::Path;
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_metadata.sql"),
     include_str!("../migrations/002_notes.sql"),
+    include_str!("../migrations/003_journal.sql"),
 ];
 
 pub fn initialize(path: &Path) -> Result<()> {

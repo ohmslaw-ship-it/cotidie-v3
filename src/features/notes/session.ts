@@ -2,9 +2,15 @@ import type { Node } from '@tiptap/pm/model'
 import { Autosave, type SaveState } from '../../components/editor/autosave'
 import type { JSONContent } from '@tiptap/core'
 const editorModel = () => import('../../components/editor/document')
-import { repository, type Note, type Repository } from '../../repositories/notes'
+import {
+  repository,
+  type JournalMetadata,
+  type Note,
+  type Repository,
+} from '../../repositories/notes'
 import type { Workspace } from '../../types/workspace'
 
+import { localDate } from '../../components/ui/dates'
 type Draft = { note: Note; doc: Node }
 type State = { notes: Note[]; draft?: Draft; status: SaveState; error?: string; busy: boolean }
 export class Session {
@@ -55,21 +61,23 @@ export class Session {
       busy: false,
       notes:
         data.notes ??
-        data.items
-          .filter((i) => i.kind === 'Notes')
-          .map((i) => ({
-            id: i.id,
-            title: i.title,
-            created: i.created,
-            modified: i.modified,
-            revision: 1,
-            tags: i.tags,
-            favorite: !!i.favorite,
-            text: i.preview,
-            status: 'active',
-            notebook: '',
-            folder: '',
-          })),
+        data.items.map((i) => ({
+          id: i.id,
+          journal:
+            i.kind === 'Journal'
+              ? { date: i.date ?? localDate(new Date(i.created)), dismissed: false }
+              : undefined,
+          title: i.title,
+          created: i.created,
+          modified: i.modified,
+          revision: 1,
+          tags: i.tags,
+          favorite: !!i.favorite,
+          text: i.preview,
+          status: 'active',
+          notebook: '',
+          folder: '',
+        })),
     }
   }
   snapshot = () => this.state
@@ -91,7 +99,7 @@ export class Session {
     return saved
   }
   edit = (
-    changes: Partial<Pick<Note, 'title' | 'favorite' | 'tags' | 'notebook' | 'folder'>>,
+    changes: Partial<Pick<Note, 'title' | 'favorite' | 'tags' | 'notebook' | 'folder' | 'journal'>>,
     doc?: Node,
   ) => {
     const current = this.state.draft
@@ -104,6 +112,9 @@ export class Session {
     if (doc && this.state.status === 'saving') this.state = { ...this.state, draft }
     else this.set({ draft })
     this.saver.change(draft)
+  }
+  editBody = (id: string, doc: Node) => {
+    if (this.state.draft?.note.id === id) this.edit({}, doc)
   }
   flush = async () => {
     if (this.imports.size) await Promise.all(this.imports)
@@ -128,8 +139,8 @@ export class Session {
       } catch {
         this.report(
           this.repo
-            ? 'Could not complete that action. Check storage or reopen the workspace if the note changed elsewhere.'
-            : 'Open the Windows app to work with notes.',
+            ? 'Could not complete that action. Check storage or reopen the workspace if the document changed elsewhere or is unavailable.'
+            : 'Open the Windows app to save writing.',
         )
         onFailure?.()
       } finally {
@@ -148,7 +159,7 @@ export class Session {
     this.set({ draft: { note, doc }, status: 'saved' })
   }
   clear = () => this.set({ draft: undefined })
-  create = async (copy = false, notebook = '', folder = '') => {
+  create = async (copy = false, notebook = '', folder = '', journal?: JournalMetadata) => {
     const { blank, validate, serialize } = await editorModel()
     const source = copy ? this.state.draft : undefined
     const doc = source?.doc ?? validate(blank)
@@ -158,6 +169,7 @@ export class Session {
       {
         id: crypto.randomUUID(),
         revision: 0,
+        journal: source?.note.journal ?? journal,
         title: source ? ((source.note.title || 'Untitled') + ' (copy)').slice(0, 400) : '',
         text,
         created: now,

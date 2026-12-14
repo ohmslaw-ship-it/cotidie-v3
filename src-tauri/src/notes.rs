@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::Manager;
 
 type Result<T> = std::result::Result<T, &'static str>;
-const ERROR: &str = "Local note storage unavailable.";
+const ERROR: &str = "Local writing storage unavailable.";
 const CONFLICT: &str = "Note changed or unavailable. Reopen before editing.";
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
@@ -21,6 +21,72 @@ pub struct Summary {
     status: Status,
     notebook: String,
     folder: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    journal: Option<Journal>,
+}
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+struct Journal {
+    date: String,
+    prompt: Option<String>,
+    dismissed: bool,
+}
+
+fn valid_date(date: &str) -> bool {
+    if date.len() != 10
+        || !date.is_ascii()
+        || &date[4..5] != "-"
+        || &date[7..8] != "-"
+        || !date
+            .bytes()
+            .enumerate()
+            .all(|(i, b)| matches!(i, 4 | 7) || b.is_ascii_digit())
+    {
+        return false;
+    }
+    let year = date[..4].parse::<u32>().unwrap_or_default();
+    let month = date[5..7].parse::<u32>().unwrap_or_default();
+    let day = date[8..].parse::<u32>().unwrap_or_default();
+    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+    let max = match month {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    };
+    year > 0 && day > 0 && day <= max
+}
+
+#[tauri::command]
+pub async fn calendar_preferences(app: tauri::AppHandle) -> Result<(u8, String, u16)> {
+    connect(app)?
+        .query_row(
+            "SELECT week_start,prompt_day,prompt_index FROM calendar_preferences",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .map_err(|_| ERROR)
+}
+#[tauri::command]
+pub async fn set_week_start(app: tauri::AppHandle, start: u8) -> Result<()> {
+    connect(app)?
+        .execute("UPDATE calendar_preferences SET week_start=?", [start])
+        .map_err(|_| ERROR)?;
+    Ok(())
+}
+#[tauri::command]
+pub async fn set_daily_prompt(app: tauri::AppHandle, day: String, index: u16) -> Result<()> {
+    if !valid_date(&day) {
+        return Err(ERROR);
+    }
+    connect(app)?
+        .execute(
+            "UPDATE calendar_preferences SET prompt_day=?,prompt_index=?",
+            params![day, index],
+        )
+        .map_err(|_| ERROR)?;
+    Ok(())
 }
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "lowercase")]
@@ -44,7 +110,7 @@ fn connect(app: tauri::AppHandle) -> Result<Connection> {
 }
 fn list(db: &Connection) -> Result<Vec<Summary>> {
     let mut stmt = db
-        .prepare("SELECT id,revision,summary FROM notes")
+        .prepare("SELECT id,revision,summary FROM documents")
         .map_err(|_| ERROR)?;
     let rows = stmt
         .query_map([], |r| {
@@ -72,7 +138,7 @@ fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
     }
     let bytes: Vec<u8> = db
         .query_row(
-            "SELECT document FROM notes WHERE id=? AND revision=?",
+            "SELECT document FROM documents WHERE id=? AND revision=?",
             params![id, revision],
             |r| r.get(0),
         )
@@ -86,6 +152,12 @@ fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
 }
 fn save(db: &Connection, mut note: Summary, content: Value) -> Result<u32> {
     if !valid_id(&note.id)
+        || note.journal.as_ref().is_some_and(|j| {
+            !valid_date(&j.date)
+                || j.prompt.as_ref().is_some_and(|p| p.len() > 2048)
+                || !note.folder.is_empty()
+                || !note.notebook.is_empty()
+        })
         || note.title.len() > 2048
         || note.tags.len() > 100
         || note.tags.iter().any(|t| t.is_empty() || t.len() > 256)
@@ -110,12 +182,12 @@ fn save(db: &Connection, mut note: Summary, content: Value) -> Result<u32> {
     // Each write is a single atomic statement. An update can never resurrect a missing row.
     let changed = if previous == 0 {
         db.execute(
-            "INSERT INTO notes(id,revision,summary,document) VALUES (?,1,?,?)",
+            "INSERT INTO documents(id,revision,summary,document) VALUES (?,1,?,?)",
             params![note.id, summary, document],
         )
     } else {
         db.execute(
-            "UPDATE notes SET revision=revision+1,summary=?,document=? WHERE id=? AND revision=?",
+            "UPDATE documents SET revision=revision+1,summary=?,document=? WHERE id=? AND revision=?",
             params![summary, document, note.id, previous],
         )
     }
@@ -173,12 +245,32 @@ mod tests {
             status: Status::Active,
             notebook: String::new(),
             folder: String::new(),
+            journal: None,
         };
         let doc = serde_json::json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"secret-body"}]}]});
         n.revision = save(&db, n.clone(), doc.clone()).unwrap();
         n.status = Status::Trash;
         assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 2);
-        assert!(save(&db, n, doc.clone()).is_err());
+        assert!(save(&db, n.clone(), doc.clone()).is_err());
+        db.execute_batch("DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version=3; PRAGMA user_version=2;").unwrap();
+        drop(db);
+        crate::storage::initialize(&path).unwrap();
+        let db = Connection::open(&path).unwrap();
+        n.revision = 0;
+        n.status = Status::Active;
+        n.journal = Some(Journal {
+            date: "2024-02-29".into(),
+            prompt: Some("secret-context".into()),
+            dismissed: true,
+        });
+        for prefix in ["2", "3"] {
+            n.id.replace_range(..1, prefix);
+            assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 1);
+        }
+
+        assert!(!valid_date("2023-02-29"));
+        assert!(!valid_date("1900-02-29"));
+        assert!(valid_date("2000-02-29"));
         drop(db);
         assert!(!std::fs::read(&path)
             .unwrap()
@@ -186,7 +278,18 @@ mod tests {
             .any(|w| w == b"secret-"));
         crate::storage::initialize(&path).unwrap();
         let db = Connection::open(&path).unwrap();
-        let mut n = list(&db).unwrap().pop().unwrap();
+        let all = list(&db).unwrap();
+        assert_eq!(
+            all.iter()
+                .filter(
+                    |n| n.journal.as_ref().is_some_and(|j| j.date == "2024-02-29"
+                        && j.dismissed
+                        && j.prompt.as_deref() == Some("secret-context"))
+                )
+                .count(),
+            2
+        );
+        let mut n = all.into_iter().find(|n| n.journal.is_none()).unwrap();
         assert!(matches!(n.status, Status::Trash));
         assert_eq!(read(&db, &n.id, 2).unwrap(), doc);
         n.status = Status::Active;

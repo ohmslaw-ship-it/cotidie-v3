@@ -45,6 +45,15 @@ The window_check example opens three short-lived Windows processes under a separ
 
 Check the release Home for empty lists, zero counts and no sample label. Check development with Ctrl+K, arrow keys, Escape, route links, prompt refresh and Write in Journal. Check keyboard focus and narrow panes. Compare 1366×768 and 1920×1080 with the reference and inspect 4K at display scaling.
 
-Resize and restart. Verify geometry, minimize, maximize and restore. Enable Close to tray this session from the tray menu, close, select Show cotidie and then Quit. Confirm ordinary close exits on a fresh launch. Verify migration metadata in `%LOCALAPPDATA%\local.cotidie.foundation\cotidie.sqlite3`. The notes_check example uses a separate local.cotidie.notescheck profile and embedded dist assets. It creates disposable text and a file attachment, closes after a title change, relaunches to verify all three, then tests hiding and closing. Rebuild the frontend before running it.
+Resize and restart. Verify geometry, minimize, maximize and restore. Enable Close to tray this session from the tray menu, close, select Show cotidie and then Quit. Confirm ordinary close exits on a fresh launch. Verify migration metadata in `%LOCALAPPDATA%\local.cotidie.foundation\cotidie.sqlite3`. The notes_check example uses a separate local.cotidie.notescheck profile and embedded dist assets. It creates disposable text and a file attachment, closes after a title change, relaunches to verify all three, then tests hiding and closing. Two additional processes create a disposable Journal entry, dismiss its prompt, close with pending edits and verify both writing types after restart. Rebuild the frontend before running it.
 
 For browser smoke testing, create a note from Home, format text, insert a checklist, toggle a task, add a tag and favorite, then use Move to assign a notebook and folder. Check local filters and global search. Duplicate and delete the copy, then open Archive → Trash and restore. Verify that editor undo stays within one document. Check media insertion, download, long text, focus mode and layout at 760, 1024, 1366, 1672 and 1920 pixels. Never use personal text for browser tests.
+
+For Journal, compare with references/journal-interface.png. Check Home prompt handoff, same-day selection, editing dates, activity dots, tags, favorite search, Archive and Trash. Check that month browsing alone creates nothing. Run the date and switching suite under several time zones in a temporary PowerShell session.
+
+```powershell
+foreach ($zone in 'America/Los_Angeles','Pacific/Kiritimati','Asia/Kolkata') {
+  $env:TZ = $zone
+  npm.cmd test -- src/features/journal/model.test.ts
+}
+```

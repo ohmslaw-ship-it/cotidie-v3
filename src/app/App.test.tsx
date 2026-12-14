@@ -21,7 +21,7 @@ it('shows empty states and keeps navigation available across routes', async () =
     await waitFor(() => expect(link.getAttribute('aria-current')).toBe('page'))
   }
 })
-it('refreshes a prompt and passes it to the journal development screen', async () => {
+it('refreshes a prompt and passes it to the journal entry', async () => {
   const user = userEvent.setup()
   render(<App data={{ items: [] }} />)
   const prompt = document.querySelector('[aria-live]')!
@@ -29,8 +29,8 @@ it('refreshes a prompt and passes it to the journal development screen', async (
   await user.click(screen.getByLabelText('Refresh prompt'))
   expect(prompt.textContent).not.toBe(before)
   await user.click(screen.getByText('Write in Journal'))
-  expect(await screen.findByText(/Nothing has been created/)).toBeTruthy()
-  expect(document.querySelector('blockquote')?.textContent).toBe(prompt.textContent)
+  expect(await screen.findByText(prompt.textContent!)).toBeTruthy()
+  expect((await screen.findByLabelText('Writing area')).textContent).toBe('')
 })
 it('focuses search by shortcut, matches tags and navigates results', async () => {
   const user = userEvent.setup()
@@ -43,4 +43,25 @@ it('focuses search by shortcut, matches tags and navigates results', async () =>
   expect(search.getAttribute('aria-activedescendant')).toBe('match-1')
   await user.keyboard('{Escape}')
   expect(screen.queryByRole('listbox')).toBeNull()
+})
+
+it('browses without creating records, then saves a backdated entry and updates Home', async () => {
+  const user = userEvent.setup()
+  render(<App data={{ items: [] }} />)
+  await user.click(screen.getByRole('link', { name: 'Journal' }))
+  await user.click(await screen.findByLabelText('Previous month'))
+  await user.click(document.querySelector<HTMLButtonElement>('.month-grid button:not(.outside)')!)
+  expect(document.querySelectorAll('.note-row')).toHaveLength(0)
+  await user.click(screen.getByText('Begin writing'))
+  await user.type(await screen.findByLabelText('Entry title'), 'A quiet day')
+  expect(screen.queryByLabelText('Dismiss prompt')).toBeNull()
+  await user.click(screen.getByRole('link', { name: 'Home' }))
+  expect(await screen.findByText('A quiet day')).toBeTruthy()
+  expect(document.querySelector('.week p:last-of-type strong')?.textContent).toBe('1')
+  await user.click(screen.getByLabelText('View all Journal'))
+  expect(await screen.findByText('All Entries')).toBeTruthy()
+  await user.click(screen.getByText('A quiet day'))
+  expect(((await screen.findByLabelText('Entry title')) as HTMLInputElement).value).toBe(
+    'A quiet day',
+  )
 })

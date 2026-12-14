@@ -10,6 +10,11 @@ import { Session } from '../features/notes/session'
 import { asItem } from '../repositories/notes'
 import { useRoute, href } from './routes'
 
+import { localDate } from '../components/ui/dates'
+import { another, dailyPrompt } from '../features/journal/model'
+import { prompts } from '../features/home/model'
+import { saveDailyPrompt, saveWeekStart } from '../repositories/workspace'
+const Journal = lazy(() => import('../features/journal/Journal'))
 const Notes = lazy(async () => ({ default: (await import('../features/notes/Notes')).Notes }))
 
 type Message = { title: string; detail: string }
@@ -33,18 +38,37 @@ export function App({ data: initial }: { data: Workspace }) {
   const requested = useRoute()
   const [route, setRoute] = useState(requested)
   const [message, setMessage] = useState<Message>()
+  const [historyRequested, setHistoryRequested] = useState(false)
   const [picker, setPicker] = useState(false)
-  const [prompt, setPrompt] = useState<string>()
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000)
+    return () => clearInterval(timer)
+  }, [])
+  const [preferences, setPreferences] = useState<[number, string, number]>(
+    initial.preferences ?? [1, '', 0],
+  )
+  const [weekStart, day, index] = preferences
+  const today = localDate(now)
+  const prompt = dailyPrompt(now, day === today ? index : undefined)
+  const refresh = () =>
+    session.run(async () => {
+      const next = prompts.indexOf(another(prompt))
+      await saveDailyPrompt(today, next)
+      setPreferences(([start]) => [start, today, next])
+    })
+  const changeStart = (start: number) =>
+    session.run(async () => {
+      await saveWeekStart(start)
+      setPreferences(([, key, i]) => [start, key, i])
+    })
   const [focus, setFocus] = useState(false)
   const writing = route === 'Notes' || route === 'Archive'
   const focused = focus && writing && !!state.draft
   const data = useMemo(
     () => ({
       ...initial,
-      items: [
-        ...initial.items.filter((i) => i.kind === 'Journal'),
-        ...state.notes.filter((n) => n.status === 'active').map(asItem),
-      ],
+      items: [...state.notes.filter((n) => n.status === 'active').map(asItem)],
     }),
     [initial, state.notes],
   )
@@ -53,9 +77,11 @@ export function App({ data: initial }: { data: Workspace }) {
     void session.run(
       () => {
         if (location.hash !== href(requested) && requested !== 'Home') return
-        if (requested !== 'Notes' || session.snapshot().draft?.note.status !== 'active')
+        const current = session.snapshot().draft?.note
+        if (current?.status !== 'active' || requested !== (current.journal ? 'Journal' : 'Notes'))
           session.clear()
-        if (requested !== 'Journal') setPrompt(undefined)
+        setNow(new Date())
+        if (requested !== 'Journal') setHistoryRequested(false)
         setRoute(requested)
         setFocus(false)
       },
@@ -116,20 +142,28 @@ export function App({ data: initial }: { data: Workspace }) {
     void invoke('editor_ready').catch(() => session.report('Close protection unavailable.'))
     return () => window.removeEventListener('cotidie-close', close)
   }, [session])
-  function open(item: Item) {
-    if (item.kind === 'Notes')
-      void session.run(async () => {
+  function open(item: Item, favorite = false) {
+    void session
+      .run(async () => {
         await session.open(item.id)
-        location.hash = href('Notes')
+        location.hash = href(item.kind)
       })
-    else setMessage({ title: item.title, detail: item.preview })
+      .then(() => {
+        if (favorite && session.snapshot().draft?.note.id === item.id)
+          session.edit({ favorite: true })
+      })
   }
-  function start(kind: Item['kind'], prompt?: string) {
+  function start(kind: Item['kind'], context = prompt) {
     if (kind === 'Notes') create()
-    else {
-      setPrompt(prompt)
-      location.hash = href(kind)
-    }
+    else
+      void session.run(async () => {
+        await session.create(false, '', '', {
+          date: localDate(),
+          prompt: context,
+          dismissed: false,
+        })
+        location.hash = href('Journal')
+      })
   }
   return (
     <div className={'shell' + (focused ? ' focused' : '')}>
@@ -149,9 +183,30 @@ export function App({ data: initial }: { data: Workspace }) {
           open={open}
           notify={() => setMessage({ title: 'Notifications', detail: 'No notifications.' })}
         />
-        <main key={route} className={writing ? 'writing-main' : ''}>
+        <main key={route} className={writing || route === 'Journal' ? 'writing-main' : ''}>
           {route === 'Home' ? (
-            <Home data={data} open={open} start={start} />
+            <Home
+              viewHistory={() => setHistoryRequested(true)}
+              data={data}
+              open={open}
+              start={start}
+              now={now}
+              weekStart={weekStart}
+              prompt={prompt}
+              refresh={refresh}
+            />
+          ) : route === 'Journal' ? (
+            <Suspense fallback={<p role="status">Opening journal…</p>}>
+              <Journal
+                showAll={historyRequested}
+                notes={state.notes}
+                session={session}
+                today={today}
+                prompt={prompt}
+                weekStart={weekStart}
+                changeStart={changeStart}
+              />
+            </Suspense>
           ) : writing ? (
             <Suspense fallback={<p role="status">Opening notes…</p>}>
               <Notes
@@ -166,12 +221,7 @@ export function App({ data: initial }: { data: Workspace }) {
             <section className="development">
               <small>In development</small>
               <h1>{route}</h1>
-              {prompt && <blockquote>{prompt}</blockquote>}
-              <p>
-                {route === 'Journal'
-                  ? 'The editor is not available yet. Nothing has been created.'
-                  : route + ' is planned for a later phase.'}
-              </p>
+              <p>{route} is planned for a later phase.</p>
               <a href={href('Home')}>Back to Home</a>
             </section>
           )}
@@ -179,25 +229,18 @@ export function App({ data: initial }: { data: Workspace }) {
       </div>
       {picker && (
         <FavoritePicker
-          items={data.items.filter((i) => i.kind === 'Notes' && !i.favorite)}
+          items={data.items.filter((i) => !i.favorite)}
           close={() => setPicker(false)}
-          pick={(id) => {
+          pick={(item) => {
             setPicker(false)
-            void session
-              .run(async () => {
-                await session.open(id)
-                location.hash = href('Notes')
-              })
-              .then(() => {
-                if (session.snapshot().draft?.note.id === id) session.edit({ favorite: true })
-              })
+            open(item, true)
           }}
         />
       )}
       {message && <Notice message={message} close={() => setMessage(undefined)} />}
       {state.error && (
         <Notice
-          message={{ title: 'Notes unavailable', detail: state.error }}
+          message={{ title: 'Action unavailable', detail: state.error }}
           close={session.dismiss}
         />
       )}
@@ -212,7 +255,7 @@ function FavoritePicker({
 }: {
   items: Item[]
   close: () => void
-  pick: (id: string) => void
+  pick: (item: Item) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -221,9 +264,9 @@ function FavoritePicker({
   return (
     <dialog ref={ref} aria-label="Add Favorite" onClose={close}>
       <h2>Add Favorite</h2>
-      {items.length === 0 && <p>No more notes to add.</p>}
+      {items.length === 0 && <p>No more items to add.</p>}
       {items.map((i) => (
-        <Button className="w-full my-1" key={i.id} onClick={() => pick(i.id)}>
+        <Button className="w-full my-1" key={i.id} onClick={() => pick(i)}>
           <span className="truncate">{i.title}</span>
         </Button>
       ))}

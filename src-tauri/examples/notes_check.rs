@@ -1,4 +1,4 @@
-//! Two real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Four real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -9,7 +9,7 @@ fn main() {
     let args: Vec<_> = std::env::args().collect();
     if args.len() == 1 {
         let id = format!("local.cotidie.notescheck.p{}", std::process::id());
-        for phase in ["create", "restart"] {
+        for phase in ["create", "restart", "journal", "journal_restart"] {
             let status = Command::new(&args[0]).args([phase, &id]).status().unwrap();
             assert!(status.success(), "failed {phase}");
             println!("PASS {phase}");
@@ -35,6 +35,27 @@ fn main() {
  await find('.tiptap a[download]')
  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(title,'Disposable note')
  title.dispatchEvent(new Event('input',{bubbles:true}))
+ "#
+    } else if args[1] == "journal" {
+        r#"
+ document.querySelector('.prompt > button').click()
+ const title=await find('[aria-label="Entry title"]')
+ const editor=await find('.journal-space .tiptap')
+ editor.focus()
+ document.execCommand('insertText',false,'Journal restart check')
+ await find('.journal-space .save svg')
+ document.querySelector('[aria-label="Dismiss prompt"]').click()
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(title,'Disposable entry')
+ title.dispatchEvent(new Event('input',{bubbles:true}))
+ "#
+    } else if args[1] == "journal_restart" {
+        r#"
+ const item=await find('.highlights.journal .entry')
+ if(!item.textContent.includes('Disposable entry'))throw Error()
+ if(!document.querySelector('.highlights.notes .entry').textContent.includes('Disposable note'))throw Error()
+ item.click()
+ const editor=await find('.journal-space .tiptap')
+ if(!editor.textContent.includes('Journal restart check')||document.querySelector('.reflection'))throw Error()
  "#
     } else {
         r#"
