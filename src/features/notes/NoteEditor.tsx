@@ -1,3 +1,4 @@
+import { localDate, validDay } from '../../components/ui/dates'
 import { useRef, useState } from 'react'
 import { ChevronRight, Ellipsis, Expand, Folder, Minimize, Star } from 'lucide-react'
 import { Tags, SaveStatus } from '../../components/editor/Metadata'
@@ -25,6 +26,7 @@ export function NoteEditor({
   const [initial] = useState(() => doc.toJSON())
   const title = useRef<HTMLInputElement>(null)
   const [book, setBook] = useState(n.notebook)
+  const dateDialog = useRef<HTMLDialogElement>(null)
   const location = useRef<HTMLDialogElement>(null)
   const menu = useRef<HTMLDetailsElement>(null)
   const active = n.status === 'active'
@@ -82,6 +84,14 @@ export function NoteEditor({
                 <Button onClick={() => title.current?.select()}>Rename</Button>
                 <Button
                   onClick={() => {
+                    dateDialog.current?.querySelector('form')?.reset()
+                    dateDialog.current?.showModal()
+                  }}
+                >
+                  Calendar date…
+                </Button>
+                <Button
+                  onClick={() => {
                     setBook(n.notebook)
                     location.current?.showModal()
                   }}
@@ -128,6 +138,48 @@ export function NoteEditor({
             <p>{n.journal.prompt}</p>
           </div>
         </section>
+      )}
+      {active && (
+        <dialog ref={dateDialog} aria-label="Set calendar date">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const date = String(new FormData(e.currentTarget).get('date'))
+              if (validDay(date)) {
+                session.edit({ calendarDate: date })
+                dateDialog.current?.close()
+              }
+            }}
+          >
+            <label>
+              Calendar date
+              <input
+                type="date"
+                className="field"
+                name="date"
+                required
+                min="0001-01-01"
+                max="9999-12-31"
+                defaultValue={n.calendarDate ?? localDate(new Date(n.modified))}
+              />
+            </label>
+            <p>This note will appear on the assigned date and its last modification day.</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button type="submit">Apply</Button>
+              {n.calendarDate && (
+                <Button
+                  onClick={() => {
+                    session.edit({ calendarDate: undefined })
+                    dateDialog.current?.close()
+                  }}
+                >
+                  Clear date
+                </Button>
+              )}
+              <Button onClick={() => dateDialog.current?.close()}>Cancel</Button>
+            </div>
+          </form>
+        </dialog>
       )}
       <dialog ref={location} aria-label="Move note">
         <form

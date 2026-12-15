@@ -5,6 +5,7 @@ import type { Item } from '../types/workspace'
 import { label } from '../components/ui/dates'
 export type JournalMetadata = { date: string; prompt?: string | null; dismissed: boolean }
 export type Note = Pick<Item, 'id' | 'created' | 'modified' | 'title' | 'tags'> & {
+  calendarDate?: string
   journal?: JournalMetadata
   revision: number
   favorite: boolean
@@ -54,7 +55,7 @@ export function asItem(note: Note): Item {
   return {
     id: note.id,
     title: displayTitle(note),
-    date: note.journal?.date,
+    date: note.journal?.date ?? note.calendarDate,
     kind: note.journal ? 'Journal' : 'Notes',
     preview: note.text.slice(0, 240),
     text: note.text,

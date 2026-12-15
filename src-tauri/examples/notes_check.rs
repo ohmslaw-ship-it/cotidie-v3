@@ -1,4 +1,4 @@
-//! Four real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Six real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -9,7 +9,14 @@ fn main() {
     let args: Vec<_> = std::env::args().collect();
     if args.len() == 1 {
         let id = format!("local.cotidie.notescheck.p{}", std::process::id());
-        for phase in ["create", "restart", "journal", "journal_restart"] {
+        for phase in [
+            "create",
+            "restart",
+            "journal",
+            "journal_restart",
+            "calendar",
+            "calendar_restart",
+        ] {
             let status = Command::new(&args[0]).args([phase, &id]).status().unwrap();
             assert!(status.success(), "failed {phase}");
             println!("PASS {phase}");
@@ -35,6 +42,31 @@ fn main() {
  await find('.tiptap a[download]')
  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(title,'Disposable note')
  title.dispatchEvent(new Event('input',{bubbles:true}))
+ "#
+    } else if args[1] == "calendar" {
+        r#"
+ document.querySelector('a[aria-label="Calendar"]').click()
+ await find('.day-card')
+ if(document.querySelectorAll('.day-card').length!==2)throw Error()
+ document.querySelector('[aria-label="Previous day"]').click()
+ await find('.calendar-grid [aria-pressed="true"]:not([aria-current])')
+ document.querySelector('[aria-label="Add note"]').click()
+ const title=await find('.note-title')
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(title,'Calendar check')
+ title.dispatchEvent(new Event('input',{bubbles:true}))
+ "#
+    } else if args[1] == "calendar_restart" {
+        r#"
+ document.querySelector('a[aria-label="Calendar"]').click()
+ const prev=await find('[aria-label="Previous day"]')
+ await find('.calendar-grid [aria-current="date"][aria-pressed="true"]')
+ prev.click()
+ await find('.calendar-grid [aria-pressed="true"]:not([aria-current])')
+ const card=await find('.day-card')
+ if(!card.textContent.includes('Calendar check'))throw Error()
+ card.click()
+ const title=await find('.note-title')
+ if(title.value!=='Calendar check')throw Error()
  "#
     } else if args[1] == "journal" {
         r#"

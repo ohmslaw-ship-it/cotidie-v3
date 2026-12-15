@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from './index'
-import { label, monthDays, shift, validDay } from './dates'
+import { label, monthDays, navigateDay, shift, validDay } from './dates'
 export function MiniCalendar({
   selected,
   today,
@@ -81,24 +81,8 @@ export function MiniCalendar({
                 select(day)
               }}
               onKeyDown={(e) => {
-                const delta: Record<string, number> = {
-                  ArrowLeft: -1,
-                  ArrowRight: 1,
-                  ArrowUp: -7,
-                  ArrowDown: 7,
-                  Home: -(i % 7),
-                  End: 6 - (i % 7),
-                }
-                const n = delta[e.key]
-                if (n !== undefined || e.key === 'PageUp' || e.key === 'PageDown') {
-                  e.preventDefault()
-                  move(
-                    n !== undefined
-                      ? shift(day, n)
-                      : shift(day, 0, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1)),
-                    true,
-                  )
-                }
+                const next = navigateDay(day, i, e)
+                if (next) move(next, true)
               }}
             >
               {Number(day.slice(-2))}

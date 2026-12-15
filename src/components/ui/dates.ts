@@ -32,3 +32,27 @@ export const validDay = (key: string) =>
   key >= '0001-01-01' &&
   Number.isFinite(+civil(key)) &&
   shift(key, 0) === key
+
+export function navigateDay(
+  day: string,
+  i: number,
+  e: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'>,
+) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return
+  const delta: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    ArrowUp: -7,
+    ArrowDown: 7,
+    Home: -(i % 7),
+    End: 6 - (i % 7),
+  }
+  const n = delta[e.key]
+  if (n !== undefined || e.key === 'PageUp' || e.key === 'PageDown') {
+    e.preventDefault()
+
+    return n !== undefined
+      ? shift(day, n)
+      : shift(day, 0, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1))
+  }
+}

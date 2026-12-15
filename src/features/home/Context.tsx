@@ -40,7 +40,7 @@ export function Week({ counts, days }: ReturnType<typeof activity>) {
         <FileText /> Notes Created <strong>{counts.Notes}</strong>
       </p>
       <p>
-        <BookOpen /> Journal Entries <strong>{counts.Journal}</strong>
+        <BookOpen /> Entries Created <strong>{counts.Journal}</strong>
       </p>
       <ol className="chart flex justify-between">
         {days.map(({ label, total }) => (

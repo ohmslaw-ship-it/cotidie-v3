@@ -3,6 +3,7 @@
 @import './home.css';
 @import './notes.css';
 @import './journal.css';
+@import './calendar.css';
 
 @theme {
   --color-canvas: #f8f6f4;

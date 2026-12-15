@@ -57,3 +57,5 @@ foreach ($zone in 'America/Los_Angeles','Pacific/Kiritimati','Asia/Kolkata') {
   npm.cmd test -- src/features/journal/model.test.ts
 }
 ```
+
+Calendar adds two more notes_check processes. They check both writing types, create a note on yesterday, restart on today and reopen the assigned note. Use disposable profiles to avoid upgrading personal databases during verification. Run the time zone loop above with src/features/calendar/model.test.ts alongside the Journal suite. Compare Calendar against references/calendar-interface.png. Check the narrow details toggle, month jump, keyboard selection, manual assignment and clearing, journal date moves, Archive, Trash and restore. Verify that Home counts creations and Calendar deduplicates assigned notes.

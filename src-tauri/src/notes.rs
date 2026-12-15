@@ -23,6 +23,12 @@ pub struct Summary {
     folder: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     journal: Option<Journal>,
+    #[serde(
+        default,
+        rename = "calendarDate",
+        skip_serializing_if = "Option::is_none"
+    )]
+    calendar_date: Option<String>,
 }
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
@@ -152,6 +158,10 @@ fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
 }
 fn save(db: &Connection, mut note: Summary, content: Value) -> Result<u32> {
     if !valid_id(&note.id)
+        || note
+            .calendar_date
+            .as_ref()
+            .is_some_and(|date| note.journal.is_some() || !valid_date(date))
         || note.journal.as_ref().is_some_and(|j| {
             !valid_date(&j.date)
                 || j.prompt.as_ref().is_some_and(|p| p.len() > 2048)
@@ -246,13 +256,14 @@ mod tests {
             notebook: String::new(),
             folder: String::new(),
             journal: None,
+            calendar_date: None,
         };
         let doc = serde_json::json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"secret-body"}]}]});
         n.revision = save(&db, n.clone(), doc.clone()).unwrap();
         n.status = Status::Trash;
         assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 2);
         assert!(save(&db, n.clone(), doc.clone()).is_err());
-        db.execute_batch("DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version=3; PRAGMA user_version=2;").unwrap();
+        db.execute_batch("DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
         drop(db);
         crate::storage::initialize(&path).unwrap();
         let db = Connection::open(&path).unwrap();
@@ -293,7 +304,17 @@ mod tests {
         assert!(matches!(n.status, Status::Trash));
         assert_eq!(read(&db, &n.id, 2).unwrap(), doc);
         n.status = Status::Active;
+        assert_eq!(n.calendar_date, None);
+        n.calendar_date = Some("2023-02-29".into());
+        assert!(save(&db, n.clone(), doc.clone()).is_err());
+        n.calendar_date = Some("2024-02-29".into());
         assert_eq!(save(&db, n, doc).unwrap(), 3);
+        drop(db);
+        let db = Connection::open(&path).unwrap();
+        assert!(list(&db)
+            .unwrap()
+            .iter()
+            .any(|n| n.calendar_date.as_deref() == Some("2024-02-29")));
         drop(db);
         std::fs::remove_file(path).unwrap();
     }

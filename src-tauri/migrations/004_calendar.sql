@@ -1,0 +1,2 @@
+-- Protected summaries now accept optional calendarDate. Older readers deny unknown fields.
+-- Advance user_version through the migration runner without rewriting any payloads.

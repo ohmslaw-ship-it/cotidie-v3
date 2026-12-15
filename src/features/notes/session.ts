@@ -63,6 +63,7 @@ export class Session {
         data.notes ??
         data.items.map((i) => ({
           id: i.id,
+          calendarDate: i.kind === 'Notes' ? i.date : undefined,
           journal:
             i.kind === 'Journal'
               ? { date: i.date ?? localDate(new Date(i.created)), dismissed: false }
@@ -99,7 +100,9 @@ export class Session {
     return saved
   }
   edit = (
-    changes: Partial<Pick<Note, 'title' | 'favorite' | 'tags' | 'notebook' | 'folder' | 'journal'>>,
+    changes: Partial<
+      Pick<Note, 'title' | 'favorite' | 'tags' | 'notebook' | 'folder' | 'journal' | 'calendarDate'>
+    >,
     doc?: Node,
   ) => {
     const current = this.state.draft
@@ -159,7 +162,13 @@ export class Session {
     this.set({ draft: { note, doc }, status: 'saved' })
   }
   clear = () => this.set({ draft: undefined })
-  create = async (copy = false, notebook = '', folder = '', journal?: JournalMetadata) => {
+  create = async (
+    copy = false,
+    notebook = '',
+    folder = '',
+    journal?: JournalMetadata,
+    calendarDate?: string,
+  ) => {
     const { blank, validate, serialize } = await editorModel()
     const source = copy ? this.state.draft : undefined
     const doc = source?.doc ?? validate(blank)
@@ -170,6 +179,7 @@ export class Session {
         id: crypto.randomUUID(),
         revision: 0,
         journal: source?.note.journal ?? journal,
+        calendarDate,
         title: source ? ((source.note.title || 'Untitled') + ' (copy)').slice(0, 400) : '',
         text,
         created: now,

@@ -14,6 +14,7 @@ import { localDate } from '../components/ui/dates'
 import { another, dailyPrompt } from '../features/journal/model'
 import { prompts } from '../features/home/model'
 import { saveDailyPrompt, saveWeekStart } from '../repositories/workspace'
+const Calendar = lazy(() => import('../features/calendar/Calendar'))
 const Journal = lazy(() => import('../features/journal/Journal'))
 const Notes = lazy(async () => ({ default: (await import('../features/notes/Notes')).Notes }))
 
@@ -50,6 +51,8 @@ export function App({ data: initial }: { data: Workspace }) {
   )
   const [weekStart, day, index] = preferences
   const today = localDate(now)
+  const [calendarDay, setCalendarDay] = useState<string>()
+  const selected = calendarDay ?? today
   const prompt = dailyPrompt(now, day === today ? index : undefined)
   const refresh = () =>
     session.run(async () => {
@@ -90,9 +93,9 @@ export function App({ data: initial }: { data: Workspace }) {
       },
     )
   }, [session, requested, route])
-  function create(book = '', folder = '', copy = false) {
+  function create(book = '', folder = '', copy = false, calendarDate?: string) {
     void session.run(async () => {
-      await session.create(copy, book, book ? folder : '')
+      await session.create(copy, book, book ? folder : '', undefined, calendarDate)
       location.hash = href('Notes')
     })
   }
@@ -153,13 +156,13 @@ export function App({ data: initial }: { data: Workspace }) {
           session.edit({ favorite: true })
       })
   }
-  function start(kind: Item['kind'], context = prompt) {
+  function start(kind: Item['kind'], context = prompt, date = localDate()) {
     if (kind === 'Notes') create()
     else
       void session.run(async () => {
         await session.create(false, '', '', {
-          date: localDate(),
-          prompt: context,
+          date,
+          prompt: date === today ? context : undefined,
           dismissed: false,
         })
         location.hash = href('Journal')
@@ -183,7 +186,16 @@ export function App({ data: initial }: { data: Workspace }) {
           open={open}
           notify={() => setMessage({ title: 'Notifications', detail: 'No notifications.' })}
         />
-        <main key={route} className={writing || route === 'Journal' ? 'writing-main' : ''}>
+        <main
+          key={route}
+          className={
+            route === 'Calendar'
+              ? 'calendar-main'
+              : writing || route === 'Journal'
+                ? 'writing-main'
+                : ''
+          }
+        >
           {route === 'Home' ? (
             <Home
               viewHistory={() => setHistoryRequested(true)}
@@ -195,6 +207,20 @@ export function App({ data: initial }: { data: Workspace }) {
               prompt={prompt}
               refresh={refresh}
             />
+          ) : route === 'Calendar' ? (
+            <Suspense fallback={<p role="status">Opening calendar…</p>}>
+              <Calendar
+                items={data.items}
+                weekStart={weekStart}
+                today={today}
+                selected={selected}
+                select={setCalendarDay}
+                open={open}
+                busy={state.busy}
+                createEntry={() => start('Journal', prompt, selected)}
+                createNote={() => create('', '', false, selected === today ? undefined : selected)}
+              />
+            </Suspense>
           ) : route === 'Journal' ? (
             <Suspense fallback={<p role="status">Opening journal…</p>}>
               <Journal

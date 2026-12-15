@@ -34,3 +34,11 @@ The owner approved Notes and its shared infrastructure. The later Journal reques
 - Keep a local calendar date independent of creation and modification. Order by date, then creation time, then ID. Previous moves older. Weekly totals continue using active creation times. The calendar and Home use the same configurable first weekday.
 - Reuse the shared protected document store and editing session. Keep journal metadata inside the protected summary. Store only week start and a Home refresh day and prompt index in the preferences table. The entry keeps the actual prompt text so historical context survives changes to the collection.
 - Plan reminders, streaks, an independent password and multiple journals for later. No decision on mood tracking. Backup and recovery design, appearance timing and commercial distribution details remain open.
+
+## Calendar • December 15, 2026
+
+- The owner chose explicit journal dates including future dates, multiple entries per day, and session-only Calendar selection. Start each session on today.
+- Show active notes on their latest local modification day and optionally on one assigned date. Merge coincident dates. Count both distinct writing days but only one note per month. No edit history is inferred. Home continues to count active creations by local week.
+- Creating a note from a day other than today sets its optional assignment. Ordinary creation leaves it unset. Keep the true timestamps. Assignment changes use the existing metadata save path.
+- Exclude Archive and Trash. Plan an optional archive filter, yearly overview and heatmap later.
+- Migration 004 advances the format version because earlier readers reject unknown protected fields. Keep dates inside DPAPI summaries and aggregate the existing active read model in memory. See [Calendar](CALENDAR.md).
