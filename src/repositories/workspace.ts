@@ -6,7 +6,7 @@ export async function loadWorkspace(): Promise<Workspace> {
   if (isTauri())
     return {
       items: [],
-      notes: await initialize(),
+      ...(await initialize()),
       preferences: await invoke<[number, string, number]>('calendar_preferences'),
     }
   if (import.meta.env.DEV && import.meta.env.VITE_EMPTY !== '1') {

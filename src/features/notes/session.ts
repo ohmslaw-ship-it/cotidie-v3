@@ -11,8 +11,16 @@ import {
 import type { Workspace } from '../../types/workspace'
 
 import { localDate } from '../../components/ui/dates'
+import { editorUpdate, fromItems, project, type Catalog, type Change } from '../tags/tags'
 type Draft = { note: Note; doc: Node }
-type State = { notes: Note[]; draft?: Draft; status: SaveState; error?: string; busy: boolean }
+type State = {
+  catalog: Catalog
+  notes: Note[]
+  draft?: Draft
+  status: SaveState
+  error?: string
+  busy: boolean
+}
 export class Session {
   private state: State
   private listeners = new Set<() => void>()
@@ -56,7 +64,9 @@ export class Session {
     data: Workspace,
     private repo: Repository | undefined = repository(data.items),
   ) {
+    const catalog = data.catalog ?? fromItems(data.notes ?? data.items)
     this.state = {
+      catalog,
       status: 'saved',
       busy: false,
       notes:
@@ -80,6 +90,17 @@ export class Session {
           folder: '',
         })),
     }
+    if (data.catalog) this.state.notes = project(this.state.notes, catalog)
+  }
+  organize = async (change: Change) => {
+    if (!this.repo?.change) throw 'Open the Windows app to organize tags.'
+    const catalog = await this.repo.change(this.state.catalog, change)
+    const notes = project(this.state.notes, catalog)
+    const current = this.state.draft
+    const draft = current
+      ? { ...current, note: notes.find((n) => n.id === current.note.id)! }
+      : undefined
+    this.set({ notes, catalog, draft })
   }
   snapshot = () => this.state
   subscribe = (fn: () => void) => {
@@ -94,9 +115,19 @@ export class Session {
   }
   private async commit(note: Note, content: JSONContent) {
     if (!this.repo) throw Error()
-    const revision = await this.repo.save(note, content)
+    const current = this.state.catalog
+    const update = editorUpdate(
+      current,
+      note,
+      this.state.notes.find((n) => n.id === note.id),
+    )
+    const result = await this.repo.save(note, content, update, current)
+    const [revision, catalog] = typeof result === 'number' ? [result, null] : result
     const saved = { ...note, revision }
-    this.set({ notes: [saved, ...this.state.notes.filter((n) => n.id !== note.id)] })
+    this.set({
+      catalog: catalog ?? current,
+      notes: [saved, ...this.state.notes.filter((n) => n.id !== note.id)],
+    })
     return saved
   }
   edit = (

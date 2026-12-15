@@ -7,14 +7,21 @@ export function Toolbar({
   data,
   open,
   notify,
+  chooseTag,
 }: {
   data: Workspace
   open: (item: Item) => void
   notify: () => void
+  chooseTag: (id: string) => void
 }) {
   return (
     <header className="toolbar flex items-center">
-      <Search items={data.items} open={open} />
+      <Search
+        tags={data.catalog?.tags ?? []}
+        chooseTag={chooseTag}
+        items={data.items}
+        open={open}
+      />
       <div className="grow" />
       {data.sample && <small>Sample data</small>}
       <IconButton icon={Bell} label="Notifications" onClick={notify} />

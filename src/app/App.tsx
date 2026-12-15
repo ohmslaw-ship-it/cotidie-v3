@@ -14,6 +14,8 @@ import { localDate } from '../components/ui/dates'
 import { another, dailyPrompt } from '../features/journal/model'
 import { prompts } from '../features/home/model'
 import { saveDailyPrompt, saveWeekStart } from '../repositories/workspace'
+import { Tones } from '../features/tags/TagMark'
+const Tags = lazy(() => import('../features/tags/TagWorkspace'))
 const Calendar = lazy(() => import('../features/calendar/Calendar'))
 const Journal = lazy(() => import('../features/journal/Journal'))
 const Notes = lazy(async () => ({ default: (await import('../features/notes/Notes')).Notes }))
@@ -38,6 +40,11 @@ export function App({ data: initial }: { data: Workspace }) {
   const state = useSyncExternalStore(session.subscribe, session.snapshot)
   const requested = useRoute()
   const [route, setRoute] = useState(requested)
+  const [tagRequest, requestTag] = useState<{ id: string; key: string }>()
+  const tones = useMemo(
+    () => new Map(state.catalog.tags.map((t) => [t.name, t.color])),
+    [state.catalog],
+  )
   const [message, setMessage] = useState<Message>()
   const [historyRequested, setHistoryRequested] = useState(false)
   const [picker, setPicker] = useState(false)
@@ -71,9 +78,10 @@ export function App({ data: initial }: { data: Workspace }) {
   const data = useMemo(
     () => ({
       ...initial,
+      catalog: state.catalog,
       items: [...state.notes.filter((n) => n.status === 'active').map(asItem)],
     }),
-    [initial, state.notes],
+    [initial, state.notes, state.catalog],
   )
   useEffect(() => {
     if (route === requested) return
@@ -85,6 +93,7 @@ export function App({ data: initial }: { data: Workspace }) {
           session.clear()
         setNow(new Date())
         if (requested !== 'Journal') setHistoryRequested(false)
+        if (requested !== 'Tags') requestTag(undefined)
         setRoute(requested)
         setFocus(false)
       },
@@ -169,108 +178,128 @@ export function App({ data: initial }: { data: Workspace }) {
       })
   }
   return (
-    <div className={'shell' + (focused ? ' focused' : '')}>
-      <Sidebar
-        active={route}
-        favorites={data.items.filter((i) => i.favorite)}
-        open={open}
-        add={() => {
-          if (state.draft?.note.status === 'active' && !state.draft.note.favorite)
-            session.edit({ favorite: true })
-          else setPicker(true)
-        }}
-      />
-      <div className="workspace">
-        <Toolbar
-          data={data}
+    <Tones.Provider value={tones}>
+      <div className={'shell' + (focused ? ' focused' : '')}>
+        <Sidebar
+          active={route}
+          favorites={data.items.filter((i) => i.favorite)}
           open={open}
-          notify={() => setMessage({ title: 'Notifications', detail: 'No notifications.' })}
-        />
-        <main
-          key={route}
-          className={
-            route === 'Calendar'
-              ? 'calendar-main'
-              : writing || route === 'Journal'
-                ? 'writing-main'
-                : ''
-          }
-        >
-          {route === 'Home' ? (
-            <Home
-              viewHistory={() => setHistoryRequested(true)}
-              data={data}
-              open={open}
-              start={start}
-              now={now}
-              weekStart={weekStart}
-              prompt={prompt}
-              refresh={refresh}
-            />
-          ) : route === 'Calendar' ? (
-            <Suspense fallback={<p role="status">Opening calendar…</p>}>
-              <Calendar
-                items={data.items}
-                weekStart={weekStart}
-                today={today}
-                selected={selected}
-                select={setCalendarDay}
-                open={open}
-                busy={state.busy}
-                createEntry={() => start('Journal', prompt, selected)}
-                createNote={() => create('', '', false, selected === today ? undefined : selected)}
-              />
-            </Suspense>
-          ) : route === 'Journal' ? (
-            <Suspense fallback={<p role="status">Opening journal…</p>}>
-              <Journal
-                showAll={historyRequested}
-                notes={state.notes}
-                session={session}
-                today={today}
-                prompt={prompt}
-                weekStart={weekStart}
-                changeStart={changeStart}
-              />
-            </Suspense>
-          ) : writing ? (
-            <Suspense fallback={<p role="status">Opening notes…</p>}>
-              <Notes
-                session={session}
-                archive={route === 'Archive'}
-                focus={focused}
-                toggle={() => setFocus(!focused)}
-                create={create}
-              />
-            </Suspense>
-          ) : (
-            <section className="development">
-              <small>In development</small>
-              <h1>{route}</h1>
-              <p>{route} is planned for a later phase.</p>
-              <a href={href('Home')}>Back to Home</a>
-            </section>
-          )}
-        </main>
-      </div>
-      {picker && (
-        <FavoritePicker
-          items={data.items.filter((i) => !i.favorite)}
-          close={() => setPicker(false)}
-          pick={(item) => {
-            setPicker(false)
-            open(item, true)
+          add={() => {
+            if (state.draft?.note.status === 'active' && !state.draft.note.favorite)
+              session.edit({ favorite: true })
+            else setPicker(true)
           }}
         />
-      )}
-      {message && <Notice message={message} close={() => setMessage(undefined)} />}
-      {state.error && (
-        <Notice
-          message={{ title: 'Action unavailable', detail: state.error }}
-          close={session.dismiss}
-        />
-      )}
-    </div>
+        <div className="workspace">
+          <Toolbar
+            chooseTag={(id) => {
+              requestTag({ id, key: crypto.randomUUID() })
+              location.hash = href('Tags')
+            }}
+            data={data}
+            open={open}
+            notify={() => setMessage({ title: 'Notifications', detail: 'No notifications.' })}
+          />
+          <main
+            key={route}
+            className={
+              route === 'Tags'
+                ? 'tags-main'
+                : route === 'Calendar'
+                  ? 'calendar-main'
+                  : writing || route === 'Journal'
+                    ? 'writing-main'
+                    : ''
+            }
+          >
+            {route === 'Home' ? (
+              <Home
+                viewHistory={() => setHistoryRequested(true)}
+                data={data}
+                open={open}
+                start={start}
+                now={now}
+                weekStart={weekStart}
+                prompt={prompt}
+                refresh={refresh}
+              />
+            ) : route === 'Tags' ? (
+              <Suspense fallback={<p role="status">Opening tags…</p>}>
+                <Tags
+                  key={tagRequest?.key}
+                  initial={tagRequest?.id}
+                  session={session}
+                  open={open}
+                  now={now}
+                />
+              </Suspense>
+            ) : route === 'Calendar' ? (
+              <Suspense fallback={<p role="status">Opening calendar…</p>}>
+                <Calendar
+                  items={data.items}
+                  weekStart={weekStart}
+                  today={today}
+                  selected={selected}
+                  select={setCalendarDay}
+                  open={open}
+                  busy={state.busy}
+                  createEntry={() => start('Journal', prompt, selected)}
+                  createNote={() =>
+                    create('', '', false, selected === today ? undefined : selected)
+                  }
+                />
+              </Suspense>
+            ) : route === 'Journal' ? (
+              <Suspense fallback={<p role="status">Opening journal…</p>}>
+                <Journal
+                  showAll={historyRequested}
+                  notes={state.notes}
+                  session={session}
+                  today={today}
+                  prompt={prompt}
+                  weekStart={weekStart}
+                  changeStart={changeStart}
+                />
+              </Suspense>
+            ) : writing ? (
+              <Suspense fallback={<p role="status">Opening notes…</p>}>
+                <Notes
+                  session={session}
+                  archive={route === 'Archive'}
+                  focus={focused}
+                  toggle={() => setFocus(!focused)}
+                  create={create}
+                />
+              </Suspense>
+            ) : (
+              <section className="development">
+                <small>In development</small>
+                <h1>{route}</h1>
+                <p>{route} is planned for a later phase.</p>
+                <a href={href('Home')}>Back to Home</a>
+              </section>
+            )}
+          </main>
+        </div>
+        {picker && (
+          <FavoritePicker
+            items={data.items.filter((i) => !i.favorite)}
+            close={() => setPicker(false)}
+            pick={(item) => {
+              setPicker(false)
+              open(item, true)
+            }}
+          />
+        )}
+        {message && <Notice message={message} close={() => setMessage(undefined)} />}
+        {state.error && (
+          <Notice
+            message={{ title: 'Action unavailable', detail: state.error }}
+            close={session.dismiss}
+          />
+        )}
+      </div>
+    </Tones.Provider>
   )
 }
 

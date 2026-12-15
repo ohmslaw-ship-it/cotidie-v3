@@ -2,6 +2,7 @@ import { useState, useEffect, useDeferredValue, useMemo } from 'react'
 import { Plus, Search, SlidersHorizontal, Star, FileText, PanelLeftClose } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui'
 import { displayTitle, type Note } from '../../repositories/notes'
+import { TagMark } from '../tags/TagMark'
 import { tagNames } from '../tags/tags'
 import { relative } from '../home/model'
 
@@ -227,7 +228,9 @@ export function Collection({
               </span>
               <span className="chips">
                 {n.tags.slice(0, 2).map((t) => (
-                  <span key={t}># {t}</span>
+                  <span key={t}>
+                    <TagMark name={t} /> {t}
+                  </span>
                 ))}
                 {n.tags.length > 2 && '+' + (n.tags.length - 2)}
                 <small>{relative(n.modified, now)}</small>

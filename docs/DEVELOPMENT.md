@@ -59,3 +59,9 @@ foreach ($zone in 'America/Los_Angeles','Pacific/Kiritimati','Asia/Kolkata') {
 ```
 
 Calendar adds two more notes_check processes. They check both writing types, create a note on yesterday, restart on today and reopen the assigned note. Use disposable profiles to avoid upgrading personal databases during verification. Run the time zone loop above with src/features/calendar/model.test.ts alongside the Journal suite. Compare Calendar against references/calendar-interface.png. Check the narrow details toggle, month jump, keyboard selection, manual assignment and clearing, journal date moves, Archive, Trash and restore. Verify that Home counts creations and Calendar deduplicates assigned notes.
+
+## Tags checks
+
+Build dist before notes_check. Its last two launches add a tag in Notes, apply it to remaining untagged writing, restart and open a linked journal entry. Keep the isolated identifier. Run npm.cmd test -- src/features/tags for model, pagination, global search and editor integration coverage. Rust tests exercise protected migration, rollback, duplicate names, stale revisions, bulk updates, merge overlap and recovery.
+
+Compare both Tags states with references/tags-overview.png and references/tags-organization.png. Test narrow pane switching, arrow keys, inline assignment creation, cancel, delete and restore via the sliders filter. Verify active counts after archiving, and that selection clears across filters and pages. Use the browser preview or an isolated Windows profile for disposable writing.

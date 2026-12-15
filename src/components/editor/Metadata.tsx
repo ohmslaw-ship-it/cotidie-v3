@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Plus, X, CheckCheck } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 import { Button } from '../ui'
-import { tagNames, normalizeTag } from '../../features/tags/tags'
+import { TagMark } from '../../features/tags/TagMark'
+import { displayName, findName, nameError, normalizeTag } from '../../features/tags/tags'
 import type { Session } from '../../features/notes/session'
 export function SaveStatus({ session }: { session: Session }) {
   const { status } = session.snapshot()
@@ -27,9 +28,10 @@ export function SaveStatus({ session }: { session: Session }) {
   )
 }
 export function Tags({ session }: { session: Session }) {
-  const { draft, notes } = session.snapshot()
+  const { draft, catalog } = session.snapshot()
   const n = draft!.note
   const active = n.status === 'active'
+  const [error, setError] = useState('')
   const [tag, setTag] = useState<string>()
   return (
     <div className="tags chips">
@@ -40,43 +42,84 @@ export function Tags({ session }: { session: Session }) {
           aria-label={'Remove tag ' + t}
           onClick={() => session.edit({ tags: n.tags.filter((v) => v !== t) })}
         >
-          # {t}
+          <TagMark name={t} />
+          {t}
           {active && <X />}
         </button>
       ))}
       {active &&
         n.tags.length < 100 &&
         (tag === undefined ? (
-          <Button onClick={() => setTag('')}>
+          <Button
+            onClick={() => {
+              setError('')
+              setTag('')
+            }}
+          >
             <Plus /> Add tag
           </Button>
         ) : (
           <form
+            className="tag-entry"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setTag(undefined)
+            }}
             onSubmit={(e) => {
               e.preventDefault()
-              const value = normalizeTag(tag)
-              if (value && !n.tags.includes(value)) session.edit({ tags: [...n.tags, value] })
+              const name = displayName(tag)
+              const existing = findName(catalog.tags, name)
+              const value = existing?.name ?? name
+              const issue = existing?.deleted
+                ? 'Restore this tag in Tags first.'
+                : n.tags.some((t) => normalizeTag(t) === normalizeTag(value))
+                  ? 'Already assigned.'
+                  : nameError(value)
+              if (issue) {
+                setError(issue)
+                return
+              }
+              session.edit({ tags: [...n.tags, value] })
               setTag(undefined)
             }}
           >
             <input
               autoFocus
-              list="tags"
+              autoComplete="off"
               aria-label="Tag name"
-              maxLength={60}
+              maxLength={256}
               placeholder="Tag name"
               value={tag}
-              onChange={(e) => setTag(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setTag(undefined)
+              onChange={(e) => {
+                setTag(e.target.value)
+                setError('')
               }}
             />
-            <datalist id="tags">
-              {tagNames(notes.filter((n) => n.status === 'active')).map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </datalist>
             <Button type="submit">Add</Button>
+            <Button onClick={() => setTag(undefined)}>Cancel</Button>
+            <div className="suggested-tags" role="group" aria-label="Matching tags">
+              {catalog.tags
+                .filter(
+                  (t) =>
+                    !t.deleted &&
+                    !n.tags.includes(t.name) &&
+                    t.name.toLowerCase().includes(normalizeTag(tag)),
+                )
+                .slice(0, 8)
+                .map((t) => t.name)
+                .map((t) => (
+                  <Button
+                    key={t}
+                    onClick={() => {
+                      session.edit({ tags: [...n.tags, t] })
+                      setTag(undefined)
+                    }}
+                  >
+                    <TagMark name={t} />
+                    <span className="truncate">{t}</span>
+                  </Button>
+                ))}
+            </div>
+            {error && <small role="alert">{error}</small>}
           </form>
         ))}
     </div>

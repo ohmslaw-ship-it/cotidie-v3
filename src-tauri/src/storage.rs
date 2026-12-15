@@ -6,6 +6,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/002_notes.sql"),
     include_str!("../migrations/003_journal.sql"),
     include_str!("../migrations/004_calendar.sql"),
+    include_str!("../migrations/005_tags.sql"),
 ];
 
 pub fn initialize(path: &Path) -> Result<()> {
@@ -20,6 +21,9 @@ fn migrate(db: &mut Connection) -> Result<()> {
     }
     for (index, sql) in MIGRATIONS.iter().enumerate().skip(version as usize) {
         tx.execute_batch(sql)?;
+        if index == 4 {
+            super::notes::tags::migrate(&tx).map_err(|_| rusqlite::Error::InvalidQuery)?;
+        }
         let next = index as u32 + 1;
         tx.execute("INSERT INTO schema_migrations(version) VALUES (?1)", [next])?;
         tx.pragma_update(None, "user_version", next)?;
@@ -31,7 +35,7 @@ fn migrate(db: &mut Connection) -> Result<()> {
 mod tests {
     use super::*;
     #[test]
-    fn calendar_preserves_v3_payloads_and_preferences() -> Result<()> {
+    fn unreadable_v3_summary_rolls_back_without_losing_payloads_or_preferences() -> Result<()> {
         let mut db = Connection::open_in_memory()?;
         for (i, sql) in MIGRATIONS[..3].iter().enumerate() {
             db.execute_batch(sql)?;
@@ -44,12 +48,13 @@ mod tests {
             "PRAGMA user_version=3; UPDATE calendar_preferences SET week_start=5;
             INSERT INTO documents VALUES ('existing',7,x'0102',x'0304');",
         )?;
-        migrate(&mut db)?;
-        migrate(&mut db)?;
+        // Unreadable writing must roll back both migrations and preserve every byte.
+        assert!(migrate(&mut db).is_err());
+        assert!(!db.table_exists(None, "tag_catalog")?);
         assert!(db.query_row("SELECT revision=7 AND summary=x'0102' AND document=x'0304' AND week_start=5 FROM documents CROSS JOIN calendar_preferences WHERE id='existing'",[],|r| r.get::<_,bool>(0))?);
         assert_eq!(
             db.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0))?,
-            MIGRATIONS.len() as u32
+            3
         );
         Ok(())
     }

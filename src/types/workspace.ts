@@ -11,6 +11,7 @@ export type Item = {
   tags: string[]
 }
 export interface Workspace {
+  catalog?: import('../features/tags/tags').Catalog
   preferences?: [number, string, number]
   notes?: import('../repositories/notes').Note[]
   name?: string

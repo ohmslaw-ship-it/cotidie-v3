@@ -1,3 +1,4 @@
+pub mod tags;
 use super::protection::transform;
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
@@ -208,16 +209,8 @@ fn save(db: &Connection, mut note: Summary, content: Value) -> Result<u32> {
     Ok(note.revision)
 }
 #[tauri::command]
-pub async fn list_notes(app: tauri::AppHandle) -> Result<Vec<Summary>> {
-    list(&connect(app)?)
-}
-#[tauri::command]
 pub async fn read_note(app: tauri::AppHandle, id: String, revision: u32) -> Result<Value> {
     read(&connect(app)?, &id, revision)
-}
-#[tauri::command]
-pub async fn save_note(app: tauri::AppHandle, note: Summary, content: Value) -> Result<u32> {
-    save(&connect(app)?, note, content)
 }
 
 #[cfg(test)]
@@ -263,7 +256,7 @@ mod tests {
         n.status = Status::Trash;
         assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 2);
         assert!(save(&db, n.clone(), doc.clone()).is_err());
-        db.execute_batch("DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
+        db.execute_batch("DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
         drop(db);
         crate::storage::initialize(&path).unwrap();
         let db = Connection::open(&path).unwrap();

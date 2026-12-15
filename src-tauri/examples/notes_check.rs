@@ -1,4 +1,4 @@
-//! Six real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Eight real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -16,6 +16,8 @@ fn main() {
             "journal_restart",
             "calendar",
             "calendar_restart",
+            "tags",
+            "tags_restart",
         ] {
             let status = Command::new(&args[0]).args([phase, &id]).status().unwrap();
             assert!(status.success(), "failed {phase}");
@@ -67,6 +69,33 @@ fn main() {
  card.click()
  const title=await find('.note-title')
  if(title.value!=='Calendar check')throw Error()
+ "#
+    } else if args[1] == "tags" {
+        r#"
+ document.querySelector('.highlights.notes .entry').click()
+ ;(await find('.tags .button')).click()
+ const input=await find('[aria-label="Tag name"]')
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Test Tag')
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+ input.form.requestSubmit()
+ await find('[aria-label="Remove tag Test Tag"]')
+ document.querySelector('a[aria-label="Tags"]').click()
+ await find('.tag-select')
+ ;(await find('.tag-pane header button:nth-of-type(2)')).click()
+ ;(await find('.tag-table label input[type=checkbox]')).click()
+ ;(await find('.tag-table .tag-primary:not(:disabled)')).click()
+ ;(await find('.assign-list input')).click()
+ ;(await find('dialog button[type=submit]:not(:disabled)')).click()
+ await find('.tag-table p')
+ "#
+    } else if args[1] == "tags_restart" {
+        r#"
+ document.querySelector('a[aria-label="Tags"]').click()
+ const card=await find('.tag-select')
+ if(!card.textContent.includes('Test Tag')||!card.textContent.includes('3 items'))throw Error()
+ ;(await find('.tag-details section:last-of-type .related')).click()
+ const title=await find('[aria-label="Entry title"]')
+ if(title.value!=='Disposable entry')throw Error()
  "#
     } else if args[1] == "journal" {
         r#"

@@ -29,7 +29,7 @@ fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
         .map_err(|_| "Local data directory unavailable.")?;
     std::fs::create_dir_all(&directory).map_err(|_| "Cannot create local data directory.")?;
     storage::initialize(&directory.join("cotidie.sqlite3")).map_err(|_| {
-        "Cannot initialize local storage. Check folder permissions and database version.".into()
+        "Cannot initialize local storage. Check the Windows account, folder permissions and database version.".into()
     })
 }
 
@@ -64,9 +64,10 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             notes::calendar_preferences,
             notes::set_week_start,
             notes::set_daily_prompt,
-            notes::list_notes,
+            notes::tags::list_notes,
+            notes::tags::change_tags,
             notes::read_note,
-            notes::save_note,
+            notes::tags::save_note,
             editor_ready,
             finish_close
         ])

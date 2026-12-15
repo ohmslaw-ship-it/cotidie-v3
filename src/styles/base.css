@@ -4,6 +4,18 @@
 @import './notes.css';
 @import './journal.css';
 @import './calendar.css';
+@import './tags.css';
+:root {
+  --tag-sage: #99ac98;
+  --tag-olive: #adb18b;
+  --tag-sand: #cfb999;
+  --tag-amber: #d6ab69;
+  --tag-rose: #cf9e9e;
+  --tag-lavender: #b3a4c5;
+  --tag-slate: #92a9bf;
+  --tag-teal: #82afaf;
+  --tag-gray: #b1aaa5;
+}
 
 @theme {
   --color-canvas: #f8f6f4;

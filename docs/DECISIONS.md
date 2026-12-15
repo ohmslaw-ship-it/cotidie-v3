@@ -42,3 +42,11 @@ The owner approved Notes and its shared infrastructure. The later Journal reques
 - Creating a note from a day other than today sets its optional assignment. Ordinary creation leaves it unset. Keep the true timestamps. Assignment changes use the existing metadata save path.
 - Exclude Archive and Trash. Plan an optional archive filter, yearly overview and heatmap later.
 - Migration 004 advances the format version because earlier readers reject unknown protected fields. Keep dates inside DPAPI summaries and aggregate the existing active read model in memory. See [Calendar](CALENDAR.md).
+
+## Tags and organization • December 15, 2026
+
+The owner approved shared case-insensitive names with preserved capitalization, optional descriptions, a curated palette, and visibility of archived-only tags with zero active items. Provide tag recovery immediately. Preserve the existing coexistence of tags, notebooks and folders. Leave room for nesting and saved smart collections later.
+
+- Migration 005 moves legacy names to a versioned DPAPI catalog with unique document links. A protected graph keeps document relationships private. The tradeoff is a whole-catalog write on a tag change. See [Tags](TAGS.md).
+- Delete retains the original links and reserves the name until restoration. Merge consumes the source permanently after explicit confirmation. Both apply across lifecycle states. Bulk selection applies only to visible active documents on the current page.
+- Use the latest active associated modification for Recently used. Migrated tags receive their catalog creation time. Organization outside the editor leaves writing timestamps alone.

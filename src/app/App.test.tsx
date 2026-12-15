@@ -38,7 +38,7 @@ it('focuses search by shortcut, matches tags and navigates results', async () =>
   await user.keyboard('{Control>}k{/Control}design')
   const search = screen.getByRole('combobox')
   expect(document.activeElement).toBe(search)
-  expect(screen.getAllByRole('option')).toHaveLength(2)
+  expect(screen.getAllByRole('option')).toHaveLength(3)
   await user.keyboard('{ArrowDown}')
   expect(search.getAttribute('aria-activedescendant')).toBe('match-1')
   await user.keyboard('{Escape}')
