@@ -38,6 +38,7 @@ fn main() {
     let mut context = tauri::generate_context!();
     assert!(args[2].starts_with("local.cotidie.check."));
     context.config_mut().identifier = args[2].clone();
+    context.config_mut().app.windows[0].visible = true;
     // Exercise native behavior independently of a running Vite server.
     context.config_mut().app.windows[0].url =
         tauri::WebviewUrl::External("about:blank".parse().unwrap());

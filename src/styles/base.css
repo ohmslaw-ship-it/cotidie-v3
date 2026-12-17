@@ -5,6 +5,7 @@
 @import './journal.css';
 @import './calendar.css';
 @import './tags.css';
+@import './appearance.css';
 :root {
   --tag-sage: #99ac98;
   --tag-olive: #adb18b;
@@ -17,24 +18,100 @@
   --tag-gray: #b1aaa5;
 }
 
+:root,
+[data-theme='quiet-sage'] {
+  color-scheme: light;
+  --color-canvas: #f2f6f2;
+  --color-sidebar: #e5ece5;
+  --color-surface: #f9fcf8;
+  --color-neutral: #e4ede3;
+  --color-ink: #192a21;
+  --color-secondary: #41584a;
+  --color-muted: #4f6355;
+  --color-line: #d3dfd4;
+  --color-accent: #48674e;
+  --color-deep: #304e3a;
+  --color-selected: #cadfc6;
+  --color-bar: #728f73;
+  --color-light: #ffffff;
+}
+[data-theme='soft-dawn'] {
+  color-scheme: light;
+  --color-canvas: #f8eff0;
+  --color-sidebar: #eedfe2;
+  --color-surface: #fdf6f6;
+  --color-neutral: #f1e1e6;
+  --color-ink: #352235;
+  --color-secondary: #604653;
+  --color-muted: #684e58;
+  --color-line: #e8d2d9;
+  --color-accent: #895467;
+  --color-deep: #67394f;
+  --color-selected: #e6c1cc;
+  --color-bar: #b57b90;
+  --color-light: #ffffff;
+}
+[data-theme='amber-dusk'] {
+  color-scheme: light;
+  --color-canvas: #f8eee6;
+  --color-sidebar: #efdfd3;
+  --color-surface: #fff6ee;
+  --color-neutral: #f3e0d0;
+  --color-ink: #37231b;
+  --color-secondary: #664939;
+  --color-muted: #6f5242;
+  --color-line: #e7d2c1;
+  --color-accent: #965536;
+  --color-deep: #763d26;
+  --color-selected: #edc9ac;
+  --color-bar: #b77b55;
+  --color-light: #ffffff;
+}
+[data-theme='lunar-stillness'] {
+  color-scheme: dark;
+  --color-canvas: #151e28;
+  --color-sidebar: #111922;
+  --color-surface: #202c39;
+  --color-neutral: #263646;
+  --color-ink: #e1e8f0;
+  --color-secondary: #c0cedd;
+  --color-muted: #a9bcd0;
+  --color-line: #344352;
+  --color-accent: #a2bad3;
+  --color-deep: #c4d9ef;
+  --color-selected: #354b61;
+  --color-bar: #849fb9;
+  --color-light: #122131;
+}
+:root {
+  --color-hover: color-mix(in srgb, var(--color-deep) 9%, transparent);
+  --color-pressed: color-mix(in srgb, var(--color-deep) 17%, transparent);
+  --color-wash: color-mix(in srgb, var(--color-light) 13%, transparent);
+  --color-success: light-dark(#306044, #91d5ae);
+  --color-warning: light-dark(#804c0b, #f1c586);
+  --color-error: light-dark(#a03735, #ffa7a1);
+  --color-info: light-dark(#345c83, #a7cff6);
+  --color-overlay: light-dark(#20192847, #060c1699);
+  --color-elevated: color-mix(in srgb, var(--color-surface) 94%, var(--color-ink));
+  --color-editor: color-mix(in srgb, var(--color-surface) 69%, var(--color-canvas));
+  --color-focus: var(--color-deep);
+  --color-disabled: var(--color-muted);
+  --color-input: var(--color-surface);
+  --color-placeholder: var(--color-muted);
+  --color-scrollbar: color-mix(in srgb, var(--color-muted) 82%, var(--color-canvas));
+  --color-tooltip: var(--color-ink);
+  --color-popover: var(--color-elevated);
+  --color-selection: var(--color-deep);
+  --color-link: var(--color-deep);
+  --color-tag-ink: #1d302d;
+  --color-divider: var(--color-line);
+  --color-chart: var(--color-bar);
+  --color-action: light-dark(var(--color-accent), #3a526d);
+  --color-action-ink: light-dark(var(--color-light), var(--color-ink));
+  --color-action-hover: light-dark(var(--color-deep), #445e79);
+  scrollbar-color: var(--color-scrollbar) transparent;
+}
 @theme {
-  --color-canvas: #f8f6f4;
-  --color-sidebar: #f1efec;
-  --color-surface: #faf9f7;
-  --color-neutral: #f0ebe6;
-  --color-ink: #18221e;
-  --color-secondary: #515652;
-  --color-muted: #686d69;
-  --color-line: #e1dfda;
-  --color-accent: #56675b;
-  --color-deep: #394a40;
-  --color-sage: #d8ded4;
-  --color-hover: #52635812;
-  --color-pressed: #52635824;
-  --color-light: #fff;
-  --color-wash: #ffffff14;
-  --color-error: #a74842;
-  --color-bar: #b4bfb2;
   --font-sans: 'Inter Variable', 'Segoe UI', sans-serif;
   --radius-panel: 15px;
   --radius-control: 10px;
@@ -75,7 +152,7 @@ a {
 }
 :focus-visible,
 .search:focus-within {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 .button {
@@ -91,7 +168,7 @@ dialog {
   border: var(--stroke);
   border-radius: var(--radius-panel);
   padding: var(--pad);
-  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
+  background: var(--color-surface);
 }
 h1,
 h2,
@@ -128,7 +205,7 @@ kbd,
   padding: 5px 10px;
   font-size: 13px;
   color: var(--color-light);
-  background: var(--color-ink);
+  background: var(--color-tooltip);
   border-radius: 6px;
   visibility: hidden;
   pointer-events: none;
@@ -139,12 +216,12 @@ kbd,
 }
 dialog {
   margin: auto;
-  background: var(--color-surface);
+  background: var(--color-popover);
   color: inherit;
   width: 390px;
 }
 dialog::backdrop {
-  background: var(--color-pressed);
+  background: var(--color-overlay);
 }
 dialog p,
 .development p,
@@ -154,14 +231,57 @@ blockquote,
 }
 dialog button,
 [role='alert'] button {
-  background: var(--color-sage);
+  background: var(--color-selected);
   min-width: 88px;
 }
 [role='alert'] h1 {
   color: var(--color-error);
 }
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-light);
+}
+::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+option,
+.field,
+.tools label,
+.filters select,
+.tools select,
+input[type='time'] {
+  background: var(--color-input);
+  color: var(--color-ink);
+}
+button:disabled {
+  cursor: default;
+}
+button:disabled:not(.new-note, .tag-primary, .tag-danger) {
+  color: var(--color-disabled);
+  opacity: 0.9;
+}
+/* Change foreground polarity together at the steepest point of the fade. */
+:root[data-shift='night'] {
+  --text-ease: steps(2, jump-none);
+  --surface-ease: cubic-bezier(0.86, 0, 0.14, 1);
+}
+:root[data-shift] ::placeholder,
+:root[data-shift] .tiptap p::before {
+  transition: color var(--shift) var(--text-ease, ease-in-out);
+}
+:root[data-shift],
+:root[data-shift] :where(body, #root, #root *):not(.landscapes img) {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--shift);
+  transition-timing-function:
+    var(--surface-ease, ease-in-out), ease-in-out, var(--text-ease, ease-in-out), ease-in-out;
+}
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::placeholder,
+  *::before {
     transition: none !important;
   }
 }

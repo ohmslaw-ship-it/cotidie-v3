@@ -1,19 +1,15 @@
 # Development handoff
 
-## December 15, 2026 · Phase 6
+## December 18, 2026 · Phase 6.5
 
-Tags and organization is implemented for owner review. Start with [Tags](TAGS.md), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). The old foundation gate was superseded by approvals for Notes, Journal, Calendar and Tags. The protection choice is Windows user-scoped DPAPI. No personal database was used for this phase’s verification.
+Adaptive Atmosphere is implemented for owner review. Start with [Appearance and screenshots](APPEARANCE.md), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). All three appearance choices are resolved. Archive and recovery remains next, pending approval. Reuse the Appearance section when expanding Settings. Retain the Design Overhaul & Refinement Pass followed by the Security & Privacy Pass.
 
-The Windows database format is now version 5. Keep older builds closed before first launch. No independent password, key recovery or portable backup exists yet. Preserve user data and the Windows account keys. Browser edits are temporary.
+The earlier foundation gate was superseded by owner approvals for Notes, Journal, Calendar and Tags. The shared Session owns writing and the catalog. Preserve its serialized operations, the protected graph, reversible deletion and [Tags recovery constraints](TAGS.md). Appearance owns no document content.
 
-The shared Session owns committed documents and the catalog. Use its serialized operations for lifecycle and tag changes. Native commands live in src-tauri/src/notes/tags.rs. Read the migration and recovery constraints before adding permanent document deletion.
-
-The next proposed phase is **Archive and recovery**, pending approval. Keep tag recovery intact. Future nesting and smart collections are planned options. No additional Tags product decisions are pending. Earlier appearance, distribution, backup and password questions remain outside this phase.
-
-Outstanding verification includes owner visual review, real assistive technologies, scaled 4K, large encrypted libraries, concurrent process recovery and forced shutdown. Keep the final design and security passes separate and regression test and rebuild any affected releases.
+**Windows database format 6** adds only the optional appearance record. Close older builds, including tray instances, before launching. Older versions reject the upgraded schema. DPAPI still depends on the current Windows account. No independent password, key recovery or portable backup exists yet. Protect account keys and data. Browser edits and preferences are temporary.
 
 ## Verification record
 
-The final checks passed with 23 Vitest tests, 6 Rust tests, strict type checking, ESLint, Prettier, rustfmt and Clippy. Edge covered the grid, untagged table and selected collection at widths 760, 1024, 1121, 1366, 1672 and 1920. The model test used 10,000 synthetic tags and documents. The Windows window suite and all eight isolated WebView2 writing phases passed, including a mixed assignment and restart.
+43 Vitest tests, eight Rust tests, type checking, ESLint, Prettier, rustfmt, Clippy, frontend and Windows release builds, window checks and 13 isolated WebView2 launches passed. The standard launcher targets the refreshed unbundled build at `src-tauri/target/release/cotidie.exe`. No owner database was opened during verification.
 
-The previous executable was running during the build. An optimized unbundled build succeeded at `src-tauri/target/tags/release/cotidie.exe` using a separate Cargo target directory. The default launcher still points to the previous build until a normal rebuild. Exit the older process, including its tray instance, before launching the Tags build. The new executable was not run against the owner’s database.
+Edge captures use isolated demonstration data. See [the review record](APPEARANCE.md) for simulated time, sizing, editor and transition checks and remaining native limitations. Owner visual review, physical scaled displays, assistive technologies, large encrypted libraries, concurrent process recovery and forced shutdown remain open.

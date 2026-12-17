@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod appearance;
 mod notes;
 mod protection;
 mod storage;
@@ -61,6 +62,9 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
         })
         .invoke_handler(tauri::generate_handler![
             initialize_storage,
+            appearance::appearance_preferences,
+            appearance::set_appearance,
+            appearance::window_appearance,
             notes::calendar_preferences,
             notes::set_week_start,
             notes::set_daily_prompt,

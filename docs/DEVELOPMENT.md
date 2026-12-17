@@ -65,3 +65,9 @@ Calendar adds two more notes_check processes. They check both writing types, cre
 Build dist before notes_check. Its last two launches add a tag in Notes, apply it to remaining untagged writing, restart and open a linked journal entry. Keep the isolated identifier. Run npm.cmd test -- src/features/tags for model, pagination, global search and editor integration coverage. Rust tests exercise protected migration, rollback, duplicate names, stale revisions, bulk updates, merge overlap and recovery.
 
 Compare both Tags states with references/tags-overview.png and references/tags-organization.png. Test narrow pane switching, arrow keys, inline assignment creation, cancel, delete and restore via the sliders filter. Verify active counts after archiving, and that selection clears across filters and pages. Use the browser preview or an isolated Windows profile for disposable writing.
+
+## Appearance checks
+
+Run `npm.cmd test -- src/features/appearance` for schedule, media events, cleanup, contrast, preference and clock regression tests. Rebuild dist before running notes_check. Following the eight writing processes, five additional launches customize a start time, turn off smooth transitions, choose Lunar Stillness and check every fixed theme on restart in the isolated profile. The window_check blank test window explicitly starts visible because it has no frontend to reveal it.
+
+Use browser sample data for visual review. Compare the [four Home captures](APPEARANCE.md) at the same viewport and clock time. Exercise both switches, invalid times, reset, system appearance changes, editor selection and undo during transitions, and keyboard access to time inputs. For native testing keep older processes closed. Opening the standard executable upgrades its profile to schema 6. Use the isolated checks for disposable data.

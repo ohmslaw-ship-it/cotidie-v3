@@ -15,6 +15,8 @@ import { another, dailyPrompt } from '../features/journal/model'
 import { prompts } from '../features/home/model'
 import { saveDailyPrompt, saveWeekStart } from '../repositories/workspace'
 import { Tones } from '../features/tags/TagMark'
+import { appearance } from '../features/appearance/engine'
+import { Appearance } from '../features/appearance/Appearance'
 const Tags = lazy(() => import('../features/tags/TagWorkspace'))
 const Calendar = lazy(() => import('../features/calendar/Calendar'))
 const Journal = lazy(() => import('../features/journal/Journal'))
@@ -49,10 +51,7 @@ export function App({ data: initial }: { data: Workspace }) {
   const [historyRequested, setHistoryRequested] = useState(false)
   const [picker, setPicker] = useState(false)
   const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000)
-    return () => clearInterval(timer)
-  }, [])
+  useEffect(() => appearance.subscribeClock(setNow), [])
   const [preferences, setPreferences] = useState<[number, string, number]>(
     initial.preferences ?? [1, '', 0],
   )
@@ -145,7 +144,10 @@ export function App({ data: initial }: { data: Workspace }) {
     if (!isTauri()) return
     const close = () =>
       session.run(
-        () => invoke<void>('finish_close'),
+        async () => {
+          await appearance.flush()
+          await invoke<void>('finish_close')
+        },
         () => {
           setFocus(false)
         },
@@ -272,12 +274,7 @@ export function App({ data: initial }: { data: Workspace }) {
                 />
               </Suspense>
             ) : (
-              <section className="development">
-                <small>In development</small>
-                <h1>{route}</h1>
-                <p>{route} is planned for a later phase.</p>
-                <a href={href('Home')}>Back to Home</a>
-              </section>
+              <Appearance />
             )}
           </main>
         </div>

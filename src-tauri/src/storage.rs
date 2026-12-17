@@ -7,6 +7,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/003_journal.sql"),
     include_str!("../migrations/004_calendar.sql"),
     include_str!("../migrations/005_tags.sql"),
+    include_str!("../migrations/006_appearance.sql"),
 ];
 
 pub fn initialize(path: &Path) -> Result<()> {
@@ -56,6 +57,18 @@ mod tests {
             db.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0))?,
             3
         );
+        Ok(())
+    }
+    #[test]
+    fn upgrade_v5_preserves_preferences_and_payloads() -> Result<()> {
+        let mut db = Connection::open_in_memory()?;
+        for sql in &MIGRATIONS[..5] {
+            db.execute_batch(sql)?;
+        }
+        db.execute_batch("PRAGMA user_version=5; UPDATE calendar_preferences SET week_start=4; INSERT INTO documents VALUES ('test',2,x'01',x'02');")?;
+        migrate(&mut db)?;
+        assert!(db.table_exists(None, "appearance_preferences")?);
+        assert!(db.query_row("SELECT week_start=4 AND revision=2 AND summary=x'01' AND document=x'02' FROM documents CROSS JOIN calendar_preferences",[],|r|r.get::<_,bool>(0))?);
         Ok(())
     }
     #[test]

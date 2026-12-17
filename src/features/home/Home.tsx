@@ -5,9 +5,11 @@ import { Highlights } from './Highlights'
 import { Prompt, Week } from './Context'
 import { activity, greeting } from './model'
 
+import { Landscape } from './Landscape'
 function Greeting({ now, name }: { now: Date; name?: string }) {
   return (
     <section className="greeting flex flex-col justify-center">
+      <Landscape />
       <time>
         {now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
       </time>

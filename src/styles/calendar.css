@@ -141,7 +141,7 @@
   background: var(--color-light);
 }
 [aria-pressed='true'] .note-mark {
-  background: var(--color-sage);
+  background: var(--color-selected);
   border-color: var(--color-light);
 }
 .calendar-month > footer {
@@ -229,7 +229,7 @@
   text-align: center;
 }
 .day-panel footer button {
-  background: var(--color-sage);
+  background: var(--color-selected);
   font-weight: 550;
   padding: clamp(9px, 1.65vh, 17px);
   gap: 8px;
@@ -282,7 +282,7 @@
   }
   .calendar .toggle-day {
     display: flex;
-    background: var(--color-sage);
+    background: var(--color-selected);
     grid-row: 2;
   }
   .calendar[data-expanded='false'] #calendar-detail,

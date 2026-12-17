@@ -2,6 +2,10 @@ import { invoke, isTauri } from '@tauri-apps/api/core'
 import { initialize } from './notes'
 import type { Workspace } from '../types/workspace'
 
+export async function initializeStorage() {
+  if (isTauri()) await invoke('initialize_storage')
+}
+
 export async function loadWorkspace(): Promise<Workspace> {
   if (isTauri())
     return {

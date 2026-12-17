@@ -14,7 +14,7 @@
 }
 .writing .card {
   min-width: 0;
-  background: color-mix(in srgb, var(--color-surface) 64%, transparent);
+  background: var(--color-surface);
 }
 .writing .collection {
   width: clamp(328px, 27vw, 420px);
@@ -116,9 +116,17 @@
 .note-row[aria-current],
 .tools button[aria-pressed='true'],
 .format button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--color-sage) 50%, transparent);
+  background: color-mix(in srgb, var(--color-selected) 50%, transparent);
   border-radius: var(--radius-control);
   border-color: transparent;
+}
+.note-row[aria-current],
+.format button[aria-pressed='true'],
+.tools button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--color-deep);
+}
+.save svg {
+  color: var(--color-success);
 }
 .note-row .preview {
   -webkit-line-clamp: 2;
@@ -143,7 +151,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   border-radius: 30px;
-  background: color-mix(in srgb, var(--color-sage) 55%, transparent);
+  background: color-mix(in srgb, var(--color-selected) 55%, transparent);
   padding: 2px 9px;
 }
 .chips small {
@@ -151,6 +159,7 @@
   white-space: nowrap;
 }
 .writing .document {
+  background: var(--color-editor);
   flex: 1;
   overflow: auto;
   overflow-x: hidden;
@@ -210,7 +219,7 @@
   right: 0;
   z-index: 6;
   padding: 6px;
-  background: var(--color-surface);
+  background: var(--color-popover);
   border: var(--stroke);
   border-radius: var(--radius-control);
   min-width: 154px;
@@ -267,7 +276,7 @@
   margin-left: 4px;
 }
 .tags button:hover {
-  background: var(--color-sage);
+  background: var(--color-selected);
 }
 .field {
   display: block;
@@ -398,8 +407,12 @@ input[type='checkbox'] {
   padding: 14px;
   margin-bottom: 1em;
 }
+.tiptap hr {
+  border-color: var(--color-divider);
+  margin: 1em 0;
+}
 .tiptap a {
-  color: var(--color-deep);
+  color: var(--color-link);
   text-decoration: underline;
 }
 .tiptap img,

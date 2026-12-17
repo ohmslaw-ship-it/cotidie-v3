@@ -50,3 +50,11 @@ The owner approved shared case-insensitive names with preserved capitalization, 
 - Migration 005 moves legacy names to a versioned DPAPI catalog with unique document links. A protected graph keeps document relationships private. The tradeoff is a whole-catalog write on a tag change. See [Tags](TAGS.md).
 - Delete retains the original links and reserves the name until restoration. Merge consumes the source permanently after explicit confirmation. Both apply across lifecycle states. Bulk selection applies only to visible active documents on the current page.
 - Use the latest active associated modification for Recently used. Migrated tags receive their catalog creation time. Organization outside the editor leaves writing timestamps alone.
+
+## Adaptive Atmosphere · December 18, 2026
+
+The owner chose Adaptive Atmosphere by default, a landscape matching the fixed theme and a slightly slower scheduled transition into Lunar Stillness. The greeting and date always follow local time. The phase supersedes the earlier light-only default. All three product questions are resolved.
+
+- Preserve existing workspace structure, Inter typography and text wordmark. Use the approved palettes and local landscapes with contrast adjustments. See [Appearance](APPEARANCE.md).
+- Keep preferences and the resolved theme separate. SQLite migration 006 adds one optional non-personal settings row. Keep DPAPI, protected writing and catalog operations unchanged.
+- Reuse the appearance section in Phase 8. Keep the design pass and subsequent security pass separate.

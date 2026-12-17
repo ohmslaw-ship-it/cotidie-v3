@@ -1,0 +1,171 @@
+.appearance {
+  max-width: 1180px;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--gap);
+  container-type: inline-size;
+  padding: 4px;
+}
+.appearance header,
+.schedule-heading,
+.options label,
+.previews span,
+.modes label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.appearance header {
+  flex-wrap: wrap;
+}
+.appearance p {
+  color: var(--color-secondary);
+}
+.appearance [role='alert'] {
+  color: var(--color-error);
+}
+.modes,
+.previews,
+.periods {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.modes label,
+.previews button {
+  background: var(--color-surface);
+  border: var(--stroke);
+  padding: 18px;
+  border-radius: var(--radius-panel);
+  cursor: pointer;
+}
+.modes label:has(:checked) {
+  background: var(--color-neutral);
+  border-color: var(--color-deep);
+}
+.modes span,
+.previews b {
+  flex: 1;
+}
+.modes small,
+.options small,
+.periods small {
+  display: block;
+  margin-top: 3px;
+}
+.modes input {
+  accent-color: var(--color-deep);
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+.previews {
+  margin-top: 14px;
+}
+.previews button {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+.previews button:hover,
+.modes label:hover {
+  border-color: var(--color-deep);
+}
+.previews button[aria-current] {
+  box-shadow: 0 0 0 2px var(--color-deep);
+}
+.previews button:focus-visible {
+  outline: 3px dashed var(--color-focus);
+  outline-offset: 4px;
+}
+.previews img {
+  width: 100%;
+  height: clamp(86px, 11cqw, 140px);
+  object-fit: cover;
+}
+.previews span {
+  padding: 12px 16px;
+  gap: 6px;
+}
+.previews i {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: -0.64em 0 var(--color-selected);
+}
+.schedule-heading {
+  margin-bottom: 12px;
+}
+.schedule-heading button {
+  font-size: var(--text-caption);
+  color: var(--color-deep);
+}
+.periods input {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--color-muted);
+  border-radius: 8px;
+  margin: 6px 0;
+}
+.periods input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+.options {
+  padding-block: 4px;
+}
+.options label {
+  padding-block: 16px;
+  cursor: pointer;
+}
+.options label + label {
+  border-top: var(--stroke);
+}
+.options input[role='switch'] {
+  appearance: none;
+  border-radius: 20px;
+  width: 44px;
+  height: 25px;
+  background: var(--color-muted);
+  padding: 4px;
+  cursor: pointer;
+}
+.options input::before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+.options input:checked {
+  background: var(--color-deep);
+}
+.options input:checked::before {
+  margin-left: auto;
+}
+@media (forced-colors: active) {
+  .options input[role='switch'] {
+    appearance: auto;
+  }
+}
+@container (max-width:920px) {
+  .modes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .modes label {
+    padding: 10px 14px;
+  }
+  .previews,
+  .periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,4 +1,4 @@
-//! Eight real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Thirteen real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -18,6 +18,11 @@ fn main() {
             "calendar_restart",
             "tags",
             "tags_restart",
+            "appearance",
+            "lunar-stillness",
+            "soft-dawn",
+            "quiet-sage",
+            "amber-dusk",
         ] {
             let status = Command::new(&args[0]).args([phase, &id]).status().unwrap();
             assert!(status.success(), "failed {phase}");
@@ -29,7 +34,41 @@ fn main() {
     assert!(args[2].starts_with("local.cotidie.notescheck."));
     context.config_mut().identifier = args[2].clone();
     let tray_check = args[1] == "restart";
-    let script = if args[1] == "create" {
+    let appearance_script;
+    let script = if args[1] == "appearance" {
+        r#"
+ document.querySelector('a[aria-label="Settings"]').click()
+ const input=await find('[aria-label="Soft Dawn start"]')
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'04:32')
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+ await find('.periods input[value="04:32"]')
+ document.querySelector('.options input').click()
+ document.querySelector('.previews [data-theme="lunar-stillness"]').click()
+ await find('html[data-theme="lunar-stillness"]')
+ "#
+    } else if let Some(next) = match args[1].as_str() {
+        "lunar-stillness" => Some("soft-dawn"),
+        "soft-dawn" => Some("quiet-sage"),
+        "quiet-sage" => Some("amber-dusk"),
+        "amber-dusk" => Some("lunar-stillness"),
+        _ => None,
+    } {
+        appearance_script = format!(
+            r#"
+ if(document.documentElement.dataset.theme!=='{}')throw Error()
+ await find('.landscapes [data-visible="true"][data-scene="{}"]')
+ document.querySelector('a[aria-label="Settings"]').click()
+ await find('.modes input[value="fixed"]:checked')
+ if(document.querySelector('.options input').checked)throw Error()
+ document.querySelector('.modes input[value="adaptive"]').click()
+ await find('.periods input[value="04:32"]')
+ document.querySelector('.previews [data-theme="{next}"]').click()
+ await find('html[data-theme="{next}"]')
+ "#,
+            args[1], args[1]
+        );
+        &appearance_script
+    } else if args[1] == "create" {
         r#"
  document.querySelector('.action.primary').click()
  const title=await find('.note-title')
@@ -127,6 +166,7 @@ fn main() {
  if(!editor.textContent.includes('Restart check')||!editor.querySelector('a[download="sample.txt"]'))throw Error()
  "#
     };
+    let script = script.to_owned();
     let app = desktop::builder().build(context).unwrap();
     let handle = app.handle().clone();
     thread::spawn(move || {
@@ -153,6 +193,7 @@ fn main() {
  }})()"#)).unwrap();
         for _ in 0..400 {
             if window.url().unwrap().fragment() == Some("check-complete") {
+                assert!(window.is_visible().unwrap());
                 if tray_check {
                     let option = handle.state::<tauri::menu::CheckMenuItem<tauri::Wry>>();
                     option.set_checked(true).unwrap();

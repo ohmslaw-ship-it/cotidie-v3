@@ -106,7 +106,7 @@ enum Status {
 fn valid_id(id: &str) -> bool {
     id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')
 }
-fn connect(app: tauri::AppHandle) -> Result<Connection> {
+pub(super) fn connect(app: tauri::AppHandle) -> Result<Connection> {
     let path = app
         .path()
         .app_local_data_dir()
@@ -256,7 +256,7 @@ mod tests {
         n.status = Status::Trash;
         assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 2);
         assert!(save(&db, n.clone(), doc.clone()).is_err());
-        db.execute_batch("DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
+        db.execute_batch("DROP TABLE appearance_preferences; DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
         drop(db);
         crate::storage::initialize(&path).unwrap();
         let db = Connection::open(&path).unwrap();

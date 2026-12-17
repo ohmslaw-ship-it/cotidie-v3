@@ -4,9 +4,9 @@ Windows hosts a Tauri 2 process with a WebView2 renderer. Vite assembles React, 
 
 ## Ownership
 
-- `src/main.tsx` initializes the workspace, displays startup errors with retry and catches rendering failures. Expose actionable error text at the native boundary without including personal content.
+- `src/main.tsx` initializes storage, restores appearance before revealing the native window, loads the workspace, displays startup errors with retry and catches rendering failures. Expose actionable error text at the native boundary without including personal content.
 - `src/app` owns the persistent shell, hash routing and transient cross-feature interactions. Hashes contain route names only. The editor stores prompt context per journal entry. Unknown routes resolve to Home.
-- `src/components/layout` assembles navigation and toolbar. `src/components/ui` holds reusable controls. `src/styles` contains semantic tokens and responsive rules. `src/assets/landscape.svg` can be replaced independently.
+- `src/components/layout` assembles navigation and toolbar. `src/components/ui` holds reusable controls. `src/styles` contains semantic tokens and responsive rules. The [appearance engine](APPEARANCE.md) applies root theme tokens and shares the local minute clock. Landscape WebPs live in `src/assets/landscapes`.
 - `src/features/home` separates date, ordering and activity calculations from rendering. Counts use creation times and local weeks starting on the configured weekday. `src/features/search` matches titles, full document text and tags from active summaries.
 - `src/types` describes the read model. `src/repositories/workspace.ts` initializes the workspace. `src/repositories/notes.ts` exposes typed list, read and save operations. Only browser development can import fixtures. Keep local interaction state with the component that uses it. Share data through typed props.
 - `src-tauri/src` owns window integration and SQLite. The renderer supplies no paths or SQL. The main capability grants no general file, shell or plugin operations. The application command initializes the database in the app-local data directory.

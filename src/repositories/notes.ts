@@ -32,7 +32,6 @@ export const desktop: Repository = {
   change: ({ version }, change) => changeTags(version, change),
 }
 export async function initialize() {
-  await invoke('initialize_storage')
   const [notes, catalog] = await invoke<[Note[], Catalog]>('list_notes')
   return { notes, catalog }
 }

@@ -4,7 +4,11 @@ import '@fontsource-variable/inter'
 import './styles/base.css'
 import { App } from './app/App'
 import { Button } from './components/ui'
-import { loadWorkspace } from './repositories/workspace'
+import { initializeStorage, loadWorkspace } from './repositories/workspace'
+
+import { readAppearance, syncWindow } from './repositories/appearance'
+import { appearance } from './features/appearance/engine'
+import { recover } from './features/appearance/model'
 
 function Failure({ message }: { message: string }) {
   return (
@@ -29,19 +33,30 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
 }
 const root = createRoot(document.getElementById('root')!)
-root.render(<main role="status">Opening workspace…</main>)
-loadWorkspace()
-  .then((data) =>
+async function open() {
+  try {
+    await initializeStorage()
+    const prefs = recover(await readAppearance())
+    const stop = appearance.start(prefs)
+    if (import.meta.hot) import.meta.hot.dispose(stop)
+    root.render(<main role="status">Opening workspace…</main>)
+    await syncWindow(appearance.snapshot().active, prefs.mode === 'system', true)
+    const data = await loadWorkspace()
     root.render(
       <StrictMode>
         <Boundary>
           <App data={data} />
         </Boundary>
       </StrictMode>,
-    ),
-  )
-  .catch((error: unknown) =>
+    )
+  } catch (error) {
     root.render(
       <Failure message={typeof error === 'string' ? error : 'Could not load workspace.'} />,
-    ),
-  )
+    )
+
+    const { active, prefs } = appearance.snapshot()
+    document.documentElement.dataset.theme = active
+    await syncWindow(active, prefs.mode === 'system', true)
+  }
+}
+void open()

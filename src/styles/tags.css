@@ -29,6 +29,7 @@
 .tag-mark,
 .tag-palette button {
   background: var(--tone, var(--tag-sage));
+  color: var(--color-tag-ink);
   display: inline-grid;
   place-items: center;
   vertical-align: middle;
@@ -67,7 +68,6 @@
   width: 2.6em;
   height: 2.35em;
   border-radius: var(--radius-control);
-  color: var(--color-deep);
 }
 .tag-mark svg {
   transform: rotate(-90deg);
@@ -183,7 +183,7 @@ main.tags-main {
   cursor: pointer;
 }
 .tag-filter:has(option:checked:not(:first-child)) {
-  background: var(--color-sage);
+  background: var(--color-selected);
 }
 .tag-types {
   gap: 5px;
@@ -218,8 +218,9 @@ main.tags-main {
 }
 .tag-select[aria-pressed='true'],
 .tag-shortcuts [aria-pressed='true'] {
-  background: color-mix(in srgb, var(--color-sage) 42%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-selected) 42%, var(--color-surface));
   border-color: var(--color-accent);
+  box-shadow: inset 3px 0 var(--color-accent);
 }
 .tag-select:hover,
 .tag-shortcuts button:hover {
@@ -306,7 +307,7 @@ main.tags-main {
   white-space: nowrap;
 }
 .tag-details > .w-full {
-  background: var(--color-sage);
+  background: var(--color-selected);
 }
 .tag-shortcuts {
   display: flex;
@@ -437,9 +438,10 @@ main.tags-main {
   outline-offset: 3px;
 }
 .tag-palette button:focus-visible {
-  box-shadow: 0 0 0 6px var(--color-sage);
+  box-shadow: 0 0 0 6px var(--color-selected);
 }
-.organize-dialog .tag-danger {
+.organize-dialog .tag-danger,
+.organize-dialog .tag-danger:hover {
   background: var(--color-error);
   color: var(--color-light);
 }
