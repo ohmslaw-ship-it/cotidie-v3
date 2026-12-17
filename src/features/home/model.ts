@@ -36,7 +36,7 @@ export function relative(timestamp: number, now: Date) {
       ? minutes + 'm ago'
       : Math.floor(minutes / 60) + 'h ago'
 }
-export function activity(items: readonly Item[], now: Date, start = 1) {
+export function activity(items: readonly Pick<Item, 'kind' | 'created'>[], now: Date, start = 1) {
   const weekBeginning = dayNumber(now) - ((now.getDay() + 7 - start) % 7)
   const counts = { Notes: 0, Journal: 0 }
   const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

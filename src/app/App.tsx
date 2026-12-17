@@ -17,6 +17,7 @@ import { saveDailyPrompt, saveWeekStart } from '../repositories/workspace'
 import { Tones } from '../features/tags/TagMark'
 import { appearance } from '../features/appearance/engine'
 import { Appearance } from '../features/appearance/Appearance'
+const Archive = lazy(() => import('../features/archive/Archive'))
 const Tags = lazy(() => import('../features/tags/TagWorkspace'))
 const Calendar = lazy(() => import('../features/calendar/Calendar'))
 const Journal = lazy(() => import('../features/journal/Journal'))
@@ -37,16 +38,17 @@ function Notice({ message, close }: { message: Message; close: () => void }) {
   )
 }
 
-export function App({ data: initial }: { data: Workspace }) {
-  const [session] = useState(() => new Session(initial))
+export function App({ data: initial, store }: { data: Workspace; store?: Session }) {
+  const [session] = useState(() => store ?? new Session(initial))
   const state = useSyncExternalStore(session.subscribe, session.snapshot)
   const requested = useRoute()
   const [route, setRoute] = useState(requested)
   const [tagRequest, requestTag] = useState<{ id: string; key: string }>()
-  const tones = useMemo(
-    () => new Map(state.catalog.tags.map((t) => [t.name, t.color])),
-    [state.catalog],
-  )
+  const tones = useMemo(() => {
+    const colors = new Map(state.catalog.tags.map((t) => [t.name, t.color]))
+    for (const t of state.catalog.tags) if (!t.deleted) colors.set(t.name, t.color)
+    return colors
+  }, [state.catalog])
   const [message, setMessage] = useState<Message>()
   const [historyRequested, setHistoryRequested] = useState(false)
   const [picker, setPicker] = useState(false)
@@ -72,11 +74,12 @@ export function App({ data: initial }: { data: Workspace }) {
       setPreferences(([, key, i]) => [start, key, i])
     })
   const [focus, setFocus] = useState(false)
-  const writing = route === 'Notes' || route === 'Archive'
+  const writing = route === 'Notes'
   const focused = focus && writing && !!state.draft
   const data = useMemo(
     () => ({
-      ...initial,
+      name: initial.name,
+      sample: initial.sample,
       catalog: state.catalog,
       items: [...state.notes.filter((n) => n.status === 'active').map(asItem)],
     }),
@@ -205,7 +208,7 @@ export function App({ data: initial }: { data: Workspace }) {
           <main
             key={route}
             className={
-              route === 'Tags'
+              route === 'Tags' || route === 'Archive'
                 ? 'tags-main'
                 : route === 'Calendar'
                   ? 'calendar-main'
@@ -216,6 +219,7 @@ export function App({ data: initial }: { data: Workspace }) {
           >
             {route === 'Home' ? (
               <Home
+                activityRecords={state.notes}
                 viewHistory={() => setHistoryRequested(true)}
                 data={data}
                 open={open}
@@ -263,11 +267,14 @@ export function App({ data: initial }: { data: Workspace }) {
                   changeStart={changeStart}
                 />
               </Suspense>
+            ) : route === 'Archive' ? (
+              <Suspense fallback={<p role="status">Opening archive…</p>}>
+                <Archive session={session} />
+              </Suspense>
             ) : writing ? (
               <Suspense fallback={<p role="status">Opening notes…</p>}>
                 <Notes
                   session={session}
-                  archive={route === 'Archive'}
                   focus={focused}
                   toggle={() => setFocus(!focused)}
                   create={create}

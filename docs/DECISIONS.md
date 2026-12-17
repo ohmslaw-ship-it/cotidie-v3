@@ -58,3 +58,12 @@ The owner chose Adaptive Atmosphere by default, a landscape matching the fixed t
 - Preserve existing workspace structure, Inter typography and text wordmark. Use the approved palettes and local landscapes with contrast adjustments. See [Appearance](APPEARANCE.md).
 - Keep preferences and the resolved theme separate. SQLite migration 006 adds one optional non-personal settings row. Keep DPAPI, protected writing and catalog operations unchanged.
 - Reuse the appearance section in Phase 8. Keep the design pass and subsequent security pass separate.
+
+## Archive and recovery · December 18, 2026
+
+The owner approved Phase 7, restoration to the previous state and retention infrastructure now with the opt-in interface in Phase 8. The existing Calendar exclusion and multiple journal entries per date remain in force.
+
+- [Archive & Recovery](ARCHIVE.md) supersedes the early Notes deletion policy. Documents must enter Trash before confirmed permanent removal. Deleted tag names remain reserved. Resolve an existing collision by choosing a new name during recovery.
+- Keep lifecycle state and body revision inside DPAPI summaries. Version 7 adds the non-personal retention preference without changing existing payloads. Legacy Trash falls back to active when the prior state is unknown. Do not fabricate dates.
+- Home weekly creation history now includes Archive and excludes Trash. Active lists, favorite shortcuts, ordinary search, Calendar and tag usage counts continue to exclude both.
+- Keep all recoverable items indefinitely. Require typed confirmation when emptying document Trash or permanently removing at least ten items. Defer any automatic deletion until explicit opt-in support exists.

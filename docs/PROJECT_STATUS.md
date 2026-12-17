@@ -1,15 +1,17 @@
 # Development handoff
 
-## December 18, 2026 · Phase 6.5
+## December 18, 2026 · Phase 7
 
-Adaptive Atmosphere is implemented for owner review. Start with [Appearance and screenshots](APPEARANCE.md), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). All three appearance choices are resolved. Archive and recovery remains next, pending approval. Reuse the Appearance section when expanding Settings. Retain the Design Overhaul & Refinement Pass followed by the Security & Privacy Pass.
+[Archive & Recovery](ARCHIVE.md) is implemented for owner review. The sidebar label remains Archive. See the [screenshots](review/screenshots/archive/), [decision log](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). Phase 8 Settings and personalization awaits approval. Keep the Phase 12 comprehensive design overhaul before the Phase 13 security and privacy pass.
 
-The earlier foundation gate was superseded by owner approvals for Notes, Journal, Calendar and Tags. The shared Session owns writing and the catalog. Preserve its serialized operations, the protected graph, reversible deletion and [Tags recovery constraints](TAGS.md). Appearance owns no document content.
+The early foundation gate was superseded by the approved writing and organization phases. Keep the shared Session, serialized saves, DPAPI summaries and protected tag graph. Preserve previous-state restoration, multiple journal entries per date and active-only Calendar navigation. Home weekly activity includes archived creations. No Phase 7 product questions remain.
 
-**Windows database format 6** adds only the optional appearance record. Close older builds, including tray instances, before launching. Older versions reject the upgraded schema. DPAPI still depends on the current Windows account. No independent password, key recovery or portable backup exists yet. Protect account keys and data. Browser edits and preferences are temporary.
+**Windows database format 7** adds retention days and allows protected lifecycle metadata. Close older builds, including tray instances, before running the new executable. Older readers reject this schema. Legacy documents may lack event timestamps and previous-state data. No automatic cleanup runs. Reuse the retention calculation and Appearance section in Phase 8. Require explicit consent with an impact preview before applying any retention policy.
+
+DPAPI depends on the signed-in Windows account. There is no independent password, key recovery or portable backup yet. Permanent deletion ends in-app recovery. Historical bytes may remain on disk or in backups. Browser edits and preferences are temporary.
 
 ## Verification record
 
-43 Vitest tests, eight Rust tests, type checking, ESLint, Prettier, rustfmt, Clippy, frontend and Windows release builds, window checks and 13 isolated WebView2 launches passed. The standard launcher targets the refreshed unbundled build at `src-tauri/target/release/cotidie.exe`. No owner database was opened during verification.
+49 Vitest tests and 13 Rust tests passed. Type checking, ESLint, Prettier, rustfmt, Clippy, frontend and Windows release builds, window checks, 16 isolated WebView2 launches and Edge recovery checks passed. The standard launcher targets the refreshed unbundled build at `src-tauri/target/release/cotidie.exe`. Verification used disposable profiles and demonstration data. The owner database was not opened.
 
-Edge captures use isolated demonstration data. See [the review record](APPEARANCE.md) for simulated time, sizing, editor and transition checks and remaining native limitations. Owner visual review, physical scaled displays, assistive technologies, large encrypted libraries, concurrent process recovery and forced shutdown remain open.
+Review [coverage and limitations](ARCHIVE.md) before release. Owner visual review, assistive technologies, physical scaled displays, forced shutdown, concurrent native sessions and large encrypted libraries remain open.

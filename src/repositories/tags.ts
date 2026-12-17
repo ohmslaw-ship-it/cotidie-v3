@@ -16,6 +16,23 @@ export function previewChange(catalog: Catalog, change: Change): Catalog {
         if (change.action === 'add') t.documents.push(...docs)
         t.modified = time
       }
+  } else if ('ids' in change) {
+    const selected = new Set(change.ids)
+    if (
+      !selected.size ||
+      selected.size !== change.ids.length ||
+      selected.size > 48 ||
+      tags.filter((t) => selected.has(t.id) && t.deleted).length !== selected.size
+    )
+      throw Error()
+    if (change.action === 'purge') tags = tags.filter((t) => !selected.has(t.id))
+    else
+      for (const t of tags)
+        if (selected.has(t.id)) {
+          t.deleted = false
+          t.modified = time
+          if (change.name) t.name = change.name
+        }
   } else {
     const tag = tags.find((t) => t.id === change.id)
     if (change.action === 'create' || change.action === 'edit') {
@@ -41,6 +58,9 @@ export function previewChange(catalog: Catalog, change: Change): Catalog {
       }
     }
   }
+  const active = tags.filter((t) => !t.deleted)
+  if (new Set(active.map((t) => t.name.toLowerCase())).size !== active.length)
+    throw 'Choose another name for this tag.'
   const counts = new Map<string, number>()
   for (const t of tags)
     if (!t.deleted)

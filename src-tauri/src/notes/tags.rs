@@ -5,7 +5,7 @@ const STALE: &str = "Tags changed elsewhere. Reopen the workspace before editing
 const INVALID: &str =
     "Check the tag name, description and color. Deleted names are reserved until restored.";
 const LIMIT: &str = "A document can have at most 100 active tags. Remove a tag first.";
-fn now() -> Result<i64> {
+pub(super) fn now() -> Result<i64> {
     Ok(std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_err(|_| ERROR)?
@@ -50,6 +50,13 @@ pub enum Change {
     Restore {
         id: String,
     },
+    Recover {
+        ids: Vec<String>,
+        name: Option<String>,
+    },
+    Purge {
+        ids: Vec<String>,
+    },
     Merge {
         id: String,
         target: String,
@@ -88,7 +95,9 @@ impl Catalog {
         let mut ids = HashSet::new();
         let mut counts = HashMap::new();
         for tag in &self.tags {
-            if !valid_id(&tag.id) || !ids.insert(&tag.id) || !names.insert(tag.name.to_lowercase())
+            if !valid_id(&tag.id)
+                || !ids.insert(&tag.id)
+                || (!tag.deleted && !names.insert(tag.name.to_lowercase()))
             {
                 return Err(INVALID);
             }
@@ -134,10 +143,14 @@ impl Catalog {
         if version.is_some_and(|expected| expected != v) {
             return Err(STALE);
         }
-        let catalog: Self =
+        let mut catalog: Self =
             serde_json::from_slice(&transform(&bytes, false)?).map_err(|_| ERROR)?;
         if catalog.version != v {
             return Err(ERROR);
+        }
+        for t in catalog.tags.iter_mut().filter(|t| t.deleted) {
+            let mut seen = HashSet::new();
+            t.documents.retain(|id| seen.insert(id.clone()));
         }
         Ok(catalog)
     }
@@ -146,6 +159,61 @@ impl Catalog {
             .iter_mut()
             .find(|t| t.id == id && !t.deleted)
             .ok_or(CONFLICT)
+    }
+    fn available(&self, name: &str, id: &str) -> Result<()> {
+        let key = name.to_lowercase();
+        if self
+            .tags
+            .iter()
+            .any(|t| t.id != id && t.name.to_lowercase() == key)
+        {
+            return Err(INVALID);
+        }
+        Ok(())
+    }
+    fn recover(
+        &mut self,
+        db: &Connection,
+        ids: Vec<String>,
+        name: Option<String>,
+        time: i64,
+    ) -> Result<()> {
+        let selected = selection(ids)?;
+        if name.is_some() && selected.len() != 1 {
+            return Err(INVALID);
+        }
+        if let Some(value) = &name {
+            self.available(value, "")?;
+        }
+        let mut found = 0;
+        for tag in &mut self.tags {
+            if selected.contains(&tag.id) && tag.deleted {
+                if let Some(value) = &name {
+                    validate(value, &tag.description, &tag.color)?;
+                    tag.name = value.clone();
+                }
+                tag.deleted = false;
+                tag.modified = time;
+                found += 1;
+            }
+        }
+        if found != selected.len() {
+            return Err(STALE);
+        }
+        let mut exists = db
+            .prepare_cached("SELECT 1 FROM documents WHERE id=?")
+            .map_err(|_| ERROR)?;
+        for tag in self.tags.iter_mut().filter(|t| selected.contains(&t.id)) {
+            let mut seen = HashSet::new();
+            let mut valid = Vec::new();
+            for id in &tag.documents {
+                if valid_id(id) && seen.insert(id) && exists.exists([id]).map_err(|_| ERROR)? {
+                    valid.push(id.clone())
+                }
+            }
+            tag.documents = valid;
+        }
+        Ok(())
     }
     fn change(&mut self, db: &Connection, change: Change) -> Result<()> {
         let time = now()?;
@@ -158,6 +226,7 @@ impl Catalog {
                 color,
             } => {
                 validate(&name, &description, &color)?;
+                self.available(&name, &id)?;
                 self.tags.push(Tag {
                     id,
                     name,
@@ -176,6 +245,7 @@ impl Catalog {
                 color,
             } => {
                 validate(&name, &description, &color)?;
+                self.available(&name, &id)?;
                 let t = self.active(&id)?;
                 t.name = name;
                 t.description = description;
@@ -187,14 +257,16 @@ impl Catalog {
                 t.deleted = true;
                 t.modified = time;
             }
-            Change::Restore { id } => {
-                let t = self
-                    .tags
-                    .iter_mut()
-                    .find(|t| t.id == id && t.deleted)
-                    .ok_or(CONFLICT)?;
-                t.deleted = false;
-                t.modified = time;
+            Change::Restore { id } => self.recover(db, vec![id], None, time)?,
+            Change::Recover { ids, name } => self.recover(db, ids, name, time)?,
+            Change::Purge { ids } => {
+                let selected = selection(ids)?;
+                let len = self.tags.len();
+                self.tags
+                    .retain(|t| !t.deleted || !selected.contains(&t.id));
+                if len - self.tags.len() != selected.len() {
+                    return Err(STALE);
+                }
             }
             Change::Merge { id, target } => {
                 if id == target {
@@ -259,6 +331,24 @@ impl Catalog {
     }
 }
 
+fn selection(ids: Vec<String>) -> Result<HashSet<String>> {
+    let len = ids.len();
+    let unique: HashSet<_> = ids.into_iter().collect();
+    if !(1..=48).contains(&len) || unique.len() != len || unique.iter().any(|id| !valid_id(id)) {
+        return Err(INVALID);
+    }
+    Ok(unique)
+}
+
+pub(super) fn unlink(db: &Connection, version: u32, ids: &HashSet<String>) -> Result<Catalog> {
+    let mut catalog = Catalog::load(db, Some(version))?;
+    for tag in &mut catalog.tags {
+        tag.documents.retain(|d| !ids.contains(d))
+    }
+    catalog.store(db)?;
+    Ok(catalog)
+}
+
 // Called inside the migration transaction. Never read or rewrite media bodies.
 pub fn migrate(db: &Connection) -> Result<()> {
     let mut catalog = Catalog::default();
@@ -315,17 +405,18 @@ pub fn migrate(db: &Connection) -> Result<()> {
 }
 
 #[tauri::command]
-pub async fn list_notes(app: tauri::AppHandle) -> Result<(Vec<Summary>, Catalog)> {
+pub async fn list_notes(app: tauri::AppHandle) -> Result<(Vec<Summary>, Catalog, u8)> {
     let mut db = connect(app)?;
     let tx = db.transaction().map_err(|_| ERROR)?;
     let notes = list(&tx)?;
     let catalog = Catalog::load(&tx, None)?;
-    catalog.check()?;
     let ids: HashSet<_> = notes.iter().map(|n| &n.id).collect();
+    catalog.check()?;
     if notes.iter().any(|n| !n.tags.is_empty())
         || catalog
             .tags
             .iter()
+            .filter(|t| !t.deleted)
             .flat_map(|t| &t.documents)
             .any(|id| !ids.contains(id))
     {
@@ -333,7 +424,14 @@ pub async fn list_notes(app: tauri::AppHandle) -> Result<(Vec<Summary>, Catalog)
             "Tag links are inconsistent. Preserve this database and check for older app versions.",
         );
     }
-    Ok((notes, catalog))
+    let retention = tx
+        .query_row(
+            "SELECT days FROM recovery_preferences WHERE singleton=1",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(|_| ERROR)?;
+    Ok((notes, catalog, retention))
 }
 #[tauri::command]
 pub async fn change_tags(app: tauri::AppHandle, version: u32, change: Change) -> Result<Catalog> {
@@ -358,6 +456,12 @@ fn write(
     update: Option<EditorTags>,
 ) -> Result<(u32, Option<Catalog>)> {
     let tx = db.transaction().map_err(|_| ERROR)?;
+    if note.status != Status::Active
+        || (note.revision != 0
+            && recovery::summary(&tx, &note.id, note.revision)?.status != Status::Active)
+    {
+        return Err(CONFLICT);
+    }
     let mut result = None;
     let names = std::mem::take(&mut note.tags);
     if let Some(update) = update {
@@ -369,6 +473,7 @@ fn write(
         }
         for (id, name) in update.additions {
             validate(&name, "", "sage")?;
+            catalog.available(&name, &id)?;
             if !wanted.contains(&name) {
                 return Err(INVALID);
             }
@@ -447,6 +552,7 @@ mod tests {
                 created: 1,
                 modified: 2,
                 status: Status::Active,
+                lifecycle: None,
                 notebook: String::new(),
                 folder: String::new(),
                 journal,
@@ -459,6 +565,198 @@ mod tests {
         migrate(&db).unwrap();
         db
     }
+    #[test]
+
+    fn lifecycle_roundtrip_keeps_body_and_metadata_and_rejects_stale_writes() {
+        use recovery::{apply, Action::*};
+        let mut db = fixture();
+        let mut note = recovery::summary(&db, A, 1).unwrap();
+        note.calendar_date = Some("2026-12-01".into());
+        let doc = serde_json::json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"preserved","marks":[{"type":"bold"}]}]}]});
+        note.revision = write(&mut db, note.clone(), doc.clone(), None).unwrap().0;
+        let body = |db: &Connection| {
+            db.query_row("SELECT document FROM documents WHERE id=?", [A], |row| {
+                row.get::<_, Vec<u8>>(0)
+            })
+            .unwrap()
+        };
+        let original = body(&db);
+        let batch = |a, b| vec![(A.to_string(), a), (B.to_string(), b)];
+        assert!(apply(&mut db, 1, batch(2, 1), Purge).is_err());
+        assert!(apply(&mut db, 1, batch(2, 9), Archive).is_err());
+        assert!(apply(&mut db, 1, vec![(A.into(), 2), (A.into(), 2)], Archive).is_err());
+        apply(&mut db, 1, batch(2, 1), Archive).unwrap();
+        assert!(apply(&mut db, 1, batch(3, 2), Purge).is_err());
+        assert!(write(&mut db, note.clone(), doc.clone(), None).is_err());
+        apply(&mut db, 1, batch(3, 2), Trash).unwrap();
+        note.revision = 4;
+        assert!(write(&mut db, note.clone(), doc.clone(), None).is_err());
+        assert!(apply(&mut db, 1, batch(4, 3), Trash).is_err());
+        let (patches, _) = apply(&mut db, 1, batch(4, 3), Restore).unwrap();
+        assert!(patches.iter().all(|p| p.status == Status::Archived));
+        assert!(apply(&mut db, 1, batch(4, 3), Restore).is_err());
+        apply(&mut db, 1, batch(5, 4), Restore).unwrap();
+        assert_eq!(body(&db), original);
+        assert_eq!(read(&db, A, 6).unwrap(), doc);
+        let saved = recovery::summary(&db, A, 6).unwrap();
+        assert_eq!(saved.calendar_date, note.calendar_date);
+        assert!(
+            saved.favorite
+                && saved.modified == 2
+                && saved.created == 1
+                && saved.status == Status::Active
+        );
+        assert_eq!(
+            recovery::summary(&db, B, 5).unwrap().journal.unwrap().date,
+            "2026-12-15"
+        );
+        assert_eq!(Catalog::load(&db, Some(1)).unwrap().tags.len(), 2);
+        write(&mut db, saved, doc.clone(), None).unwrap();
+        assert_eq!(read(&db, A, 7).unwrap(), doc);
+    }
+
+    #[test]
+    fn purge_cleans_live_and_deleted_links_or_rolls_back_every_row() {
+        use recovery::{apply, Action::*};
+        let mut db = fixture();
+        let mut c = Catalog::load(&db, None).unwrap();
+        let extra = c
+            .tags
+            .iter()
+            .find(|t| t.name == "extra")
+            .unwrap()
+            .id
+            .clone();
+        c.change(&db, Change::Delete { id: extra.clone() }).unwrap();
+        apply(&mut db, 2, vec![(A.into(), 1), (B.into(), 1)], Trash).unwrap();
+        assert!(apply(&mut db, 1, vec![(A.into(), 2), (B.into(), 2)], Purge).is_err());
+        assert_eq!(list(&db).unwrap().len(), 2);
+        apply(&mut db, 2, vec![(A.into(), 2)], Purge).unwrap();
+        assert!(apply(&mut db, 3, vec![(A.into(), 2)], Purge).is_err());
+        assert!(read(&db, A, 2).is_err());
+        let mut c = Catalog::load(&db, Some(3)).unwrap();
+        assert!(c.tags.iter().all(|t| !t.documents.contains(&A.to_string())));
+        c.change(
+            &db,
+            Change::Recover {
+                ids: vec![extra.clone()],
+                name: None,
+            },
+        )
+        .unwrap();
+        assert!(c.active(&extra).unwrap().documents.is_empty());
+        assert!(c
+            .change(
+                &db,
+                Change::Purge {
+                    ids: vec![extra.clone()]
+                }
+            )
+            .is_err());
+        c.change(&db, Change::Delete { id: extra.clone() }).unwrap();
+        c.change(&db, Change::Purge { ids: vec![extra] }).unwrap();
+        apply(&mut db, c.version, vec![(B.into(), 2)], Restore).unwrap();
+        assert_eq!(recovery::summary(&db, B, 3).unwrap().status, Status::Active);
+        assert_eq!(c.tags[0].documents, [B]);
+    }
+
+    #[test]
+    fn bulk_tag_recovery_and_purge_preserve_documents() {
+        let mut db = fixture();
+        let mut c = Catalog::load(&db, None).unwrap();
+        let ids: Vec<_> = c.tags.iter().map(|t| t.id.clone()).collect();
+        let delete = |c: &mut Catalog, db: &Connection| {
+            for id in &ids {
+                c.change(db, Change::Delete { id: id.clone() }).unwrap()
+            }
+        };
+        delete(&mut c, &db);
+        recovery::apply(
+            &mut db,
+            c.version,
+            vec![(A.into(), 1)],
+            recovery::Action::Archive,
+        )
+        .unwrap();
+        recovery::apply(
+            &mut db,
+            c.version,
+            vec![(B.into(), 1)],
+            recovery::Action::Trash,
+        )
+        .unwrap();
+        assert!(c
+            .change(
+                &db,
+                Change::Recover {
+                    ids: vec![ids[0].clone(), ids[0].clone()],
+                    name: None
+                }
+            )
+            .is_err());
+        c.change(
+            &db,
+            Change::Recover {
+                ids: ids.clone(),
+                name: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(c.tags.iter().map(|t| t.documents.len()).sum::<usize>(), 3);
+        delete(&mut c, &db);
+        c.change(&db, Change::Purge { ids: ids.clone() }).unwrap();
+        assert!(Catalog::load(&db, None).unwrap().tags.is_empty());
+        assert_eq!(list(&db).unwrap().len(), 2);
+        recovery::apply(
+            &mut db,
+            c.version,
+            vec![(A.into(), 2)],
+            recovery::Action::Trash,
+        )
+        .unwrap();
+        recovery::apply(
+            &mut db,
+            c.version,
+            vec![(A.into(), 3), (B.into(), 2)],
+            recovery::Action::Purge,
+        )
+        .unwrap();
+        assert!(list(&db).unwrap().is_empty());
+    }
+    #[test]
+    fn recovery_resolves_conflicts_and_skips_invalid_links() {
+        let db = fixture();
+        let mut c = Catalog::load(&db, None).unwrap();
+        let id = c.tags[0].id.clone();
+        c.change(&db, Change::Delete { id: id.clone() }).unwrap();
+        c.tags[0].name = c.tags[1].name.to_uppercase();
+        c.tags[0].documents = vec![
+            A.into(),
+            A.into(),
+            B.into(),
+            "missing".into(),
+            "99999999-1111-2222-3333-444444444444".into(),
+        ];
+        let mut conflict = Catalog {
+            version: c.version,
+            tags: c.tags.clone(),
+        };
+        assert!(conflict
+            .change(&db, Change::Restore { id: id.clone() })
+            .is_err());
+        c.change(
+            &db,
+            Change::Recover {
+                ids: vec![id.clone()],
+                name: Some("Recovered".into()),
+            },
+        )
+        .unwrap();
+        assert_eq!(c.active(&id).unwrap().documents, [A, B]);
+        assert_eq!(c.active(&id).unwrap().name, "Recovered");
+        assert_eq!(c.tags.len(), 2);
+    }
+
     #[test]
     fn migrate_assign_merge_delete_restore_and_reject_conflicts() {
         let db = fixture();

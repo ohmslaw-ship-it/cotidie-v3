@@ -40,19 +40,15 @@ export function filterNotes(
 export function Collection({
   notes,
   selected,
-  mode,
   open,
   create,
   collapse,
-  switchMode,
 }: {
   notes: Note[]
   selected?: string
-  mode: Note['status']
   open: (id: string) => void
   create: (book: string, folder: string) => void
   collapse: () => void
-  switchMode: () => void
 }) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('updated')
@@ -71,31 +67,20 @@ export function Collection({
     () => filterNotes(notes, term, sort, favorites, tag, book, folder),
     [notes, term, sort, favorites, tag, book, folder],
   )
-  const active = mode === 'active'
   return (
     <section className="collection card" aria-label="Note collection">
       <header className="flex items-center justify-between">
         <div>
-          <h1>{active ? 'Notes' : mode === 'trash' ? 'Trash' : 'Archive'}</h1>
+          <h1>Notes</h1>
           <small>
-            {notes.length}{' '}
-            {active
-              ? notes.length === 1
-                ? 'note'
-                : 'notes'
-              : notes.length === 1
-                ? 'item'
-                : 'items'}
+            {notes.length} {notes.length === 1 ? 'note' : 'notes'}
           </small>
         </div>
-        {active ? (
-          <Button className="new-note" onClick={() => create(book, folder)}>
-            <Plus />
-            New Note
-          </Button>
-        ) : (
-          <Button onClick={switchMode}>{mode === 'trash' ? 'Archive' : 'Trash'}</Button>
-        )}
+        <Button className="new-note" onClick={() => create(book, folder)}>
+          <Plus />
+          New Note
+        </Button>
+
         {selected && <IconButton label="Collapse list" icon={PanelLeftClose} onClick={collapse} />}
       </header>
       <div className="tools">
@@ -104,8 +89,8 @@ export function Collection({
           <input
             id="note-search"
             type="search"
-            aria-label={active ? 'Search notes' : 'Search items'}
-            placeholder={active ? 'Search notes...' : 'Search items...'}
+            aria-label="Search notes"
+            placeholder="Search notes..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -200,17 +185,7 @@ export function Collection({
         }}
       >
         {!rows.length && (
-          <p className="quiet">
-            {notes.length
-              ? active
-                ? 'No matching notes.'
-                : 'No matching items.'
-              : active
-                ? 'No notes yet.'
-                : mode === 'trash'
-                  ? 'Trash is empty.'
-                  : 'No archived items.'}
-          </p>
+          <p className="quiet">{notes.length ? 'No matching notes.' : 'No notes yet.'}</p>
         )}
         {rows.map((n) => (
           <button

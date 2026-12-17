@@ -1,5 +1,6 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import type { JSONContent } from '@tiptap/core'
+import { previewTransition, type Transition, type Lifecycle } from './recovery'
 import type { Item } from '../types/workspace'
 
 import type { Catalog, Change, EditorTags } from '../features/tags/tags'
@@ -7,6 +8,7 @@ import { changeTags, previewChange, previewEdit } from './tags'
 import { label } from '../components/ui/dates'
 export type JournalMetadata = { date: string; prompt?: string | null; dismissed: boolean }
 export type Note = Pick<Item, 'id' | 'created' | 'modified' | 'title' | 'tags'> & {
+  lifecycle?: Lifecycle
   calendarDate?: string
   journal?: JournalMetadata
   revision: number
@@ -17,6 +19,7 @@ export type Note = Pick<Item, 'id' | 'created' | 'modified' | 'title' | 'tags'> 
   folder: string
 }
 export type Repository = {
+  transition: Transition
   read: (note: Note) => Promise<JSONContent>
   save: (
     note: Note,
@@ -27,13 +30,20 @@ export type Repository = {
   change?: (catalog: Catalog, change: Change) => Promise<Catalog>
 }
 export const desktop: Repository = {
+  transition: ({ version }, notes, action) =>
+    invoke('transition_documents', {
+      version,
+      documents: notes.map((n) => [n.id, n.revision]),
+      action,
+    }),
   read: ({ id, revision }) => invoke('read_note', { id, revision }),
   save: (note, content, update) => invoke('save_note', { note, content, update }),
   change: ({ version }, change) => changeTags(version, change),
 }
 export async function initialize() {
-  const [notes, catalog] = await invoke<[Note[], Catalog]>('list_notes')
-  return { notes, catalog }
+  const [notes, catalog, retention] =
+    await invoke<[Note[], Catalog, import('../features/archive/retention').Retention]>('list_notes')
+  return { notes, catalog, retention }
 }
 export function repository(items: readonly Item[]): Repository | undefined {
   if (isTauri()) return desktop
@@ -50,6 +60,7 @@ export function repository(items: readonly Item[]): Repository | undefined {
       ]),
     )
     return {
+      transition: previewTransition((id) => docs.delete(id)),
       async read(n) {
         const doc = docs.get(n.id)
         if (!doc) throw Error()
@@ -59,10 +70,10 @@ export function repository(items: readonly Item[]): Repository | undefined {
         return previewChange(catalog, change)
       },
       async save(n, doc, update, catalog) {
+        if (n.status !== 'active' || (n.revision > 0 && !docs.has(n.id))) throw Error()
+        const next = update && catalog ? previewEdit(catalog, n, update) : null
         docs.set(n.id, doc)
-        return update && catalog
-          ? [n.revision + 1, previewEdit(catalog, n, update)]
-          : n.revision + 1
+        return [n.revision + 1, next]
       },
     }
   }

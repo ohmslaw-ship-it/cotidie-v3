@@ -8,6 +8,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/004_calendar.sql"),
     include_str!("../migrations/005_tags.sql"),
     include_str!("../migrations/006_appearance.sql"),
+    include_str!("../migrations/007_recovery.sql"),
 ];
 
 pub fn initialize(path: &Path) -> Result<()> {
@@ -69,6 +70,21 @@ mod tests {
         migrate(&mut db)?;
         assert!(db.table_exists(None, "appearance_preferences")?);
         assert!(db.query_row("SELECT week_start=4 AND revision=2 AND summary=x'01' AND document=x'02' FROM documents CROSS JOIN calendar_preferences",[],|r|r.get::<_,bool>(0))?);
+        Ok(())
+    }
+    #[test]
+    fn upgrade_v6_keeps_ciphertext_and_defaults_to_indefinite_retention() -> Result<()> {
+        let mut db = Connection::open_in_memory()?;
+        for sql in &MIGRATIONS[..6] {
+            db.execute_batch(sql)?;
+        }
+        db.execute_batch("PRAGMA user_version=6; INSERT INTO documents VALUES ('legacy',4,x'0102',x'0304'); INSERT INTO tag_catalog VALUES(1,7,x'0506');")?;
+        migrate(&mut db)?;
+        migrate(&mut db)?;
+        assert!(db.query_row("SELECT days=0 AND revision=4 AND summary=x'0102' AND document=x'0304' AND version=7 AND payload=x'0506' FROM documents CROSS JOIN tag_catalog CROSS JOIN recovery_preferences",[],|r|r.get::<_,bool>(0))?);
+        assert!(db
+            .execute("UPDATE recovery_preferences SET days=1", [])
+            .is_err());
         Ok(())
     }
     #[test]

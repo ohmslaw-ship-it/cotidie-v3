@@ -41,6 +41,7 @@ function QuickAction({ kind, onClick }: { kind: Item['kind']; onClick: () => voi
 
 export function Home({
   data,
+  activityRecords,
   viewHistory,
   now,
   prompt,
@@ -49,6 +50,7 @@ export function Home({
   open,
   start,
 }: {
+  activityRecords: NonNullable<Workspace['notes']>
   data: Workspace
   viewHistory: () => void
   now: Date
@@ -79,7 +81,15 @@ export function Home({
       </div>
       <aside className="context" aria-label="Reflection and activity">
         <Prompt prompt={prompt} refresh={refresh} write={(prompt) => start('Journal', prompt)} />
-        <Week {...activity(data.items, now, weekStart)} />
+        <Week
+          {...activity(
+            activityRecords
+              .filter((n) => n.status !== 'trash')
+              .map((n) => ({ kind: n.journal ? 'Journal' : 'Notes', created: n.created })),
+            now,
+            weekStart,
+          )}
+        />
       </aside>
     </div>
   )

@@ -2,6 +2,7 @@ import { Component, StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import './styles/base.css'
+import { Session } from './features/notes/session'
 import { App } from './app/App'
 import { Button } from './components/ui'
 import { initializeStorage, loadWorkspace } from './repositories/workspace'
@@ -42,10 +43,19 @@ async function open() {
     root.render(<main role="status">Opening workspace…</main>)
     await syncWindow(appearance.snapshot().active, prefs.mode === 'system', true)
     const data = await loadWorkspace()
+    const session = new Session(data)
     root.render(
       <StrictMode>
         <Boundary>
-          <App data={data} />
+          <App
+            store={session}
+            data={{
+              items: [],
+              sample: data.sample,
+              name: data.name,
+              preferences: data.preferences,
+            }}
+          />
         </Boundary>
       </StrictMode>,
     )

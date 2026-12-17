@@ -66,7 +66,7 @@ export default function Journal({
   }
   function remove(status: 'archived' | 'trash') {
     void session.run(async () => {
-      await session.move(status)
+      await session.move(status, entry?.id)
       setEmptyDay(date)
       const remaining = historyFor(session.snapshot().notes).find((n) => n.journal.date === date)
       if (remaining) await session.open(remaining.id)

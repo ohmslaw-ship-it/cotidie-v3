@@ -23,6 +23,7 @@ export type Catalog = { version: number; tags: Tag[] }
 export type Change =
   | ({ action: 'create' | 'edit'; id: string } & Fields)
   | { action: 'delete' | 'restore'; id: string }
+  | { action: 'recover' | 'purge'; ids: string[]; name?: string }
   | { action: 'merge'; id: string; target: string }
   | { action: 'add' | 'remove'; documents: [string, number][]; ids: string[] }
 export type EditorTags = { version: number; additions: [string, string][] }

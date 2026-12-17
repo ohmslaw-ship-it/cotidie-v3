@@ -21,7 +21,8 @@ export function NoteEditor({
   browse: () => void
   duplicate: () => void
 }) {
-  const { draft, notes } = session.snapshot()
+  const { draft, notes: all } = session.snapshot()
+  const notes = all.filter((n) => n.status === 'active')
   const { note: n, doc } = draft!
   const [initial] = useState(() => doc.toJSON())
   const title = useRef<HTMLInputElement>(null)
@@ -29,18 +30,14 @@ export function NoteEditor({
   const dateDialog = useRef<HTMLDialogElement>(null)
   const location = useRef<HTMLDialogElement>(null)
   const menu = useRef<HTMLDetailsElement>(null)
-  const active = n.status === 'active'
+
   return (
     <>
       <div className="document-head">
-        <button onClick={browse}>
-          {active ? 'Notes' : n.status === 'trash' ? 'Trash' : 'Archive'}
-        </button>
+        <button onClick={browse}>Notes</button>
         <ChevronRight />
         <span className="truncate grow">
-          {[n.notebook, n.folder, n.journal ? 'Journal · ' + n.journal.date : displayTitle(n)]
-            .filter(Boolean)
-            .join(' / ')}
+          {[n.notebook, n.folder, displayTitle(n)].filter(Boolean).join(' / ')}
         </span>
         <SaveStatus session={session} />
         <IconButton
@@ -48,16 +45,15 @@ export function NoteEditor({
           icon={focus ? Minimize : Expand}
           onClick={toggle}
         />
-        {active && (
-          <Button
-            aria-label="Favorite note"
-            title="Favorite note"
-            aria-pressed={n.favorite}
-            onClick={() => session.edit({ favorite: !n.favorite })}
-          >
-            <Star fill={n.favorite ? 'currentColor' : 'none'} />
-          </Button>
-        )}
+        <Button
+          aria-label="Favorite note"
+          title="Favorite note"
+          aria-pressed={n.favorite}
+          onClick={() => session.edit({ favorite: !n.favorite })}
+        >
+          <Star fill={n.favorite ? 'currentColor' : 'none'} />
+        </Button>
+
         <details
           ref={menu}
           onBlur={(e) => {
@@ -67,10 +63,7 @@ export function NoteEditor({
             if (e.key === 'Escape') e.currentTarget.open = false
           }}
         >
-          <summary
-            aria-label={n.journal ? 'Entry actions' : 'Note actions'}
-            title={n.journal ? 'Entry actions' : 'Note actions'}
-          >
+          <summary aria-label="Note actions" title="Note actions">
             <Ellipsis />
           </summary>
           <div
@@ -79,47 +72,44 @@ export function NoteEditor({
               menu.current!.open = false
             }}
           >
-            {active && (
-              <>
-                <Button onClick={() => title.current?.select()}>Rename</Button>
-                <Button
-                  onClick={() => {
-                    dateDialog.current?.querySelector('form')?.reset()
-                    dateDialog.current?.showModal()
-                  }}
-                >
-                  Calendar date…
-                </Button>
-                <Button
-                  onClick={() => {
-                    setBook(n.notebook)
-                    location.current?.showModal()
-                  }}
-                >
-                  <Folder />
-                  Move to…
-                </Button>
-              </>
-            )}
-            {!n.journal && <Button onClick={duplicate}>Duplicate</Button>}
-            <Button onClick={() => session.run(() => session.move(active ? 'archived' : 'active'))}>
-              {active ? 'Archive' : 'Restore'}
+            <Button onClick={() => title.current?.select()}>Rename</Button>
+            <Button
+              onClick={() => {
+                dateDialog.current?.querySelector('form')?.reset()
+                dateDialog.current?.showModal()
+              }}
+            >
+              Calendar date…
             </Button>
-            {n.status !== 'trash' && (
-              <Button className="danger" onClick={() => session.run(() => session.move('trash'))}>
-                Delete to Trash
-              </Button>
-            )}
+            <Button
+              onClick={() => {
+                setBook(n.notebook)
+                location.current?.showModal()
+              }}
+            >
+              <Folder />
+              Move to…
+            </Button>
+
+            <Button onClick={duplicate}>Duplicate</Button>
+            <Button onClick={() => session.run(() => session.move('archived', n.id))}>
+              Archive
+            </Button>
+            <Button
+              className="danger"
+              onClick={() => session.run(() => session.move('trash', n.id))}
+            >
+              Delete to Trash
+            </Button>
           </div>
         </details>
       </div>
       <input
         ref={title}
         className="note-title"
-        aria-label={n.journal ? 'Entry title' : 'Note title'}
+        aria-label="Note title"
         placeholder={displayTitle(n)}
-        readOnly={!active}
-        autoFocus={active && !n.title}
+        autoFocus={!n.title}
         maxLength={400}
         value={n.title}
         onChange={(e) => session.edit({ title: e.target.value })}
@@ -131,56 +121,48 @@ export function NoteEditor({
         }}
       />
       <Tags session={session} />
-      {n.journal?.prompt && !n.journal.dismissed && (
-        <section className="reflection">
-          <div>
-            <h2>Reflection Prompt</h2>
-            <p>{n.journal.prompt}</p>
+
+      <dialog ref={dateDialog} aria-label="Set calendar date">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const date = String(new FormData(e.currentTarget).get('date'))
+            if (validDay(date)) {
+              session.edit({ calendarDate: date })
+              dateDialog.current?.close()
+            }
+          }}
+        >
+          <label>
+            Calendar date
+            <input
+              type="date"
+              className="field"
+              name="date"
+              required
+              min="0001-01-01"
+              max="9999-12-31"
+              defaultValue={n.calendarDate ?? localDate(new Date(n.modified))}
+            />
+          </label>
+          <p>This note will appear on the assigned date and its last modification day.</p>
+          <div className="flex gap-2 flex-wrap">
+            <Button type="submit">Apply</Button>
+            {n.calendarDate && (
+              <Button
+                onClick={() => {
+                  session.edit({ calendarDate: undefined })
+                  dateDialog.current?.close()
+                }}
+              >
+                Clear date
+              </Button>
+            )}
+            <Button onClick={() => dateDialog.current?.close()}>Cancel</Button>
           </div>
-        </section>
-      )}
-      {active && (
-        <dialog ref={dateDialog} aria-label="Set calendar date">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              const date = String(new FormData(e.currentTarget).get('date'))
-              if (validDay(date)) {
-                session.edit({ calendarDate: date })
-                dateDialog.current?.close()
-              }
-            }}
-          >
-            <label>
-              Calendar date
-              <input
-                type="date"
-                className="field"
-                name="date"
-                required
-                min="0001-01-01"
-                max="9999-12-31"
-                defaultValue={n.calendarDate ?? localDate(new Date(n.modified))}
-              />
-            </label>
-            <p>This note will appear on the assigned date and its last modification day.</p>
-            <div className="flex gap-2 flex-wrap">
-              <Button type="submit">Apply</Button>
-              {n.calendarDate && (
-                <Button
-                  onClick={() => {
-                    session.edit({ calendarDate: undefined })
-                    dateDialog.current?.close()
-                  }}
-                >
-                  Clear date
-                </Button>
-              )}
-              <Button onClick={() => dateDialog.current?.close()}>Cancel</Button>
-            </div>
-          </form>
-        </dialog>
-      )}
+        </form>
+      </dialog>
+
       <dialog ref={location} aria-label="Move note">
         <form
           onSubmit={(e) => {
@@ -232,7 +214,7 @@ export function NoteEditor({
         track={session.track}
         content={initial}
         change={(value) => session.editBody(n.id, value)}
-        editable={active}
+        editable
       />
     </>
   )

@@ -71,6 +71,7 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             notes::tags::list_notes,
             notes::tags::change_tags,
             notes::read_note,
+            notes::recovery::transition_documents,
             notes::tags::save_note,
             editor_ready,
             finish_close

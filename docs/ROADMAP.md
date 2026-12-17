@@ -50,6 +50,13 @@
 - [x] Migration 006, theme startup, transitions, contrast tests, Edge review and isolated Windows restart checks. See [screenshots and verification](APPEARANCE.md).
 - [ ] Owner review, physical display scaling, native startup capture, assistive technology and sleep/wake testing.
 
+## Archive and recovery · December 18, 2026
+
+- [x] Protected lifecycle metadata, transactionally guarded recovery and purge, previous-state restoration and migration 007.
+- [x] Shared Archive workspace, read-only previews, filtered page selection, tag conflicts, historical creation counts and indefinite retention. See [review and screenshots](ARCHIVE.md).
+- [x] Automated frontend, Rust, Edge and isolated Windows restart checks. Rebuilt unbundled executable.
+- [ ] Owner review. Profile large encrypted libraries and exercise forced shutdown, concurrent processes, assistive technologies and physical display scaling.
+
 ## Development sequence
 
 - **1 · Application groundwork** — implemented.
@@ -59,12 +66,22 @@
 - **5 · Calendar interface** — implemented.
 - **6 · Tags and organization** — implemented for review. See [Tags](TAGS.md).
 - **6.5 · Adaptive Atmosphere** — implemented for review. See [Appearance](APPEARANCE.md).
-- **7 · Archive and recovery** — refine restoration, backup integrity and recovery workflows.
-- **8 · Settings and personalization** — reuse Appearance and add date formats, notifications and persistent tray preference.
+- **7 · Archive and recovery** — implemented for review. See [Archive & Recovery](ARCHIVE.md).
+- **8 · Settings and personalization** — next, pending approval. Reuse Appearance and add date formats, notifications, persistent tray preference and opt-in Trash retention with an impact preview.
 - **9 · Global search refinement** — relevance, filtering and performance with large collections.
 - **10 · Cross-module integration and reliability** — navigation, autosave, failures and regression coverage. Evaluate independent tabs and Markdown mode. Reminders, streaks and multiple journals remain future work. Mood tracking remains undecided.
 - **11 · Production polish and packaging** — licensing, signing, high DPI, multiple monitors, installation and migration from the provisional identifier.
-- **12 · Design Overhaul & Refinement Pass** — review the entire application together after all primary features are implemented, including accessibility and responsive behavior.
+- **12 · Comprehensive Design Overhaul & Refinement** — review the entire application together after all primary features are implemented, including accessibility and responsive behavior.
 - **13 · Security & Privacy Pass** — review privacy, local data protection, permissions, dependencies, validation, backups and recovery. Revisit independent password protection.
+
+### Phase 12 design requirements
+
+- Establish one design system before designing individual workspaces. Use the approved Lunar Stillness mockup as a primary benchmark. Review the saved references under references/design-overhaul, references/themes and references/landscapes.
+- Reconsider typography including editorial serif headings and review iconography. Recalibrate application-wide spacing, screen utilization, sidebar proportions, cards and surface hierarchy. Explore integrated desktop window chrome.
+- Extend the Home greeting across the dashboard. Improve landscape blending and composition. Extend subtle stars across the Lunar Stillness greeting and refine moonlight and atmospheric effects. Keep daytime scenes free of inappropriate celestial decorations. Refine all four themes cohesively.
+
+### Phase 13 security and privacy requirements
+
+Review data protection, key recovery, portable encrypted backups, application identifier migration, database and filesystem remnants, permanent deletion limitations, dependency security, application permissions and privacy guarantees. Maintain secure practices during every phase.
 
 Keep the final two passes in this order. Follow changes from either pass with relevant regression tests and rebuild release artifacts.

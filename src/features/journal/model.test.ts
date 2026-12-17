@@ -55,7 +55,6 @@ it('isolates same-day edits, retries failed switches and updates active history'
   expect(activity(entries.map(asItem), new Date()).counts.Journal).toBe(2)
   await s.run(() => s.move('archived'))
   expect(historyFor(s.snapshot().notes).map((n) => n.title)).toEqual(['Second'])
-  await s.run(() => s.open(a))
-  await s.run(() => s.move('active'))
+  await s.run(() => s.transition([s.snapshot().notes.find((n) => n.id === a)!], 'restore'))
   expect(historyFor(s.snapshot().notes)).toHaveLength(2)
 })

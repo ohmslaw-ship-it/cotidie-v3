@@ -5,6 +5,7 @@
 @import './journal.css';
 @import './calendar.css';
 @import './tags.css';
+@import './archive.css';
 @import './appearance.css';
 :root {
   --tag-sage: #99ac98;

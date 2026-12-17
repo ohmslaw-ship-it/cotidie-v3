@@ -4,7 +4,7 @@ import { validate, serialize } from '../../components/editor/document'
 import { Session } from './session'
 import { filterNotes } from './Collection'
 import type { JSONContent } from '@tiptap/core'
-import type { Repository } from '../../repositories/notes'
+import { repository, type Repository } from '../../repositories/notes'
 
 it('coalesces edits, drains in-flight changes and retains the newest failed write', async () => {
   vi.useFakeTimers()
@@ -39,6 +39,7 @@ it('coalesces edits, drains in-flight changes and retains the newest failed writ
 it('isolates edits during rapid switches and blocks navigation on failure', async () => {
   const docs = new Map<string, JSONContent>()
   const repo: Repository = {
+    transition: repository([])!.transition,
     read: async (n) => docs.get(n.id)!,
     save: async (n, content) => {
       docs.set(n.id, content)
@@ -71,11 +72,12 @@ it('isolates edits during rapid switches and blocks navigation on failure', asyn
   expect(s.snapshot().draft?.note.title).toBe('Unsaved')
   await s.run(() => s.move('archived'))
   expect(s.snapshot().notes[0]?.status).toBe('archived')
-  await s.open(a)
-  expect(s.snapshot().draft?.note.title).toBe('Unsaved')
-  await s.move('trash')
-  await s.open(a)
-  await s.move('active')
+  await expect(s.open(a)).rejects.toThrow()
+  expect(s.snapshot().notes[0]?.title).toBe('Unsaved')
+  await s.transition([s.snapshot().notes[0]!], 'trash')
+  await s.transition([s.snapshot().notes[0]!], 'restore')
+  expect(s.snapshot().notes[0]?.status).toBe('archived')
+  await s.transition([s.snapshot().notes[0]!], 'restore')
   expect(s.snapshot().notes[0]?.status).toBe('active')
   await s.open(a)
   vi.mocked(repo.save).mockRejectedValueOnce(Error())

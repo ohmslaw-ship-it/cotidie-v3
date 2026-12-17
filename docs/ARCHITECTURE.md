@@ -36,3 +36,9 @@ Migration 004 changes only migration metadata and user_version. The protected su
 ## Tags
 
 Migration 005 supersedes the original summary-based tag storage described above. See [Tags](TAGS.md) for the protected graph, migration and recovery invariants. The startup repository receives documents and the catalog in a single transaction. The Session projects active names and supplies a shared color map. Editor tag creation and removal participate in the existing serialized save path. The separate change_tags command validates typed operations, document revisions and the catalog version before publishing changes. The development repository mirrors the operations in memory. Local state in TagWorkspace owns collection navigation and selection. Global search passes an opaque tag ID through React state without putting names or IDs in the URL.
+
+## Archive and recovery
+
+The [recovery implementation](ARCHIVE.md) extends the protected summary and tag graph. The startup snapshot also carries retention days from migration 007. Session publishes revision-checked patches only after commit. The shell receives the Session and non-content preferences without retaining the initial native document snapshot in props. The editor may open only active summaries. Archive reads extracted text from the same snapshot.
+
+The native transition_documents command uses document primary keys, changes only summaries for reversible transitions and checks the saved body revision on subsequent reads. Purge removes rows and updates the catalog in one transaction. Deleted tag recovery and purge use change_tags. There is no second content store or plaintext lifecycle index.

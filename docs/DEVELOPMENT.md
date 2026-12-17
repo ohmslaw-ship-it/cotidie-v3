@@ -68,6 +68,12 @@ Compare both Tags states with references/tags-overview.png and references/tags-o
 
 ## Appearance checks
 
-Run `npm.cmd test -- src/features/appearance` for schedule, media events, cleanup, contrast, preference and clock regression tests. Rebuild dist before running notes_check. Following the eight writing processes, five additional launches customize a start time, turn off smooth transitions, choose Lunar Stillness and check every fixed theme on restart in the isolated profile. The window_check blank test window explicitly starts visible because it has no frontend to reveal it.
+Run `npm.cmd test -- src/features/appearance` for schedule, media events, cleanup, contrast, preference and clock regression tests. Rebuild dist before running notes_check. Following the eight writing and three recovery processes, five additional launches customize a start time, turn off smooth transitions, choose Lunar Stillness and check every fixed theme on restart in the isolated profile. The window_check blank test window explicitly starts visible because it has no frontend to reveal it.
 
-Use browser sample data for visual review. Compare the [four Home captures](APPEARANCE.md) at the same viewport and clock time. Exercise both switches, invalid times, reset, system appearance changes, editor selection and undo during transitions, and keyboard access to time inputs. For native testing keep older processes closed. Opening the standard executable upgrades its profile to schema 6. Use the isolated checks for disposable data.
+Use browser sample data for visual review. Compare the [four Home captures](APPEARANCE.md) at the same viewport and clock time. Exercise both switches, invalid times, reset, system appearance changes, editor selection and undo during transitions, and keyboard access to time inputs. For native testing keep older processes closed. Opening the standard executable upgrades its profile to schema 7. Use the isolated checks for disposable data.
+
+## Archive checks
+
+Run `npm.cmd test -- src/features/archive` and the full Rust suite. Build dist before running notes_check. Its three recovery launches move a tagged note with a file through Archive into Trash, restart, restore through Archive, restart, verify the file and tag, confirm permanent deletion, check the remaining count and recover the deleted tag. All 16 launches share a disposable profile. Never run destructive validation in the owner library.
+
+See [the review record](ARCHIVE.md) for Edge coverage. Repeat with sample data at 760×520 and a large desktop size. Check that selecting a title does not check its box. Switch filters and pages, cancel deletion with Escape and verify focus. Test a mixed batch of notes and journal entries with different restore destinations. Confirm that typing DELETE is required to empty document Trash. Check names, colors and counts after restoring tags.

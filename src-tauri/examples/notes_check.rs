@@ -1,4 +1,4 @@
-//! Thirteen real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Sixteen real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -18,6 +18,9 @@ fn main() {
             "calendar_restart",
             "tags",
             "tags_restart",
+            "recovery",
+            "recovery_restart",
+            "recovery_verify",
             "appearance",
             "lunar-stillness",
             "soft-dawn",
@@ -35,7 +38,68 @@ fn main() {
     context.config_mut().identifier = args[2].clone();
     let tray_check = args[1] == "restart";
     let appearance_script;
-    let script = if args[1] == "appearance" {
+    let script = if args[1] == "recovery" {
+        r#"
+ const entry=[...document.querySelectorAll('.highlights.notes .entry')].find(el=>el.textContent.includes('Disposable note'))
+ entry.click()
+ ;(await find('.document summary')).click()
+ ;[...document.querySelectorAll('.pop button')].find(b=>b.textContent==='Archive').click()
+ await find('.blank')
+ document.querySelector('a[aria-label="Archive"]').click()
+ ;(await find('.recovery-preview')).click()
+ ;(await find('.recovery-actions .danger')).click()
+ await find('.recovery-empty h2')
+ await find('#collection-1')
+ document.querySelector('#collection-1').click()
+ await find('.recovery-preview')
+ "#
+    } else if args[1] == "recovery_restart" {
+        r#"
+ if(document.querySelector('.highlights.notes').textContent.includes('Disposable note'))throw Error()
+ document.querySelector('a[aria-label="Archive"]').click()
+ ;(await find('#collection-1')).click()
+ ;(await find('.recovery-preview')).click()
+ if(!(await find('.tag-details section')).textContent.includes('Restart check'))throw Error()
+ ;(await find('.recovery-actions .tag-primary')).click()
+ await find('.tag-pane .recovery-empty')
+ document.querySelector('#collection-0').click()
+ ;(await find('.recovery-preview')).click()
+ ;(await find('.recovery-actions .tag-primary')).click()
+ await find('.tag-pane .recovery-empty')
+ "#
+    } else if args[1] == "recovery_verify" {
+        r#"
+ const entry=[...document.querySelectorAll('.highlights.notes .entry')].find(el=>el.textContent.includes('Disposable note'))
+ entry.click()
+ await find('.tiptap a[download="sample.txt"]')
+ await find('[aria-label="Remove tag Test Tag"]')
+ ;(await find('.document summary')).click()
+ ;[...document.querySelectorAll('.pop button')].find(b=>b.textContent==='Delete to Trash').click()
+ await find('.blank')
+ document.querySelector('a[aria-label="Archive"]').click()
+ ;(await find('#collection-1')).click()
+ ;(await find('.recovery-preview')).click()
+ ;(await find('.recovery-actions .danger')).click()
+ const confirm=await find('dialog[open] input')
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(confirm,'DELETE')
+ confirm.dispatchEvent(new Event('input',{bubbles:true}))
+ ;(await find('dialog[open] .tag-danger:not(:disabled)')).click()
+ await find('.tag-pane .recovery-empty')
+ document.querySelector('a[aria-label="Tags"]').click()
+ if(!(await find('.tag-select')).textContent.includes('2 items'))throw Error()
+ ;(await find('[aria-label="Delete tag"]')).click()
+ ;(await find('dialog[open] .tag-danger')).click()
+ while(document.querySelector('.tag-select'))await new Promise(r=>setTimeout(r,20))
+ document.querySelector('a[aria-label="Archive"]').click()
+ ;(await find('#collection-2')).click()
+ ;(await find('.recovery-preview')).click()
+ if(!(await find('.tag-details dl')).textContent.includes('2 linked documents'))throw Error()
+ ;(await find('.recovery-actions .tag-primary')).click()
+ await find('.tag-pane .recovery-empty')
+ document.querySelector('a[aria-label="Tags"]').click()
+ if(!(await find('.tag-select')).textContent.includes('2 items'))throw Error()
+ "#
+    } else if args[1] == "appearance" {
         r#"
  document.querySelector('a[aria-label="Settings"]').click()
  const input=await find('[aria-label="Soft Dawn start"]')

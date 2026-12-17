@@ -119,6 +119,9 @@ export function Dialog({ dialog, tags, close, show, open, save }: Props) {
         description: description.trim(),
         color,
       }
+    } else if (tag?.deleted && findName(active, tag.name)) {
+      report('This name is in use. Open Archive → Deleted Tags to restore under a different name.')
+      return
     } else if (title === 'Assign tags') {
       change = { action: mode, ids, documents: docs.map((n) => [n.id, n.revision]) }
     } else if (tag && title === 'Merge tags') change = { action: 'merge', id: tag.id, target }

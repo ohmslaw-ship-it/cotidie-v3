@@ -8,12 +8,14 @@ import {
   type Note,
   type Repository,
 } from '../../repositories/notes'
+import type { Action } from '../../repositories/recovery'
 import type { Workspace } from '../../types/workspace'
 
 import { localDate } from '../../components/ui/dates'
 import { editorUpdate, fromItems, project, type Catalog, type Change } from '../tags/tags'
 type Draft = { note: Note; doc: Node }
 type State = {
+  retention: NonNullable<Workspace['retention']>
   catalog: Catalog
   notes: Note[]
   draft?: Draft
@@ -52,7 +54,7 @@ export class Session {
         return
       }
       const latest = this.state.notes.find((n) => n.id === draft.note.id)
-      if (!latest) throw Error()
+      if (latest?.status !== 'active') throw Error()
       const note = await this.commit({ ...draft.note, text, revision: latest.revision }, content)
       if (this.state.draft === draft) this.set({ draft: { ...draft, note } })
     },
@@ -66,6 +68,7 @@ export class Session {
   ) {
     const catalog = data.catalog ?? fromItems(data.notes ?? data.items)
     this.state = {
+      retention: data.retention ?? 0,
       catalog,
       status: 'saved',
       busy: false,
@@ -123,7 +126,7 @@ export class Session {
     )
     const result = await this.repo.save(note, content, update, current)
     const [revision, catalog] = typeof result === 'number' ? [result, null] : result
-    const saved = { ...note, revision }
+    const saved = { ...note, revision, lifecycle: undefined }
     this.set({
       catalog: catalog ?? current,
       notes: [saved, ...this.state.notes.filter((n) => n.id !== note.id)],
@@ -186,7 +189,7 @@ export class Session {
   }
   open = async (id: string) => {
     const note = this.state.notes.find((n) => n.id === id)
-    if (!note || !this.repo) throw Error()
+    if (note?.status !== 'active' || !this.repo) throw Error()
     if (this.state.draft?.note.id === id) return
     const { validate } = await editorModel()
     const doc = validate(await this.repo.read(note))
@@ -225,14 +228,27 @@ export class Session {
     )
     this.set({ draft: { note, doc }, status: 'saved' })
   }
-  move = async (status: Note['status']) => {
+  move = async (status: 'archived' | 'trash', id = this.state.draft?.note.id) => {
     const current = this.state.draft
-    if (!current) return
-    const { doc, note } = current
-    await this.commit(
-      { ...note, status, modified: Math.max(Date.now(), note.created) },
-      doc.toJSON(),
-    )
-    this.clear()
+    if (!current || current.note.id !== id) throw Error()
+    await this.transition([current.note], status === 'archived' ? 'archive' : 'trash')
+  }
+  transition = async (selected: Note[], action: Action) => {
+    if (!this.repo) throw Error()
+    if (this.state.status !== 'saved' || this.imports.size) throw Error()
+    const { catalog, notes, draft } = this.state
+    const byId = new Map(notes.map((n) => [n.id, n]))
+    if (selected.some((n) => byId.get(n.id)?.revision !== n.revision)) throw Error()
+    const [patches, updated] = await this.repo.transition(catalog, selected, action)
+    const ids = new Set(selected.map((n) => n.id))
+    const changes = new Map(patches.map((p) => [p.id, p]))
+    this.set({
+      notes:
+        action === 'purge'
+          ? notes.filter((n) => !ids.has(n.id))
+          : notes.map((n) => (changes.has(n.id) ? { ...n, ...changes.get(n.id) } : n)),
+      catalog: updated ?? catalog,
+      draft: draft && ids.has(draft.note.id) ? undefined : draft,
+    })
   }
 }

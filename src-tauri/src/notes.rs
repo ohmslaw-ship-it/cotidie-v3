@@ -1,3 +1,4 @@
+pub mod recovery;
 pub mod tags;
 use super::protection::transform;
 use rusqlite::{params, Connection};
@@ -20,6 +21,8 @@ pub struct Summary {
     created: i64,
     modified: i64,
     status: Status,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lifecycle: Option<recovery::Lifecycle>,
     notebook: String,
     folder: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -95,7 +98,7 @@ pub async fn set_daily_prompt(app: tauri::AppHandle, day: String, index: u16) ->
         .map_err(|_| ERROR)?;
     Ok(())
 }
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "lowercase")]
 enum Status {
     Active,
@@ -104,7 +107,14 @@ enum Status {
 }
 
 fn valid_id(id: &str) -> bool {
-    id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')
+    id.len() == 36
+        && id.bytes().enumerate().all(|(i, b)| {
+            if matches!(i, 8 | 13 | 18 | 23) {
+                b == b'-'
+            } else {
+                b.is_ascii_hexdigit()
+            }
+        })
 }
 pub(super) fn connect(app: tauri::AppHandle) -> Result<Connection> {
     let path = app
@@ -143,6 +153,7 @@ fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
     if !valid_id(id) {
         return Err(ERROR);
     }
+    let note = recovery::summary(db, id, revision)?;
     let bytes: Vec<u8> = db
         .query_row(
             "SELECT document FROM documents WHERE id=? AND revision=?",
@@ -152,7 +163,7 @@ fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
         .map_err(|_| CONFLICT)?;
     let (key, version, content): (String, u32, Value) =
         serde_json::from_slice(&transform(&bytes, false)?).map_err(|_| ERROR)?;
-    if key != id || version != revision {
+    if key != id || version != note.lifecycle.map_or(revision, |l| l.body_revision) {
         return Err(ERROR);
     }
     Ok(content)
@@ -181,6 +192,7 @@ fn save(db: &Connection, mut note: Summary, content: Value) -> Result<u32> {
     {
         return Err("Invalid note.");
     }
+    note.lifecycle = None;
     let previous = note.revision;
     note.revision = previous.checked_add(1).ok_or(ERROR)?;
     let summary = serde_json::to_vec(&note).map_err(|_| ERROR)?;
@@ -246,6 +258,7 @@ mod tests {
             created: 1,
             modified: 2,
             status: Status::Active,
+            lifecycle: None,
             notebook: String::new(),
             folder: String::new(),
             journal: None,
@@ -256,7 +269,7 @@ mod tests {
         n.status = Status::Trash;
         assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 2);
         assert!(save(&db, n.clone(), doc.clone()).is_err());
-        db.execute_batch("DROP TABLE appearance_preferences; DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
+        db.execute_batch("DROP TABLE recovery_preferences; DROP TABLE appearance_preferences; DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
         drop(db);
         crate::storage::initialize(&path).unwrap();
         let db = Connection::open(&path).unwrap();
@@ -272,6 +285,8 @@ mod tests {
             assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 1);
         }
 
+        // Run a real schema-6 upgrade with DPAPI bodies and a protected catalog.
+        db.execute_batch("DROP TABLE recovery_preferences; DELETE FROM schema_migrations WHERE version=7; PRAGMA user_version=6;").unwrap();
         assert!(!valid_date("2023-02-29"));
         assert!(!valid_date("1900-02-29"));
         assert!(valid_date("2000-02-29"));
