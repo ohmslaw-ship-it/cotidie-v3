@@ -82,7 +82,7 @@ function setup() {
   const stop = engine.start(defaults)
   return { engine, system, motion, stop }
 }
-it('refreshes at the boundary and on resume, listens to system mode only and cleans up', () => {
+it('refreshes at the boundary and on resume, listens to system mode only and cleans up', async () => {
   const { engine, system, motion, stop } = setup()
   const active = () => engine.snapshot().active
   expect(active()).toBe(night)
@@ -93,10 +93,12 @@ it('refreshes at the boundary and on resume, listens to system mode only and cle
   expect(active()).toBe(dusk)
   expect(saveAppearance).not.toHaveBeenCalled()
   engine.change({ mode: 'fixed', fixed: dawn })
+  await engine.flush()
   system.matches = true
   system.dispatchEvent(new Event('change'))
   expect(active()).toBe(dawn)
   engine.change({ mode: 'system' })
+  await engine.flush()
   expect(active()).toBe(night)
   motion.matches = true
   motion.dispatchEvent(new Event('change'))
@@ -116,6 +118,7 @@ it('serializes preference writes, preserves a custom schedule and exposes failur
   const { engine, stop } = setup()
   const starts = [270, 600, 900, 1160]
   engine.change({ starts })
+  await engine.flush()
   expect(engine.snapshot().active).toBe(dawn)
   engine.change({ mode: 'fixed', fixed: night, artwork: false })
   engine.change({ mode: 'fixed', fixed: night, artwork: false })

@@ -79,13 +79,6 @@ pub async fn calendar_preferences(app: tauri::AppHandle) -> Result<(u8, String, 
         .map_err(|_| ERROR)
 }
 #[tauri::command]
-pub async fn set_week_start(app: tauri::AppHandle, start: u8) -> Result<()> {
-    connect(app)?
-        .execute("UPDATE calendar_preferences SET week_start=?", [start])
-        .map_err(|_| ERROR)?;
-    Ok(())
-}
-#[tauri::command]
 pub async fn set_daily_prompt(app: tauri::AppHandle, day: String, index: u16) -> Result<()> {
     if !valid_date(&day) {
         return Err(ERROR);
@@ -269,7 +262,7 @@ mod tests {
         n.status = Status::Trash;
         assert_eq!(save(&db, n.clone(), doc.clone()).unwrap(), 2);
         assert!(save(&db, n.clone(), doc.clone()).is_err());
-        db.execute_batch("DROP TABLE recovery_preferences; DROP TABLE appearance_preferences; DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
+        db.execute_batch("DROP TABLE personalization; DROP TABLE recovery_preferences; DROP TABLE appearance_preferences; DROP TABLE tag_catalog; DROP TABLE calendar_preferences; ALTER TABLE documents RENAME TO notes; DELETE FROM schema_migrations WHERE version>=3; PRAGMA user_version=2;").unwrap();
         drop(db);
         crate::storage::initialize(&path).unwrap();
         let db = Connection::open(&path).unwrap();
@@ -286,7 +279,7 @@ mod tests {
         }
 
         // Run a real schema-6 upgrade with DPAPI bodies and a protected catalog.
-        db.execute_batch("DROP TABLE recovery_preferences; DELETE FROM schema_migrations WHERE version=7; PRAGMA user_version=6;").unwrap();
+        db.execute_batch("DROP TABLE personalization; DROP TABLE recovery_preferences; DELETE FROM schema_migrations WHERE version>=7; PRAGMA user_version=6;").unwrap();
         assert!(!valid_date("2023-02-29"));
         assert!(!valid_date("1900-02-29"));
         assert!(valid_date("2000-02-29"));

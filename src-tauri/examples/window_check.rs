@@ -44,7 +44,7 @@ fn main() {
         tauri::WebviewUrl::External("about:blank".parse().unwrap());
     let phase = args[1].clone();
     let app = tauri::Builder::default()
-        .plugin(tray::window_state())
+        .plugin(tray::window_state(true))
         .setup(move |app| {
             let option = tray::install(app)?;
             assert!(app.tray_by_id("cotidie").is_some());
@@ -60,7 +60,7 @@ fn main() {
                             && window.outer_position().unwrap() == position
                     };
                     wait_for("visible on startup", || window.is_visible().unwrap());
-                    assert!(!option.is_checked().unwrap());
+                    assert!(!option.hide_on_close());
                     match phase.as_str() {
                         "resize" => {
                             window.set_size(size).unwrap();
@@ -70,7 +70,9 @@ fn main() {
                         }
                         "tray" => {
                             wait_for("restored position and size", geometry);
-                            option.set_checked(true).unwrap();
+                            option
+                                .close
+                                .store(true, std::sync::atomic::Ordering::Release);
                             window.close().unwrap();
                             wait_for("close hides without exiting", || {
                                 !window.is_visible().unwrap()

@@ -1,6 +1,16 @@
 # Development handoff
 
-## December 18, 2026 · Phase 7
+## December 19, 2026 · Phase 8
+
+[Settings & Personalization](SETTINGS.md) is implemented for owner review. See the [screenshots](review/screenshots/settings/), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). Stop here. Phase 9 Global Search Refinement requires owner approval. Phase 12 remains the comprehensive design review, followed by Phase 13 security and privacy.
+
+**Windows database version 8** preserves existing content bytes, appearance, calendar and retention preferences. Close all older instances including the tray before upgrading. Older versions reject this schema. Maintain the provisional identifier and user-scoped DPAPI protection. Personalization is revisioned and protected. Do not reset a database after a protection or migration error. There is no independent password, recovery key or portable backup yet.
+
+Keep Session serialization, always-on save protection, active-only navigation, multiple journal entries per day and the protected tag graph. New settings use the registry and existing specialist stores. Windows startup requires confirmation. Notifications and automatic cleanup start off. Reminders require the app to be running. Trash cleanup requires explicit review, rechecks policy inside the transaction and pauses for large clock gaps. Never run destructive checks against the owner library.
+
+59 Vitest tests and 19 Rust tests passed, plus the separate volatile registry test. Native validation included the window checks, 19 isolated WebView2 launches, a silent reminder and the Explorer folder action. Type checking, lint, formatting, Clippy and the Windows release build passed. The unbundled launcher targets src-tauri/target/release/cotidie.exe. Verification used disposable records and profiles. See the [review record](SETTINGS.md#review) for test scope and outstanding hardware and OS checks. No new product questions are pending.
+
+## Historical checkpoint · December 18, 2026 · Phase 7
 
 [Archive & Recovery](ARCHIVE.md) is implemented for owner review. The sidebar label remains Archive. See the [screenshots](review/screenshots/archive/), [decision log](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). Phase 8 Settings and personalization awaits approval. Keep the Phase 12 comprehensive design overhaul before the Phase 13 security and privacy pass.
 

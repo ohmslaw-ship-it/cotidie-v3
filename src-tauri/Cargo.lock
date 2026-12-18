@@ -377,6 +377,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-window-state",
  "windows-sys 0.61.2",
+ "winreg",
 ]
 
 [[package]]

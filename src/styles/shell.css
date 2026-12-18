@@ -1,5 +1,6 @@
 .shell {
-  height: 100dvh;
+  zoom: var(--ui-scale, 1);
+  height: calc(100dvh / var(--ui-scale, 1));
   display: grid;
   grid-template-columns: clamp(212px, 15.65vw, 268px) minmax(0, 1fr);
   --toolbar: clamp(88px, 10.6vh, 120px);

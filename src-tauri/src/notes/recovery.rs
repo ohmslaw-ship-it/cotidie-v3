@@ -1,3 +1,4 @@
+pub mod retention;
 use super::*;
 use std::collections::HashSet;
 
@@ -57,6 +58,16 @@ pub(super) fn apply(
         return Err(CONFLICT);
     }
     let tx = db.transaction().map_err(|_| ERROR)?;
+    let changes = apply_in(&tx, version, documents, action)?;
+    tx.commit().map_err(|_| ERROR)?;
+    Ok(changes)
+}
+fn apply_in(
+    tx: &Connection,
+    version: u32,
+    documents: Vec<(String, u32)>,
+    action: Action,
+) -> Result<Changes> {
     let mut ids = HashSet::new();
     let mut patches = Vec::new();
     let time = tags::now()?;
@@ -64,7 +75,7 @@ pub(super) fn apply(
         if !ids.insert(id.clone()) {
             return Err(CONFLICT);
         }
-        let mut n = summary(&tx, &id, revision)?;
+        let mut n = summary(tx, &id, revision)?;
         let mut state = n.lifecycle.take().unwrap_or(Lifecycle {
             body_revision: revision,
             archived_at: None,
@@ -128,11 +139,10 @@ pub(super) fn apply(
         });
     }
     let catalog = if action == Action::Purge {
-        Some(tags::unlink(&tx, version, &ids)?)
+        Some(tags::unlink(tx, version, &ids)?)
     } else {
         None
     };
-    tx.commit().map_err(|_| ERROR)?;
     Ok((patches, catalog))
 }
 

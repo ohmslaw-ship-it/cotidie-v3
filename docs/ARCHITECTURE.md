@@ -1,6 +1,6 @@
 # Architecture
 
-Windows hosts a Tauri 2 process with a WebView2 renderer. Vite assembles React, local Inter fonts, Lucide icons and Tailwind CSS. All release assets ship locally. The Windows frame owns resize, minimize, maximize, restore and close. The window-state plugin tracks position, size and maximization. The tray menu offers Show, session-only Close to tray and Quit.
+Windows hosts a Tauri 2 process with a WebView2 renderer. Vite assembles React, local Inter fonts, Lucide icons and Tailwind CSS. All release assets ship locally. The Windows frame owns resize, minimize, maximize, restore and close. The window-state plugin tracks position, size and maximization. The tray menu offers Show and Quit. Settings owns separate persistent minimize and close choices.
 
 ## Ownership
 
@@ -42,3 +42,9 @@ Migration 005 supersedes the original summary-based tag storage described above.
 The [recovery implementation](ARCHIVE.md) extends the protected summary and tag graph. The startup snapshot also carries retention days from migration 007. Session publishes revision-checked patches only after commit. The shell receives the Session and non-content preferences without retaining the initial native document snapshot in props. The editor may open only active summaries. Archive reads extracted text from the same snapshot.
 
 The native transition_documents command uses document primary keys, changes only summaries for reversible transitions and checks the saved body revision on subsequent reads. Purge removes rows and updates the catalog in one transaction. Deleted tag recovery and purge use change_tags. There is no second content store or plaintext lifecycle index.
+
+## Settings and personalization
+
+[Phase 8](SETTINGS.md) adds a validated registry and a serialized external store with React subscriptions. Migration 008 adds a revisioned DPAPI payload and a separate protected reminder watermark. The renderer loads presentation preferences alongside appearance before revealing the window. Native storage enforces an allowlist, type and size bounds and conditional updates. Calendar week changes commit alongside profile updates. Appearance and retention keep their existing rows. Native registration reads back the current executable's Windows Run value. No document data is part of the preference snapshot.
+
+Automatic cleanup runs through Session. The native transaction checks the actual saved policy, elapsed time and the complete eligible set before invoking the shared purge implementation. No inferred event dates or new plaintext writing index.

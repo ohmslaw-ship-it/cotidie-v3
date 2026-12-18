@@ -1,3 +1,5 @@
+import { usePrefs } from '../settings/store'
+import { weekNumber } from '../../components/ui/dates'
 import { useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/ui'
 import { label, monthDays, navigateDay, validDay } from '../../components/ui/dates'
@@ -9,6 +11,7 @@ import { count, describe, emptyDay, indexWriting, totals } from './model'
 type Props = Selection & Actions & { items: readonly Item[]; weekStart: number }
 
 export default function Calendar({ items, weekStart, ...props }: Props) {
+  const p = usePrefs()
   const { selected, select, today } = props
   const [expanded, setExpanded] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
@@ -31,6 +34,7 @@ export default function Calendar({ items, weekStart, ...props }: Props) {
         </header>
         <div
           className="calendar-grid"
+          data-weeks={p.weeks}
           ref={grid}
           role="group"
           aria-label={label(selected, { month: 'long', year: 'numeric' })}
@@ -44,6 +48,11 @@ export default function Calendar({ items, weekStart, ...props }: Props) {
             const description = label(day, { dateStyle: 'full' }) + ', ' + describe(group)
             return (
               <div key={day}>
+                {p.weeks && i % 7 === 0 && (
+                  <small className="week-number" aria-label={'Week ' + weekNumber(day)}>
+                    W{weekNumber(day)}
+                  </small>
+                )}
                 <button
                   type="button"
                   title={description}
@@ -65,8 +74,8 @@ export default function Calendar({ items, weekStart, ...props }: Props) {
                 >
                   <span>{Number(day.slice(-2))}</span>
                   <span aria-hidden="true" className="day-marks">
-                    {group.Journal.length > 0 && <i className="entry-mark" />}
-                    {group.Notes.length > 0 && <i className="note-mark" />}
+                    {p.journalMarks && group.Journal.length > 0 && <i className="entry-mark" />}
+                    {p.noteMarks && group.Notes.length > 0 && <i className="note-mark" />}
                   </span>
                 </button>
               </div>
@@ -75,10 +84,16 @@ export default function Calendar({ items, weekStart, ...props }: Props) {
         </div>
         <footer>
           <div className="legend">
-            <i className="entry-mark" />
-            Journal Entry
-            <i className="note-mark" />
-            Note
+            {p.journalMarks && (
+              <>
+                <i className="entry-mark" /> Journal Entry
+              </>
+            )}
+            {p.noteMarks && (
+              <>
+                <i className="note-mark" /> Note
+              </>
+            )}
           </div>
           <div
             aria-label="Month totals"

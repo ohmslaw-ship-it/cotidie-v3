@@ -57,7 +57,7 @@ export function results(rows: Row[], query: string, kind: string, tag: string, s
       return sort.startsWith('Oldest') ? a.time - b.time : b.time - a.time
     })
 }
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-export const stamp = (time?: number | null) => (time ? dateFormat.format(time) : 'Date unavailable')
+import { timestamp } from '../../components/ui/dates'
+export const stamp = (time?: number | null) => (time ? timestamp(time) : 'Date unavailable')
 export const links = (tag: Tag) =>
   tag.documents.length + (tag.documents.length === 1 ? ' linked document' : ' linked documents')

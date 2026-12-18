@@ -394,3 +394,18 @@
     padding: 8px 0;
   }
 }
+
+.home:not(:has(> .context)),
+.home:not(:has(> .center-pane)),
+.home .lists:has(> :only-child),
+.home .context:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home .center-pane:not(:has(> :nth-child(3))),
+.home .context:has(> :only-child) {
+  grid-template-rows: auto;
+  align-content: start;
+}
+.home .greeting h1 {
+  overflow-wrap: anywhere;
+}

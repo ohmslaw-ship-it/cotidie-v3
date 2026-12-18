@@ -59,7 +59,7 @@ export function Notes({
           <div className="blank">
             <FilePenLine />
             <h2>{collection.length ? 'Select a note' : 'Start a note'}</h2>
-            <p>Choose a note or press Ctrl + N to start writing.</p>
+            <p>Choose a note or create one to start writing.</p>
           </div>
         )}
       </section>

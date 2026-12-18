@@ -1,3 +1,4 @@
+import { settings } from '../../features/settings/store'
 export function localDate(now = new Date()) {
   return [
     String(now.getFullYear()).padStart(4, '0'),
@@ -7,7 +8,40 @@ export function localDate(now = new Date()) {
 // Only the local clock supplies today. Civil date arithmetic is independent of time zones.
 export const civil = (key: string) => new Date(key + 'T00:00:00Z')
 export function label(key: string, options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }) {
-  return civil(key).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' })
+  if (options.dateStyle || options.day) {
+    const [y, m, d] = key.split('-')
+    switch (settings.snapshot().date) {
+      case 'DD/MM/YYYY':
+        return [d, m, y].join('/')
+      case 'MM/DD/YYYY':
+        return [m, d, y].join('/')
+      case 'YYYY-MM-DD':
+        return key
+      case 'Long date':
+        return civil(key).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+    }
+  }
+  return civil(key).toLocaleDateString(
+    options.dateStyle || options.day ? navigator.language : 'en-US',
+    { ...options, timeZone: 'UTC' },
+  )
+}
+export function clock(value: number) {
+  const t = settings.snapshot().time
+  return new Date(value).toLocaleTimeString(navigator.language, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: t === 'System' ? undefined : t === '12-hour',
+  })
+}
+export function timestamp(value: number) {
+  return label(localDate(new Date(value))) + ' · ' + clock(value)
+}
+export function weekNumber(first: string) {
+  const fourth = civil(shift(first, 3))
+  const year = new Date(fourth)
+  year.setUTCMonth(0, 1)
+  return Math.floor((+fourth - +year) / 604800000) + 1
 }
 export function shift(key: string, days: number, months = 0) {
   const d = civil(key)

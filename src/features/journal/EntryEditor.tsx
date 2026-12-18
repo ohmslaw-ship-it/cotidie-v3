@@ -1,3 +1,4 @@
+import { usePrefs } from '../settings/store'
 import { useRef, useState } from 'react'
 import { Ellipsis, Quote, RefreshCw, X } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui'
@@ -26,7 +27,8 @@ export function EntryEditor({
   const dateDialog = useRef<HTMLDialogElement>(null)
   const confirm = useRef<HTMLDialogElement>(null)
   const j = entry.journal
-  const show = j.prompt && !j.dismissed
+  const { prompts } = usePrefs()
+  const show = prompts && j.prompt && !j.dismissed
   return (
     <>
       <div className="document-head">
@@ -79,7 +81,7 @@ export function EntryEditor({
               {entry.favorite ? 'Unfavorite' : 'Favorite'}
             </Button>
             <Button onClick={() => setTags(!tags)}>{tags ? 'Hide tags' : 'Manage tags'}</Button>
-            {!show && (
+            {prompts && !show && (
               <Button
                 onClick={() =>
                   session.edit({ journal: { ...j, prompt: j.prompt ?? prompt, dismissed: false } })

@@ -7,6 +7,7 @@
 @import './tags.css';
 @import './archive.css';
 @import './appearance.css';
+@import './settings.css';
 :root {
   --tag-sage: #99ac98;
   --tag-olive: #adb18b;
@@ -279,10 +280,26 @@ button:disabled:not(.new-note, .tag-primary, .tag-danger) {
   transition-timing-function:
     var(--surface-ease, ease-in-out), ease-in-out, var(--text-ease, ease-in-out), ease-in-out;
 }
+
+:root[data-density='Compact'] {
+  --gap: 12px;
+  --pad: 14px;
+}
+:root[data-density='Spacious'] {
+  --gap: 26px;
+  --pad: 28px;
+}
+:root[data-motion='Reduce motion'] *,
+:root[data-motion='Reduce motion'] *::before,
+:root[data-motion='Reduce motion'] *::placeholder {
+  transition: none !important;
+  animation: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::placeholder,
-  *::before {
+  :root:not([data-motion='Allow motion']) *,
+  :root:not([data-motion='Allow motion']) *::before,
+  :root:not([data-motion='Allow motion']) *::placeholder {
     transition: none !important;
+    animation: none !important;
   }
 }

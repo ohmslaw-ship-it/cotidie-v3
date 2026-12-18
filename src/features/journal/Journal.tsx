@@ -1,3 +1,4 @@
+import { usePrefs } from '../settings/store'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { Button } from '../../components/ui'
@@ -25,6 +26,7 @@ export default function Journal({
   weekStart: number
   changeStart: (start: number) => void
 }) {
+  const p = usePrefs()
   const { draft, busy } = session.snapshot()
   const entries = useMemo(() => historyFor(notes), [notes])
   const days = useMemo(() => new Set(entries.map((n) => n.journal.date)), [entries])
@@ -39,9 +41,12 @@ export default function Journal({
   useEffect(() => {
     if (initialized.current) return
     initialized.current = true
-    const current = entries.find((n) => n.journal.date === today)
+    const current =
+      (p.remember && p.journal === 'Last opened entry'
+        ? entries.find((n) => n.id === p.journalId)
+        : undefined) ?? entries.find((n) => n.journal.date === today)
     if (!draft && current) void session.run(() => session.open(current.id))
-  }, [session, entries, draft, today])
+  }, [session, entries, draft, today, p.remember, p.journal, p.journalId])
   function open(id: string) {
     void session.run(() => session.open(id))
   }
@@ -59,7 +64,7 @@ export default function Journal({
     void session.run(() =>
       session.create(false, '', '', {
         date,
-        prompt: date === today ? prompt : undefined,
+        prompt: p.prompts && date === today ? prompt : undefined,
         dismissed: false,
       }),
     )
@@ -117,10 +122,11 @@ export default function Journal({
           <label>
             Week starts on{' '}
             <select
-              value={weekStart}
+              value={p.systemWeek ? 'system' : weekStart}
               disabled={busy}
               onChange={(e) => changeStart(Number(e.target.value))}
             >
+              {p.systemWeek && <option value="system">System</option>}
               {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(
                 (d, i) => (
                   <option value={i} key={d}>

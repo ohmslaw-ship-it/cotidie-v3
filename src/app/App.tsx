@@ -13,10 +13,14 @@ import { useRoute, href } from './routes'
 import { localDate } from '../components/ui/dates'
 import { another, dailyPrompt } from '../features/journal/model'
 import { prompts } from '../features/home/model'
-import { saveDailyPrompt, saveWeekStart } from '../repositories/workspace'
+import { saveDailyPrompt } from '../repositories/workspace'
 import { Tones } from '../features/tags/TagMark'
 import { appearance } from '../features/appearance/engine'
-import { Appearance } from '../features/appearance/Appearance'
+import { Settings } from '../features/settings/Settings'
+import { usePrefs, settings } from '../features/settings/store'
+import { firstDay, type Group } from '../features/settings/model'
+import { useBackground, remember } from '../features/settings/background'
+import { match } from '../features/settings/shortcuts'
 const Archive = lazy(() => import('../features/archive/Archive'))
 const Tags = lazy(() => import('../features/tags/TagWorkspace'))
 const Calendar = lazy(() => import('../features/calendar/Calendar'))
@@ -49,6 +53,12 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     for (const t of state.catalog.tags) if (!t.deleted) colors.set(t.name, t.color)
     return colors
   }, [state.catalog])
+  const [reminded, setReminded] = useState('')
+  useEffect(() => {
+    const shown = () => setReminded(localDate())
+    window.addEventListener('cotidie-reminder-shown', shown)
+    return () => window.removeEventListener('cotidie-reminder-shown', shown)
+  }, [])
   const [message, setMessage] = useState<Message>()
   const [historyRequested, setHistoryRequested] = useState(false)
   const [picker, setPicker] = useState(false)
@@ -57,9 +67,35 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   const [preferences, setPreferences] = useState<[number, string, number]>(
     initial.preferences ?? [1, '', 0],
   )
-  const [weekStart, day, index] = preferences
+  const [stored, day, index] = preferences
+  const p = usePrefs()
+  const weekStart = firstDay(p.systemWeek, stored)
+  const [collapsed, collapse] = useState(false)
+  useBackground(session, p, now)
   const today = localDate(now)
-  const [calendarDay, setCalendarDay] = useState<string>()
+  const [calendarDay, setCalendarDay] = useState<string | undefined>(() =>
+    p.calendar === 'Last viewed month' && p.month ? p.month + '-01' : undefined,
+  )
+  const [category, choose] = useState<Group>('General')
+  const { id: activeId, status: activeStatus, journal: activeJournal } = state.draft?.note ?? {}
+  useEffect(() => {
+    const patch: Partial<typeof p> = { last: route }
+    if (activeStatus === 'active' && p.remember)
+      patch[activeJournal ? 'journalId' : 'noteId'] = activeId
+    if (route === 'Calendar' && p.calendar === 'Last viewed month')
+      patch.month = (calendarDay ?? today).slice(0, 7)
+    remember(patch, session)
+  }, [
+    route,
+    activeId,
+    activeStatus,
+    activeJournal,
+    p.remember,
+    p.calendar,
+    calendarDay,
+    today,
+    session,
+  ])
   const selected = calendarDay ?? today
   const prompt = dailyPrompt(now, day === today ? index : undefined)
   const refresh = () =>
@@ -70,7 +106,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     })
   const changeStart = (start: number) =>
     session.run(async () => {
-      await saveWeekStart(start)
+      await settings.update({ systemWeek: false }, start)
       setPreferences(([, key, i]) => [start, key, i])
     })
   const [focus, setFocus] = useState(false)
@@ -78,12 +114,14 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   const focused = focus && writing && !!state.draft
   const data = useMemo(
     () => ({
-      name: initial.name,
+      name: p.name || initial.name,
       sample: initial.sample,
       catalog: state.catalog,
       items: [...state.notes.filter((n) => n.status === 'active').map(asItem)],
     }),
-    [initial, state.notes, state.catalog],
+    // Untitled journal entries use the current date format inside asItem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [initial, p.name, p.date, state.notes, state.catalog],
   )
   useEffect(() => {
     if (route === requested) return
@@ -118,26 +156,48 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       )
         e.preventDefault()
       if (document.querySelector('dialog[open]')) return
+      if (e.isComposing) return
       if (e.key === 'Escape') setFocus(false)
-      if (!e.ctrlKey || e.altKey || e.shiftKey) return
-      switch (e.key.toLowerCase()) {
-        case 'n':
-          e.preventDefault()
-          if (!e.repeat) create()
+      const action = match(e, p.keys)
+      if (
+        !action ||
+        (action === 'focus' && (!writing || !state.draft)) ||
+        (action === 'save' && !state.draft)
+      )
+        return
+      e.preventDefault()
+      if (e.repeat) return
+      switch (action) {
+        case 'note':
+          create()
           break
-        case 's':
-          e.preventDefault()
+        case 'journal':
+          start('Journal')
+          break
+        case 'settings':
+          location.hash = href('Settings')
+          break
+        case 'save':
           void session.flush()
           break
-        case 'k':
-          if (focused) {
-            e.preventDefault()
-            setFocus(false)
-            requestAnimationFrame(() =>
-              document.querySelector<HTMLInputElement>('.search input')?.focus(),
-            )
-          }
+        case 'focus':
+          setFocus(!focused)
           break
+        case 'sidebar':
+          collapse(!collapsed)
+          break
+        case 'search': {
+          const search = () => {
+            const input = document.querySelector<HTMLInputElement>('.search input')
+            input?.focus()
+            input?.select()
+          }
+          if (focused) {
+            setFocus(false)
+            requestAnimationFrame(search)
+          } else search()
+          break
+        }
       }
     }
     window.addEventListener('keydown', key)
@@ -148,7 +208,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     const close = () =>
       session.run(
         async () => {
-          await appearance.flush()
+          await Promise.all([appearance.flush(), settings.flush()])
           await invoke<void>('finish_close')
         },
         () => {
@@ -176,7 +236,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       void session.run(async () => {
         await session.create(false, '', '', {
           date,
-          prompt: date === today ? context : undefined,
+          prompt: p.prompts && date === today ? context : undefined,
           dismissed: false,
         })
         location.hash = href('Journal')
@@ -184,7 +244,13 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   }
   return (
     <Tones.Provider value={tones}>
-      <div className={'shell' + (focused ? ' focused' : '')}>
+      <div
+        className={
+          'shell' +
+          (focused ? ' focused' : '') +
+          (focused ? (p.focusSidebar ? ' with-sidebar' : '') : collapsed ? ' collapsed' : '')
+        }
+      >
         <Sidebar
           active={route}
           favorites={data.items.filter((i) => i.favorite)}
@@ -197,13 +263,23 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
         />
         <div className="workspace">
           <Toolbar
+            collapsed={collapsed}
+            restore={() => collapse(false)}
             chooseTag={(id) => {
               requestTag({ id, key: crypto.randomUUID() })
               location.hash = href('Tags')
             }}
             data={data}
             open={open}
-            notify={() => setMessage({ title: 'Notifications', detail: 'No notifications.' })}
+            notify={() =>
+              setMessage({
+                title: 'Notifications',
+                detail:
+                  reminded === today
+                    ? 'Today’s journaling reminder was shown.'
+                    : 'No notifications.',
+              })
+            }
           />
           <main
             key={route}
@@ -219,6 +295,10 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
           >
             {route === 'Home' ? (
               <Home
+                personalize={() => {
+                  choose('Home & Dashboard')
+                  location.hash = href('Settings')
+                }}
                 activityRecords={state.notes}
                 viewHistory={() => setHistoryRequested(true)}
                 data={data}
@@ -281,7 +361,13 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
                 />
               </Suspense>
             ) : (
-              <Appearance />
+              <Settings
+                session={session}
+                category={category}
+                choose={choose}
+                start={stored}
+                weekChanged={(start) => setPreferences(([, key, i]) => [start, key, i])}
+              />
             )}
           </main>
         </div>

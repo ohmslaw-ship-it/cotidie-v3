@@ -1,3 +1,4 @@
+import { timestamp } from '../../components/ui/dates'
 import { useState, useEffect, useDeferredValue, useMemo } from 'react'
 import { Plus, Search, SlidersHorizontal, Star, FileText, PanelLeftClose } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui'
@@ -208,7 +209,7 @@ export function Collection({
                   </span>
                 ))}
                 {n.tags.length > 2 && '+' + (n.tags.length - 2)}
-                <small>{relative(n.modified, now)}</small>
+                <small title={timestamp(n.modified)}>{relative(n.modified, now)}</small>
               </span>
             </span>
             <Star

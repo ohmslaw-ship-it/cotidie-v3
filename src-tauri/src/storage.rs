@@ -9,6 +9,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/005_tags.sql"),
     include_str!("../migrations/006_appearance.sql"),
     include_str!("../migrations/007_recovery.sql"),
+    include_str!("../migrations/008_settings.sql"),
 ];
 
 pub fn initialize(path: &Path) -> Result<()> {
@@ -58,6 +59,18 @@ mod tests {
             db.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0))?,
             3
         );
+        Ok(())
+    }
+    #[test]
+    fn upgrade_v7_retains_existing_settings_and_bytes() -> Result<()> {
+        let mut db = Connection::open_in_memory()?;
+        for sql in &MIGRATIONS[..7] {
+            db.execute_batch(sql)?
+        }
+        db.execute_batch("PRAGMA user_version=7; UPDATE calendar_preferences SET week_start=6; UPDATE recovery_preferences SET days=60; INSERT INTO appearance_preferences VALUES(1,'saved'); INSERT INTO documents VALUES('test',1,x'1234',x'0102');")?;
+        migrate(&mut db)?;
+        migrate(&mut db)?;
+        assert!(db.query_row("SELECT days=60 AND checked_at IS NULL AND settings='saved' AND week_start=6 AND summary=x'1234' AND document=x'0102' AND payload IS NULL FROM recovery_preferences,appearance_preferences,calendar_preferences,documents,personalization",[],|r|r.get::<_,bool>(0))?);
         Ok(())
     }
     #[test]

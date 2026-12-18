@@ -1,3 +1,8 @@
+import { settings } from '../settings/store'
+import { native } from '../../repositories/settings'
+import { retention } from '../../repositories/recovery'
+import { candidates, type Retention } from '../archive/retention'
+import { label } from '../../components/ui/dates'
 import type { Node } from '@tiptap/pm/model'
 import { Autosave, type SaveState } from '../../components/editor/autosave'
 import type { JSONContent } from '@tiptap/core'
@@ -214,7 +219,11 @@ export class Session {
         revision: 0,
         journal: source?.note.journal ?? journal,
         calendarDate,
-        title: source ? ((source.note.title || 'Untitled') + ' (copy)').slice(0, 400) : '',
+        title: source
+          ? ((source.note.title || 'Untitled') + ' (copy)').slice(0, 400)
+          : !journal && settings.snapshot().title === 'Current date'
+            ? label(localDate())
+            : '',
         text,
         created: now,
         modified: now,
@@ -232,6 +241,26 @@ export class Session {
     const current = this.state.draft
     if (!current || current.note.id !== id) throw Error()
     await this.transition([current.note], status === 'archived' ? 'archive' : 'trash')
+  }
+  retain = async (
+    days: Retention,
+    confirmed: boolean,
+    typed = false,
+    preview = candidates(this.state.notes, days, Date.now()),
+  ) => {
+    const { catalog, notes, retention: expected } = this.state
+    const ids = new Set(preview.map((n) => n.id))
+    if (native) {
+      const updated = await retention(days, expected, confirmed, typed, catalog.version, preview)
+      this.set({
+        retention: days,
+        catalog: updated ?? catalog,
+        notes: updated ? notes.filter((n) => !ids.has(n.id)) : notes,
+      })
+    } else {
+      if (preview.length) await this.transition(preview, 'purge')
+      this.set({ retention: days })
+    }
   }
   transition = async (selected: Note[], action: Action) => {
     if (!this.repo) throw Error()

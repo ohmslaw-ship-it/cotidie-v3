@@ -1,0 +1,141 @@
+.settings {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: calc(1.6 * var(--gap));
+  max-width: 1450px;
+  margin: auto;
+  align-items: start;
+}
+.settings aside {
+  position: sticky;
+  top: 0;
+  max-height: calc(85dvh / var(--ui-scale, 1) - 52px);
+  overflow: auto;
+}
+.settings nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-block: var(--gap);
+}
+.settings nav .button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px 12px;
+}
+.settings nav [aria-current] {
+  background: var(--color-selected);
+  color: var(--color-deep);
+  font-weight: 600;
+}
+.setting-panel {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  outline: none;
+}
+.setting-panel .appearance {
+  width: 100%;
+}
+.setting-panel small {
+  display: block;
+}
+.setting-panel p {
+  color: var(--color-secondary);
+  line-height: 1.6;
+}
+.setting-panel .card > p {
+  margin-block: 14px;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 15px;
+}
+.setting + .setting {
+  border-top: var(--stroke);
+}
+.setting > span {
+  flex: 1;
+  min-width: min(185px, 100%);
+}
+.setting :is(select, input:not([role='switch'], [type='range'])) {
+  background: var(--color-input);
+  border: var(--stroke);
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  min-width: 0;
+  max-width: 100%;
+}
+.setting :is(input, select):disabled {
+  opacity: 0.6;
+}
+.setting input[type='range'] {
+  display: block;
+  accent-color: var(--color-accent);
+  width: min(300px, 48vw);
+  margin-top: 6px;
+}
+.setting > div {
+  max-width: 100%;
+}
+.setting-panel .preview-sheet {
+  background: var(--color-editor);
+}
+.preview-sheet .tiptap {
+  min-height: 0;
+  padding-bottom: 4px;
+}
+.key-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.key-actions button:first-child {
+  background: var(--color-neutral);
+}
+.statistics {
+  display: block;
+  margin-block: 6px;
+}
+@media (max-width: 1150px), (max-height: 760px) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings aside {
+    position: static;
+    max-height: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .settings nav {
+    order: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 10px 0 0;
+  }
+  .settings nav .button {
+    padding: 7px;
+    gap: 6px;
+    font-size: 0.95em;
+  }
+}
+@container (max-width:500px) {
+  .setting-panel .setting {
+    gap: 6px;
+  }
+  .setting-panel .setting > div {
+    flex-wrap: wrap;
+  }
+  .periods,
+  .previews {
+    grid-template-columns: 1fr;
+  }
+}

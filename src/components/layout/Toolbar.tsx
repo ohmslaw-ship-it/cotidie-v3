@@ -1,14 +1,18 @@
-import { Bell, UserRound } from 'lucide-react'
+import { Bell, PanelLeftOpen, UserRound } from 'lucide-react'
 import { IconButton } from '../ui'
 import { Search } from '../../features/search/Search'
 import type { Item, Workspace } from '../../types/workspace'
 import { href } from '../../app/routes'
 export function Toolbar({
+  collapsed,
+  restore,
   data,
   open,
   notify,
   chooseTag,
 }: {
+  collapsed: boolean
+  restore: () => void
   data: Workspace
   open: (item: Item) => void
   notify: () => void
@@ -16,6 +20,7 @@ export function Toolbar({
 }) {
   return (
     <header className="toolbar flex items-center">
+      {collapsed && <IconButton icon={PanelLeftOpen} label="Show sidebar" onClick={restore} />}
       <Search
         tags={data.catalog?.tags ?? []}
         chooseTag={chooseTag}

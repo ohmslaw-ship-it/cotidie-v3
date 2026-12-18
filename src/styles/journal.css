@@ -188,7 +188,7 @@
 }
 .journal-space .paper .tiptap {
   padding-inline: clamp(12px, 4.5cqw, 44px);
-  max-width: 1050px;
+  max-width: var(--writing-width, 1050px);
   margin: auto;
 }
 @container (max-width:570px) {

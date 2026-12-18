@@ -45,7 +45,7 @@ The window_check example opens three short-lived Windows processes under a separ
 
 Check the release Home for empty lists, zero counts and no sample label. Check development with Ctrl+K, arrow keys, Escape, route links, prompt refresh and Write in Journal. Check keyboard focus and narrow panes. Compare 1366×768 and 1920×1080 with the reference and inspect 4K at display scaling.
 
-Resize and restart. Verify geometry, minimize, maximize and restore. Enable Close to tray this session from the tray menu, close, select Show cotidie and then Quit. Confirm ordinary close exits on a fresh launch. Verify migration metadata in `%LOCALAPPDATA%\local.cotidie.foundation\cotidie.sqlite3`. The notes_check example uses a separate local.cotidie.notescheck profile and embedded dist assets. It creates disposable text and a file attachment, closes after a title change, relaunches to verify all three, then tests hiding and closing. Two additional processes create a disposable Journal entry, dismiss its prompt, close with pending edits and verify both writing types after restart. Rebuild the frontend before running it.
+Resize and restart. Verify geometry, minimize, maximize and restore. Enable Close to system tray in Settings → General, close, select Show cotidie and then Quit. Confirm ordinary close exits on a fresh launch. Verify migration metadata in `%LOCALAPPDATA%\local.cotidie.foundation\cotidie.sqlite3`. The notes_check example uses a separate local.cotidie.notescheck profile and embedded dist assets. It creates disposable text and a file attachment, closes after a title change, relaunches to verify all three, then tests hiding and closing. Two additional processes create a disposable Journal entry, dismiss its prompt, close with pending edits and verify both writing types after restart. Rebuild the frontend before running it.
 
 For browser smoke testing, create a note from Home, format text, insert a checklist, toggle a task, add a tag and favorite, then use Move to assign a notebook and folder. Check local filters and global search. Duplicate and delete the copy, then open Archive → Trash and restore. Verify that editor undo stays within one document. Check media insertion, download, long text, focus mode and layout at 760, 1024, 1366, 1672 and 1920 pixels. Never use personal text for browser tests.
 
@@ -70,10 +70,25 @@ Compare both Tags states with references/tags-overview.png and references/tags-o
 
 Run `npm.cmd test -- src/features/appearance` for schedule, media events, cleanup, contrast, preference and clock regression tests. Rebuild dist before running notes_check. Following the eight writing and three recovery processes, five additional launches customize a start time, turn off smooth transitions, choose Lunar Stillness and check every fixed theme on restart in the isolated profile. The window_check blank test window explicitly starts visible because it has no frontend to reveal it.
 
-Use browser sample data for visual review. Compare the [four Home captures](APPEARANCE.md) at the same viewport and clock time. Exercise both switches, invalid times, reset, system appearance changes, editor selection and undo during transitions, and keyboard access to time inputs. For native testing keep older processes closed. Opening the standard executable upgrades its profile to schema 7. Use the isolated checks for disposable data.
+Use browser sample data for visual review. Compare the [four Home captures](APPEARANCE.md) at the same viewport and clock time. Exercise both switches, invalid times, reset, system appearance changes, editor selection and undo during transitions, and keyboard access to time inputs. For native testing keep older processes closed. Opening the standard executable upgrades its profile to schema 8. Use the isolated checks for disposable data.
 
 ## Archive checks
 
-Run `npm.cmd test -- src/features/archive` and the full Rust suite. Build dist before running notes_check. Its three recovery launches move a tagged note with a file through Archive into Trash, restart, restore through Archive, restart, verify the file and tag, confirm permanent deletion, check the remaining count and recover the deleted tag. All 16 launches share a disposable profile. Never run destructive validation in the owner library.
+Run `npm.cmd test -- src/features/archive` and the full Rust suite. Build dist before running notes_check. Its three recovery launches move a tagged note with a file through Archive into Trash, restart, restore through Archive, restart, verify the file and tag, confirm permanent deletion, check the remaining count and recover the deleted tag. All 19 standard launches share a disposable profile. Never run destructive validation in the owner library.
 
 See [the review record](ARCHIVE.md) for Edge coverage. Repeat with sample data at 760×520 and a large desktop size. Check that selecting a title does not check its box. Switch filters and pages, cancel deletion with Escape and verify focus. Test a mixed batch of notes and journal entries with different restore destinations. Confirm that typing DELETE is required to empty document Trash. Check names, colors and counts after restoring tags.
+
+## Settings checks
+
+Build dist first. Run the full frontend suite, including src/features/settings, and the native commands above. After the five appearance checks the last three notes_check launches exercise preference writes, storage reporting, minimizing, hiding, Show, Quit, restarting into a saved note, WebView2 spellcheck state, reset and a final restart on Home. These checks use disposable profiles only. See [Settings](SETTINGS.md) for limits.
+
+From src-tauri with the Rust environment above, these additional commands explicitly test an isolated volatile registry key outside Windows startup and a single silent desktop reminder. Run the second only when a visible Windows notification is wanted. It expects a Shell display callback with notifications permitted and Windows accepting notifications. Do not bypass quiet mode.
+
+```powershell
+cargo test --locked startup_roundtrip -- --ignored
+cargo run --locked --features custom-protocol --example notes_check -- reminder "local.cotidie.notescheck.reminder$PID"
+```
+
+To open a disposable profile in Explorer, use the optional folder check with a fresh identifier, e.g. `cargo run --locked --features custom-protocol --example notes_check -- folder local.cotidie.notescheck.folderDemo`. Verify the matching folder and close the Explorer window.
+
+Repeat the browser review using only disposable samples. Test every category, changing the display name, scale endpoints, density and motion, rich text and keyboard scopes, all Home sections hidden, restoration, shortcut conflicts, cancellation and reset. Compare screenshots under docs/review/screenshots/settings. Use the Rust retention tests for time simulation and deletion. Never change the system clock or test purging against the owner's library.

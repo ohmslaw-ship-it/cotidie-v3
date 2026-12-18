@@ -1,6 +1,6 @@
 # cotidie
 
-Windows-first notes and journal workspace built with Tauri 2, React and TypeScript. The Windows app includes Home, [Notes](docs/NOTES.md), [Journal](docs/JOURNAL.md), Calendar, Tags, [Adaptive Atmosphere](docs/APPEARANCE.md) and [Archive & Recovery](docs/ARCHIVE.md). Writing is encrypted with Windows DPAPI for the current account. There is no in-app recovery for lost account keys. Browser development uses temporary sample data.
+Windows-first notes and journal workspace built with Tauri 2, React and TypeScript. The Windows app includes Home, [Notes](docs/NOTES.md), [Journal](docs/JOURNAL.md), Calendar, Tags, [Adaptive Atmosphere](docs/APPEARANCE.md), [Archive & Recovery](docs/ARCHIVE.md) and [Settings](docs/SETTINGS.md). Writing is encrypted with Windows DPAPI for the current account. There is no in-app recovery for lost account keys. Browser development uses temporary sample data.
 
 ## Launch on Windows
 
@@ -13,6 +13,6 @@ npm.cmd run desktop
 
 - **Browser preview** — run `npm.cmd start` and open the local URL printed by Vite.
 - **Windows release** — double-click `Launch cotidie.cmd`. It opens the local executable and builds it if missing. After changing code, close the app and run `npm.cmd run build:desktop` to refresh the executable.
-- **Tray** — select **Close to tray this session** from the notification-area menu. Choose **Show cotidie** to reopen the window or **Quit cotidie** to exit.
+- **Tray** — choose minimize or close to tray under **Settings → General**. Choose **Show cotidie** to reopen the window or **Quit cotidie** to exit.
 
 See the [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [decision log](docs/DECISIONS.md).

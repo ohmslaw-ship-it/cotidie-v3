@@ -17,24 +17,32 @@ export function createAppearance() {
   }
   let writes = Promise.resolve()
   let refresh: (manual?: boolean) => void = () => {}
+  let desired = defaults
   function change(patch: Partial<Preferences>) {
-    const prefs = { ...state.prefs, ...patch }
-    if (!state.error && JSON.stringify(state.prefs) === JSON.stringify(prefs)) return
-    publish({ prefs, error: false })
-    refresh(true)
+    const prefs = { ...desired, ...patch }
+    if (!state.error && JSON.stringify(desired) === JSON.stringify(prefs)) return
+    desired = prefs
     writes = writes
-      .then(() => saveAppearance(prefs))
+      .then(async () => {
+        await saveAppearance(prefs)
+        publish({ prefs, error: false })
+        refresh(true)
+      })
       .catch(() => {
-        if (state.prefs === prefs) publish({ error: true })
+        if (desired === prefs) publish({ error: true })
       })
   }
   function start(prefs: Preferences) {
+    desired = prefs
     const system = matchMedia('(prefers-color-scheme: dark)')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.documentElement
+    const reduce = () =>
+      root.dataset.motion === 'Reduce motion' ||
+      (root.dataset.motion !== 'Allow motion' && reduced.matches)
     const active = resolve(prefs, new Date(), system.matches)
     root.dataset.theme = active
-    publish({ prefs, active, reduced: reduced.matches })
+    publish({ prefs, active, reduced: reduce() })
     let timer: number,
       end: number,
       generation = 0
@@ -47,12 +55,12 @@ export function createAppearance() {
     refresh = async (manual = false) => {
       const id = ++generation
       const { prefs, active } = state
-      if (reduced.matches !== state.reduced) publish({ reduced: reduced.matches })
-      if (!prefs.smooth || reduced.matches) finish()
+      if (reduce() !== state.reduced) publish({ reduced: reduce() })
+      if (!prefs.smooth || reduce()) finish()
       const next = resolve(prefs, new Date(), system.matches)
       const systemChanged = follow !== (prefs.mode === 'system')
       if (next !== active) {
-        const ms = duration(prefs, next, reduced.matches, manual)
+        const ms = duration(prefs, next, reduce(), manual)
         if (ms && prefs.artwork && document.querySelector('.landscapes')) {
           const image = new Image()
           image.src = themes[next].image
@@ -86,6 +94,7 @@ export function createAppearance() {
     }
     const events: [EventTarget, string][] = [
       [window, 'focus'],
+      [window, 'motionchange'],
       [window, 'pageshow'],
       [document, 'resume'],
       [document, 'visibilitychange'],

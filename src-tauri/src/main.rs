@@ -2,8 +2,10 @@
 mod appearance;
 mod notes;
 mod protection;
+mod reminder;
+mod settings;
 mod storage;
-mod tray;
+pub mod tray;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
@@ -14,8 +16,8 @@ fn editor_ready(ready: tauri::State<AtomicBool>) {
 
 #[tauri::command]
 fn finish_close(window: tauri::WebviewWindow) -> Result<(), String> {
-    if let Some(option) = window.try_state::<tauri::menu::CheckMenuItem<tauri::Wry>>() {
-        if option.is_checked().unwrap_or(false) && window.hide().is_ok() {
+    if let Some(option) = window.try_state::<tray::Tray>() {
+        if option.hide_on_close() && window.hide().is_ok() {
             return Ok(());
         }
     }
@@ -36,7 +38,7 @@ fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
 
 pub fn builder() -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
-        .plugin(tray::window_state())
+        .plugin(tray::window_state(false))
         .setup(|app| {
             // An unavailable notification area must not prevent opening the workspace.
             match tray::install(app) {
@@ -66,7 +68,13 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             appearance::set_appearance,
             appearance::window_appearance,
             notes::calendar_preferences,
-            notes::set_week_start,
+            settings::read_profile,
+            settings::write_profile,
+            settings::registration,
+            settings::storage_info,
+            settings::open_folder,
+            reminder::notify_journal,
+            notes::recovery::retention::retention,
             notes::set_daily_prompt,
             notes::tags::list_notes,
             notes::tags::change_tags,

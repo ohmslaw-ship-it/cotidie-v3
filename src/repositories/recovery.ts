@@ -1,3 +1,5 @@
+import { invoke } from '@tauri-apps/api/core'
+import type { Retention } from '../features/archive/retention'
 import type { Note } from './notes'
 import type { Catalog } from '../features/tags/tags'
 
@@ -64,4 +66,24 @@ export function previewTransition(remove: (id: string) => void): Transition {
       null,
     ]
   }
+}
+
+export function retention(
+  days: Retention,
+  expected: Retention,
+  confirmed: boolean,
+  typed: boolean,
+  version: number,
+  notes: Note[],
+) {
+  return invoke<Catalog | null>('retention', {
+    request: {
+      days,
+      expected,
+      confirmed,
+      typed,
+      version,
+      documents: notes.map((n) => [n.id, n.revision, n.lifecycle?.deletedAt]),
+    },
+  })
 }

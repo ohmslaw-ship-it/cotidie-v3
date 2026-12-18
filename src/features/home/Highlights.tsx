@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, FileText } from 'lucide-react'
-import { label } from '../../components/ui/dates'
+import { label, timestamp } from '../../components/ui/dates'
 import { href } from '../../app/routes'
 import { Button, Card, Heading } from '../../components/ui'
 import type { Item } from '../../types/workspace'
@@ -48,7 +48,9 @@ export function Highlights({
               <b className="block truncate">{item.title}</b>
               <span className="preview">{item.preview}</span>
             </span>
-            {notes && <small>{relative(item.modified, now)}</small>}
+            {notes && (
+              <small title={timestamp(item.modified)}>{relative(item.modified, now)}</small>
+            )}
           </Button>
         )
       })}

@@ -29,11 +29,9 @@ The committed Session snapshot drives the lists, search, Calendar, favorites and
 
 Permanent deletion ends recovery through cotidie. SQLite pages and journals, backups, memory, filesystem snapshots and OS storage can retain data. DPAPI is scoped to the Windows account. No forensic erasure, independent lock, portable backup or account-key recovery is provided. Review these constraints during Phase 13.
 
-## Retention handoff
+## Retention
 
-Indefinite retention is the default. The saved value is read at startup. Zero means never, with 30, 60 and 90 days supported by the schema and [candidate calculation](../src/features/archive/retention.ts). Unknown or future dates do not qualify. The calculation is advisory. Phase 7 includes no write control, cleanup trigger or polling. Recoverable tags have no automatic expiry.
-
-Phase 8 should show the impact on older Trash before saving opt-in consent, including the count at risk. Recheck the persisted policy, trustworthy time, current revisions and deletion cutoffs before local cleanup. Pause on clock anomalies. Reuse the transactional purge path, handle restart and repeated runs, and leave active writing, Archive and tags untouched.
+[Settings → Data & Recovery](SETTINGS.md) keeps the migration 007 policy. Zero retains Trash indefinitely. Phase 8 adds confirmed 30, 60 and 90 day choices. The impact preview uses the [candidate calculation](../src/features/archive/retention.ts). Windows rechecks the complete eligible set and policy inside the purge transaction. Unknown or future dates never qualify. Deleted tags never expire. Use Never to stop cleanup. Review the clock before confirming any permanent removal.
 
 ## Review record
 

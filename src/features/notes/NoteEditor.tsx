@@ -211,6 +211,7 @@ export function NoteEditor({
         </form>
       </dialog>
       <DocumentEditor
+        focus={focus}
         track={session.track}
         content={initial}
         change={(value) => session.editBody(n.id, value)}

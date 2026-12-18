@@ -1,3 +1,4 @@
+import { timestamp } from '../../components/ui/dates'
 import { Search, FileText, BookOpen, Ellipsis, ArrowRight } from 'lucide-react'
 import type { Filter, Group } from './tags'
 import { Button, IconButton } from '../../components/ui'
@@ -9,7 +10,7 @@ export function KindIcon({ note }: { note: Note }) {
 }
 export function Stamp({ note, now, entry = false }: { note: Note; now: Date; entry?: boolean }) {
   return (
-    <small title={new Date(note.modified).toLocaleString()}>
+    <small title={timestamp(note.modified)}>
       {entry && note.journal ? note.journal.date : relative(note.modified, now)}
     </small>
   )

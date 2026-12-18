@@ -2,6 +2,8 @@ import { Component, StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import './styles/base.css'
+import { settings } from './features/settings/store'
+import { href } from './app/routes'
 import { Session } from './features/notes/session'
 import { App } from './app/App'
 import { Button } from './components/ui'
@@ -37,13 +39,25 @@ const root = createRoot(document.getElementById('root')!)
 async function open() {
   try {
     await initializeStorage()
-    const prefs = recover(await readAppearance())
+    const [saved] = await Promise.all([readAppearance(), settings.load()])
+    const prefs = recover(saved)
     const stop = appearance.start(prefs)
     if (import.meta.hot) import.meta.hot.dispose(stop)
     root.render(<main role="status">Opening workspace…</main>)
     await syncWindow(appearance.snapshot().active, prefs.mode === 'system', true)
     const data = await loadWorkspace()
     const session = new Session(data)
+    const p = settings.snapshot()
+    const route = p.startup === 'Last used workspace' ? p.last : p.startup
+    if (!location.hash) {
+      history.replaceState(null, '', href(route))
+      if (
+        route === 'Notes' &&
+        p.remember &&
+        data.notes?.some((n) => n.id === p.noteId && n.status === 'active' && !n.journal)
+      )
+        await session.run(() => session.open(p.noteId))
+    }
     root.render(
       <StrictMode>
         <Boundary>

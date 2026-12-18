@@ -1,4 +1,5 @@
 import type { Tag } from '../tags/tags'
+import { usePrefs } from '../settings/store'
 import { TagMark } from '../tags/TagMark'
 import { Search as Lens } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -50,18 +51,7 @@ export function Search({
     [items, tags, key, query],
   )
   const visible = focused && !!query.trim()
-  useEffect(() => {
-    function shortcut(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]')) return
-      if (e.ctrlKey && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        input.current?.focus()
-        input.current?.select()
-      }
-    }
-    window.addEventListener('keydown', shortcut)
-    return () => window.removeEventListener('keydown', shortcut)
-  }, [])
+  const { keys } = usePrefs()
   useEffect(() => {
     if (visible) document.getElementById('match-' + index)?.scrollIntoView?.({ block: 'nearest' })
   }, [index, visible, key])
@@ -106,7 +96,7 @@ export function Search({
           }
         }}
       />
-      <kbd>Ctrl + K</kbd>
+      {keys.search && <kbd>{keys.search.replaceAll('+', ' + ')}</kbd>}
       <ul
         id="results"
         role="listbox"

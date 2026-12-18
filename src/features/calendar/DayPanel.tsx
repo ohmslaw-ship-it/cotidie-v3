@@ -12,8 +12,7 @@ export type Actions = {
   createNote: () => void
   busy: boolean
 }
-const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
-const stamp = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+import { clock, timestamp } from '../../components/ui/dates'
 
 function Cards({
   day,
@@ -44,13 +43,13 @@ function Cards({
           <time
             title={
               (kind === 'Notes' ? 'Last modified ' : 'Created ') +
-              stamp.format(kind === 'Notes' ? item.modified : item.created)
+              timestamp(kind === 'Notes' ? item.modified : item.created)
             }
             dateTime={new Date(kind === 'Notes' ? item.modified : item.created).toISOString()}
           >
             {kind === 'Notes' && item.date === day
               ? 'Assigned'
-              : time.format(kind === 'Notes' ? item.modified : item.created)}
+              : clock(kind === 'Notes' ? item.modified : item.created)}
           </time>
           <span>{item.preview.trim() || (kind === 'Notes' ? 'Empty note' : 'Empty entry')}</span>
         </button>

@@ -67,3 +67,13 @@ The owner approved Phase 7, restoration to the previous state and retention infr
 - Keep lifecycle state and body revision inside DPAPI summaries. Version 7 adds the non-personal retention preference without changing existing payloads. Legacy Trash falls back to active when the prior state is unknown. Do not fabricate dates.
 - Home weekly creation history now includes Archive and excludes Trash. Active lists, favorite shortcuts, ordinary search, Calendar and tag usage counts continue to exclude both.
 - Keep all recoverable items indefinitely. Require typed confirmation when emptying document Trash or permanently removing at least ten items. Defer any automatic deletion until explicit opt-in support exists.
+
+## Settings and personalization · December 19, 2026
+
+The owner approved Phase 8. [Settings](SETTINGS.md) supersedes session-only tray behavior and the earlier indefinite-only Trash interface. Use a single registry for the new choices. Retain the existing appearance, week-start and retention records. Protect personalization and the last reminder day with account-scoped DPAPI. Keep the application identifier and database path.
+
+- Restore only active writing in the requested workspace. Use presentation tokens and a static preview. Autosave, revision checks and save-before-close stay mandatory.
+- Use a verified per-user Windows Run registration only after confirmation. Keep Show and Quit available. No background service, global hotkey or automatic update check.
+- Daily reminders require both switches. Reserve the local day before asking Windows to show neutral text. Prefer missing a blocked reminder to repeatedly sending one.
+- Automatic document cleanup requires confirmation of current impact and future expiry. Recheck policy, revisions, dates and links in the deletion transaction. Pause on backward time or a gap over seven days. Require renewed review after a long absence. Reset all disables cleanup first.
+- The next phase requires separate owner approval. Keep the comprehensive design pass before the security and privacy pass.

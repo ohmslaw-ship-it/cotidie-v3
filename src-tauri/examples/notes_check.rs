@@ -1,4 +1,4 @@
-//! Sixteen real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Nineteen real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -26,6 +26,9 @@ fn main() {
             "soft-dawn",
             "quiet-sage",
             "amber-dusk",
+            "preferences",
+            "personalized",
+            "reset",
         ] {
             let status = Command::new(&args[0]).args([phase, &id]).status().unwrap();
             assert!(status.success(), "failed {phase}");
@@ -36,9 +39,90 @@ fn main() {
     let mut context = tauri::generate_context!();
     assert!(args[2].starts_with("local.cotidie.notescheck."));
     context.config_mut().identifier = args[2].clone();
-    let tray_check = args[1] == "restart";
+    let tray_check = args[1] == "preferences";
     let appearance_script;
-    let script = if args[1] == "recovery" {
+    let script = if args[1] == "folder" {
+        r#"
+document.querySelector('a[aria-label="Settings"]').click()
+;(await find('[data-section="Data & Recovery"]')).click()
+const open=await find('.setting-panel .card:not(.options) button')
+if(open.textContent!=='Open Data Folder')throw Error()
+open.click()
+await new Promise(r=>setTimeout(r,1000))
+if(document.querySelector('dialog[open]'))throw Error()
+"#
+    } else if args[1] == "reminder" {
+        r#"
+await new Promise(r=>setTimeout(r,2500))
+let delivered=0
+window.addEventListener('cotidie-reminder-shown',()=>delivered++)
+document.querySelector('a[aria-label="Settings"]').click()
+;(await find('[data-section="Notifications"]')).click()
+await find('input[type=time]')
+const [desktop,,daily]=document.querySelectorAll('.setting input[role=switch]')
+desktop.click()
+while(!desktop.checked)await new Promise(r=>setTimeout(r,25))
+daily.click()
+while(!daily.checked)await new Promise(r=>setTimeout(r,25))
+const time=document.querySelector('input[type=time]')
+const now=new Date()
+Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(time,[now.getHours(),now.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':'))
+time.dispatchEvent(new Event('input',{bubbles:true}))
+for(let i=0;i<120&&!delivered;i++)await new Promise(r=>setTimeout(r,80))
+if(delivered!==1)throw Error()
+desktop.click()
+while(desktop.checked)await new Promise(r=>setTimeout(r,25))
+"#
+    } else if args[1] == "preferences" {
+        r#"
+document.querySelector('a[aria-label="Settings"]').click()
+const name=await find('[aria-label="Display name"]')
+Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(name,'Demo')
+name.dispatchEvent(new Event('input',{bubbles:true}))
+await new Promise(r=>setTimeout(r,50))
+document.querySelector('form.setting button').click()
+const field=async title=>{for(;;){const l=[...document.querySelectorAll('.setting')].find(e=>e.textContent.includes(title));if(l)return l.querySelector('input,select');await new Promise(r=>setTimeout(r,25))}}
+const startup=await field('Startup workspace')
+startup.value='Notes'
+startup.dispatchEvent(new Event('change',{bubbles:true}))
+for(const title of ['Minimize to system tray','Close to system tray']){
+ const sw=await field(title);sw.click()
+ while(!sw.checked)await new Promise(r=>setTimeout(r,25))
+}
+document.querySelector('[data-section="Editor & Writing"]').click()
+const spell=await field('Spell checking');spell.click()
+while(!spell.checked)await new Promise(r=>setTimeout(r,25))
+document.querySelector('[data-section="Data & Recovery"]').click()
+await find('.setting-panel button')
+while(!document.querySelector('.setting-panel').textContent.includes('Open Data Folder'))await new Promise(r=>setTimeout(r,25))
+document.querySelector('a[aria-label="Home"]').click()
+await find('.home')
+if(!document.querySelector('h1').textContent.includes('Demo'))throw Error()
+document.querySelector('.action.primary').click()
+const input=await find('.note-title')
+Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Settings test')
+input.dispatchEvent(new Event('input',{bubbles:true}))
+"#
+    } else if args[1] == "personalized" {
+        r#"
+const editor=await find('.paper [spellcheck="true"]')
+if(!editor.spellcheck||document.querySelector('.note-title').value!=='Settings test')throw Error()
+document.querySelector('a[aria-label="Settings"]').click()
+await find('form.setting')
+;[...document.querySelectorAll('.settings button')].find(b=>b.textContent==='Reset all preferences').click()
+await find('dialog[open]')
+;[...document.querySelectorAll('dialog button')].find(b=>b.textContent==='Reset').click()
+await find('form.setting input[value=""]')
+"#
+    } else if args[1] == "reset" {
+        r#"
+if(document.querySelector('h1').textContent.includes('Demo'))throw Error()
+const note=await find('.highlights.notes .entry')
+if(!note.textContent.includes('Settings test'))throw Error()
+note.click()
+await find('.paper [spellcheck="false"]')
+"#
+    } else if args[1] == "recovery" {
         r#"
  const entry=[...document.querySelectorAll('.highlights.notes .entry')].find(el=>el.textContent.includes('Disposable note'))
  entry.click()
@@ -102,6 +186,7 @@ fn main() {
     } else if args[1] == "appearance" {
         r#"
  document.querySelector('a[aria-label="Settings"]').click()
+ ;(await find('[data-section="Appearance"]')).click()
  const input=await find('[aria-label="Soft Dawn start"]')
  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'04:32')
  input.dispatchEvent(new Event('input',{bubbles:true}))
@@ -122,6 +207,7 @@ fn main() {
  if(document.documentElement.dataset.theme!=='{}')throw Error()
  await find('.landscapes [data-visible="true"][data-scene="{}"]')
  document.querySelector('a[aria-label="Settings"]').click()
+ ;(await find('[data-section="Appearance"]')).click()
  await find('.modes input[value="fixed"]:checked')
  if(document.querySelector('.options input').checked)throw Error()
  document.querySelector('.modes input[value="adaptive"]').click()
@@ -251,7 +337,7 @@ fn main() {
         }
         window.eval(format!(r#"(async()=>{{
  async function find(selector){{while(!document.querySelector(selector))await new Promise(r=>setTimeout(r,15));return document.querySelector(selector)}}
- await find('.home')
+ await find('.home,.writing')
  {script}
  history.replaceState(null,'','#check-complete')
  }})()"#)).unwrap();
@@ -259,8 +345,23 @@ fn main() {
             if window.url().unwrap().fragment() == Some("check-complete") {
                 assert!(window.is_visible().unwrap());
                 if tray_check {
-                    let option = handle.state::<tauri::menu::CheckMenuItem<tauri::Wry>>();
-                    option.set_checked(true).unwrap();
+                    let option = handle.state::<desktop::tray::Tray>();
+                    assert!(option.hide_on_close());
+                    window.minimize().unwrap();
+                    for _ in 0..200 {
+                        if !window.is_visible().unwrap() {
+                            break;
+                        }
+                        thread::sleep(Duration::from_millis(25))
+                    }
+                    assert!(!window.is_visible().unwrap());
+                    desktop::tray::menu_action(
+                        &handle,
+                        tauri::menu::MenuEvent { id: "show".into() },
+                        &option,
+                    );
+                    thread::sleep(Duration::from_millis(300));
+                    assert!(window.is_visible().unwrap());
                     window.close().unwrap();
                     for _ in 0..200 {
                         if !window.is_visible().unwrap() {
@@ -269,7 +370,12 @@ fn main() {
                         thread::sleep(Duration::from_millis(25));
                     }
                     assert!(!window.is_visible().unwrap());
-                    option.set_checked(false).unwrap();
+                    desktop::tray::menu_action(
+                        &handle,
+                        tauri::menu::MenuEvent { id: "quit".into() },
+                        &option,
+                    );
+                    return;
                 }
                 window.close().unwrap();
                 return;

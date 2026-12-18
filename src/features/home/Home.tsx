@@ -1,3 +1,5 @@
+import { usePrefs } from '../settings/store'
+import { localDate, label } from '../../components/ui/dates'
 import { ArrowRight, BookOpen, FileText } from 'lucide-react'
 import { Button } from '../../components/ui'
 import type { Workspace, Item } from '../../types/workspace'
@@ -10,9 +12,7 @@ function Greeting({ now, name }: { now: Date; name?: string }) {
   return (
     <section className="greeting flex flex-col justify-center">
       <Landscape />
-      <time>
-        {now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
-      </time>
+      <time>{label(localDate(now), { weekday: 'long', month: 'short', day: 'numeric' })}</time>
       <h1>{greeting(now, name)}</h1>
       <p>Capture ideas, reflect on your day, and keep your thoughts in one place.</p>
     </section>
@@ -41,6 +41,7 @@ function QuickAction({ kind, onClick }: { kind: Item['kind']; onClick: () => voi
 
 export function Home({
   data,
+  personalize,
   activityRecords,
   viewHistory,
   now,
@@ -50,6 +51,7 @@ export function Home({
   open,
   start,
 }: {
+  personalize: () => void
   activityRecords: NonNullable<Workspace['notes']>
   data: Workspace
   viewHistory: () => void
@@ -60,37 +62,66 @@ export function Home({
   open: (item: Item) => void
   start: (kind: Item['kind'], prompt?: string) => void
 }) {
+  const p = usePrefs()
+  const center = p.greeting || p.quick || p.recent || p.highlights
+  const side = p.reflection || p.activity
+  if (!center && !side)
+    return (
+      <section className="card">
+        <h1>Home</h1>
+        <p>All dashboard sections are hidden.</p>
+        <Button onClick={personalize}>Personalize dashboard</Button>
+      </section>
+    )
   return (
     <div className="home">
-      <div className="center-pane">
-        <Greeting now={now} name={data.name} />
-        <div className="pair actions">
-          <QuickAction kind="Notes" onClick={() => start('Notes')} />
-          <QuickAction kind="Journal" onClick={() => start('Journal')} />
-        </div>
-        <div className="pair lists">
-          <Highlights kind="Notes" items={data.items} now={now} open={open} />
-          <Highlights
-            viewAll={viewHistory}
-            kind="Journal"
-            items={data.items}
-            now={now}
-            open={open}
-          />
-        </div>
-      </div>
-      <aside className="context" aria-label="Reflection and activity">
-        <Prompt prompt={prompt} refresh={refresh} write={(prompt) => start('Journal', prompt)} />
-        <Week
-          {...activity(
-            activityRecords
-              .filter((n) => n.status !== 'trash')
-              .map((n) => ({ kind: n.journal ? 'Journal' : 'Notes', created: n.created })),
-            now,
-            weekStart,
+      {center && (
+        <div className="center-pane">
+          {p.greeting && <Greeting now={now} name={data.name} />}
+          {p.quick && (
+            <div className="pair actions">
+              <QuickAction kind="Notes" onClick={() => start('Notes')} />
+              <QuickAction kind="Journal" onClick={() => start('Journal')} />
+            </div>
           )}
-        />
-      </aside>
+          {(p.recent || p.highlights) && (
+            <div className="pair lists">
+              {p.recent && <Highlights kind="Notes" items={data.items} now={now} open={open} />}
+              {p.highlights && (
+                <Highlights
+                  viewAll={viewHistory}
+                  kind="Journal"
+                  items={data.items}
+                  now={now}
+                  open={open}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {side && (
+        <aside className="context" aria-label="Reflection and activity">
+          {p.reflection && (
+            <Prompt
+              prompt={prompt}
+              refresh={refresh}
+              write={(prompt) => start('Journal', prompt)}
+            />
+          )}
+          {p.activity && (
+            <Week
+              {...activity(
+                activityRecords
+                  .filter((n) => n.status !== 'trash')
+                  .map((n) => ({ kind: n.journal ? 'Journal' : 'Notes', created: n.created })),
+                now,
+                weekStart,
+              )}
+            />
+          )}
+        </aside>
+      )}
     </div>
   )
 }

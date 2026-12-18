@@ -16,3 +16,5 @@ Use the Windows app for persistent writing. The browser development preview keep
 Journal uses the existing Windows account DPAPI boundary and SQLite database. An unlocked session can read the writing. There is no independent password, backup, export or account key recovery. Loss of the Windows keys can make the writing inaccessible. The week start, date and index of a Home prompt refresh, IDs, revisions and approximate sizes are visible database metadata. Journal dates and associated prompts are inside protected summaries.
 
 On failure keep the window open and retry. Save as copy preserves a conflicting draft under a new ID. Forced termination can still lose uncommitted changes. Use the current desktop build after migration. Earlier builds reject newer database versions.
+
+[Settings](SETTINGS.md) controls shared writing styles, Journal prompt visibility, daily reminders and whether to start on today or the last active entry. Hiding prompts does not detach existing entry context. Multiple entries per day remain supported.
