@@ -92,7 +92,8 @@ export class Session {
           revision: 1,
           tags: i.tags,
           favorite: !!i.favorite,
-          text: i.preview,
+          text: i.text ?? i.preview,
+          files: [],
           status: 'active',
           notebook: '',
           folder: '',
@@ -131,7 +132,13 @@ export class Session {
     )
     const result = await this.repo.save(note, content, update, current)
     const [revision, catalog] = typeof result === 'number' ? [result, null] : result
-    const saved = { ...note, revision, lifecycle: undefined }
+    const files: string[] = []
+    function collect(node: JSONContent) {
+      if (node.type === 'media' && typeof node.attrs?.name === 'string') files.push(node.attrs.name)
+      else node.content?.forEach(collect)
+    }
+    collect(content)
+    const saved = { ...note, revision, files, lifecycle: undefined }
     this.set({
       catalog: catalog ?? current,
       notes: [saved, ...this.state.notes.filter((n) => n.id !== note.id)],

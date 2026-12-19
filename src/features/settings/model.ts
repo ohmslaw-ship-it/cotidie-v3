@@ -15,10 +15,23 @@ const field = (pattern: RegExp, initial = '') => ({
   valid: (x: unknown) => typeof x === 'string' && pattern.test(x),
 })
 const id = field(/^([a-f0-9-]{36})?$/i)
+function historyList(max: number, pattern: RegExp) {
+  return {
+    initial: [] as string[],
+    valid: (x: unknown) =>
+      Array.isArray(x) &&
+      x.length <= max &&
+      new Set(x).size === x.length &&
+      x.every((v) => typeof v === 'string' && pattern.test(v) && v.trim()),
+  }
+}
 export const registry = {
   name: field(/^[^\p{Cc}]{0,48}$/u),
   startup: choice('Home', 'Notes', 'Journal', 'Calendar', 'Last used workspace'),
   remember: toggle(true),
+  rememberSearch: toggle(true),
+  searches: historyList(10, /^[^\p{Cc}]{1,256}$/u),
+  opened: historyList(5, /^[a-z0-9-]{1,64}$/i),
   geometry: toggle(true),
   minimize: toggle(false),
   close: toggle(false),
@@ -72,6 +85,9 @@ export const groups = {
     'name',
     'startup',
     'remember',
+    'rememberSearch',
+    'searches',
+    'opened',
     'geometry',
     'minimize',
     'close',
@@ -117,7 +133,14 @@ export const groups = {
 } as const satisfies Record<string, readonly Key[]>
 export type Group = keyof typeof groups
 export function normalize(raw: unknown): Prefs {
-  const source = (raw && typeof raw === 'object' ? raw : {}) as Partial<Prefs>
+  const source = { ...((raw && typeof raw === 'object' ? raw : {}) as Partial<Prefs>) }
+  if (source.keys && typeof source.keys === 'object' && !('find' in source.keys))
+    source.keys = { ...(source.keys as typeof shortcuts), find: shortcuts.find }
+  if (source.remember === false) {
+    source.opened = []
+    source.noteId = source.journalId = ''
+  }
+  if (source.rememberSearch === false) source.searches = []
   return Object.fromEntries(
     (Object.keys(registry) as Key[]).map((k) => [
       k,

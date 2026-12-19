@@ -1,6 +1,14 @@
 # Development handoff
 
-## December 19, 2026 · Phase 8
+## December 20, 2026 · Phase 09
+
+[Global Search Refinement](SEARCH.md) is implemented for owner review. See the [screenshots](review/screenshots/search/), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). Stop before Phase 10 Cross-module Integration & Reliability until owner approval. Keep the comprehensive design review in Phase 12 before Phase 13 security and privacy. The mandatory post-Phase 13 repository disposition plan is recorded. No cleanup or visibility changes now.
+
+**Windows database version 8 remains current.** No migration or identifier change. Keep the revisioned DPAPI preference payload, shared Session, protected summaries and tag graph. Older settings gain empty histories and Ctrl+F. Use the current build to preserve these fields. Global search uses saved snapshots in a disposable worker plus native attachment reads. Find uses the active editor. No persistent search index. Historical query text can be sensitive even after a document is removed. Review account protection and memory limitations in [Search](SEARCH.md).
+
+75 frontend tests and 20 Rust tests passed, plus a separate 1,000-row encrypted benchmark, native window checks and 21 isolated WebView2 launches. Formatting, lint, type checks, Clippy, frontend production and Windows release builds passed. Launch cotidie.cmd points to the rebuilt src-tauri/target/release/cotidie.exe. Only temporary browser data and disposable native profiles were used. Synthetic 50,000-document query p95 measured 53 ms. Large on-disk encrypted libraries, native concurrency, forced shutdown, physical displays and assistive technology still require review. No outstanding Phase 09 product questions.
+
+## Historical checkpoint · December 19, 2026 · Phase 8
 
 [Settings & Personalization](SETTINGS.md) is implemented for owner review. See the [screenshots](review/screenshots/settings/), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). Stop here. Phase 9 Global Search Refinement requires owner approval. Phase 12 remains the comprehensive design review, followed by Phase 13 security and privacy.
 

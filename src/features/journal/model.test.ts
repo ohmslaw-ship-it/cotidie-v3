@@ -4,7 +4,7 @@ import { another, historyFor, neighbors, dailyPrompt } from './model'
 import { activity } from '../home/model'
 import { Session } from '../notes/session'
 import { asItem, repository } from '../../repositories/notes'
-import { matches } from '../search/Search'
+import { matches } from '../search/testSupport'
 
 it('builds complete calendar weeks across leap days, year ends and different first weekdays', () => {
   expect(monthDays('2024-02-29', 1)[0]).toBe('2024-01-29')
@@ -51,7 +51,7 @@ it('isolates same-day edits, retries failed switches and updates active history'
   expect(entries).toHaveLength(2)
   expect(neighbors(entries, date, entries[0]!.id).previous?.id).toBe(entries[1]!.id)
   expect(neighbors(entries, date, entries[1]!.id).next?.id).toBe(entries[0]!.id)
-  expect(matches(entries.map(asItem), 'shared')[0]?.favorite).toBe(true)
+  expect(matches(entries, 'shared')[0]?.favorite).toBe(true)
   expect(activity(entries.map(asItem), new Date()).counts.Journal).toBe(2)
   await s.run(() => s.move('archived'))
   expect(historyFor(s.snapshot().notes).map((n) => n.title)).toEqual(['Second'])

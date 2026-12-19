@@ -4,6 +4,7 @@ import { Button } from '../ui'
 import { useEditorState, useEditor, EditorContent, type JSONContent } from '@tiptap/react'
 import type { Node } from '@tiptap/pm/model'
 import { extensions } from './document'
+import { Find } from './Find'
 import { Formatting } from './Formatting'
 
 // Mount with a document key to isolate history, selection and pending transactions.
@@ -87,6 +88,7 @@ export function DocumentEditor({
             )}
           </>
         )}
+        {editable && doc && <Find editor={editor} doc={doc} />}
         <EditorContent className="paper" editor={editor} />
       </>
     )

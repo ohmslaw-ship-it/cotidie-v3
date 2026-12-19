@@ -57,7 +57,9 @@ pub(super) fn apply(
     if documents.is_empty() || documents.len() > 48 {
         return Err(CONFLICT);
     }
-    let tx = db.transaction().map_err(|_| ERROR)?;
+    let tx = db
+        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .map_err(|_| ERROR)?;
     let changes = apply_in(&tx, version, documents, action)?;
     tx.commit().map_err(|_| ERROR)?;
     Ok(changes)

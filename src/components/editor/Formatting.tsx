@@ -2,6 +2,7 @@ import { insertFile } from './media'
 import { useState } from 'react'
 import { type Editor, useEditorState } from '@tiptap/react'
 import {
+  Search,
   ImagePlus,
   Paperclip,
   Bold,
@@ -85,6 +86,7 @@ export function Formatting({
           ))}
         </select>
         <div>
+          {tool(Search, 'Find and replace', () => window.dispatchEvent(new Event('cotidie-find')))}
           {tool(Bold, 'Bold (Ctrl+B)', () => chain().toggleBold().run(), e.isActive('bold'))}
           {tool(
             Italic,

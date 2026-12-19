@@ -84,7 +84,7 @@
 .toolbar .tooltip:last-child button:hover {
   background: var(--color-pressed);
 }
-.toolbar button {
+.toolbar button:not(.search) {
   font-size: 1.2em;
   width: 2.6em;
   height: 2.6em;
@@ -99,44 +99,13 @@
   padding: 0 16px;
   color: var(--color-secondary);
 }
-.search input {
-  min-width: 0;
-  flex: 1;
-  outline: none;
-  color: var(--color-ink);
-}
-.search input::placeholder {
-  color: var(--color-secondary);
-}
 kbd {
+  white-space: nowrap;
   border: var(--stroke);
   border-radius: 6px;
   padding: 2px 8px;
   font-family: inherit;
   background: var(--color-canvas);
-}
-.search ul {
-  position: absolute;
-  inset: calc(100% + 8px) 0 auto;
-  background: var(--color-popover);
-  padding: 6px;
-  z-index: 3;
-  border-radius: var(--radius-control);
-  border: var(--stroke);
-  max-height: 50vh;
-  overflow: auto;
-  box-shadow: 0 8px 20px var(--color-hover);
-}
-.search li {
-  padding: 10px;
-  display: flex;
-  justify-content: space-between;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.search li:hover,
-.search li[aria-selected='true'] {
-  background: var(--color-selected);
 }
 main {
   overflow: auto;

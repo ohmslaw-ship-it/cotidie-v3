@@ -70,7 +70,12 @@ export function project(notes: Note[], catalog: Catalog) {
         tags.push(tag.name)
         names.set(id, tags)
       }
-  return notes.map((n) => ({ ...n, tags: names.get(n.id) ?? [] }))
+  return notes.map((n) => {
+    const tags = names.get(n.id) ?? []
+    return tags.length === n.tags.length && tags.every((t, i) => t === n.tags[i])
+      ? n
+      : { ...n, tags }
+  })
 }
 export function newTag(id: string, name: string): Tag {
   const time = Date.now()

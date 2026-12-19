@@ -2,8 +2,7 @@ import { expect, it } from 'vitest'
 import { Session } from '../notes/session'
 import { groups, sorted, newTag, displayName, normalizeTag, nameError, type Change } from './tags'
 import { documents } from './Organization'
-import { matches } from '../search/Search'
-import { asItem } from '../../repositories/notes'
+import { matches } from '../search/testSupport'
 
 it('validates labels, preserves capitalization and compares without case', () => {
   expect(displayName('  ## Design  ')).toBe('Design')
@@ -48,8 +47,8 @@ it('shares editor tags, adds and removes mixed selections, merges overlapping li
     name: 'Studio',
   })
   expect(state().draft?.note.tags).toEqual(['Studio'])
-  expect(matches(state().notes.map(asItem), 'studio')).toHaveLength(2)
-  expect(matches(state().notes.map(asItem), 'Project')).toHaveLength(0)
+  expect(matches(state().notes, 'studio')).toHaveLength(2)
+  expect(matches(state().notes, 'Project')).toHaveLength(0)
   await change({ action: 'add', documents: [docs[0]!], ids: [work.id] })
   await change({ action: 'merge', id: project.id, target: work.id })
   expect(state().catalog.tags).toHaveLength(1)

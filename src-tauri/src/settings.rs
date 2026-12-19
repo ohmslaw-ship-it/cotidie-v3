@@ -77,7 +77,14 @@ fn valid_profile(values: &Value) -> bool {
             keys.iter().all(|(action, key)| {
                 matches!(
                     action.as_str(),
-                    "note" | "journal" | "search" | "settings" | "save" | "focus" | "sidebar"
+                    "note"
+                        | "journal"
+                        | "search"
+                        | "settings"
+                        | "save"
+                        | "focus"
+                        | "sidebar"
+                        | "find"
                 ) && key.as_str().is_some_and(|s| s.is_ascii() && s.len() <= 20)
             })
         }),
@@ -86,17 +93,34 @@ fn valid_profile(values: &Value) -> bool {
         | "noteId" | "journalId" | "month" => v
             .as_str()
             .is_some_and(|s| s.chars().count() <= 48 && !s.chars().any(char::is_control)),
-        "remember" | "geometry" | "minimize" | "close" | "spell" | "words" | "characters"
-        | "reading" | "markdown" | "focusSidebar" | "focusTools" | "focusStats" | "prompts"
-        | "systemWeek" | "weeks" | "noteMarks" | "journalMarks" | "greeting" | "quick"
-        | "recent" | "highlights" | "reflection" | "activity" | "desktop" | "sound"
+        "searches" | "opened" => v.as_array().is_some_and(|items| {
+            let queries = k == "searches";
+            let mut unique = std::collections::HashSet::new();
+            items.len() <= if queries { 10 } else { 5 }
+                && items.iter().all(|item| {
+                    item.as_str().is_some_and(|s| {
+                        unique.insert(s)
+                            && if queries {
+                                !s.trim().is_empty()
+                                    && s.chars().count() <= 256
+                                    && !s.chars().any(char::is_control)
+                            } else {
+                                super::notes::valid_id(s)
+                            }
+                    })
+                })
+        }),
+        "rememberSearch" | "remember" | "geometry" | "minimize" | "close" | "spell" | "words"
+        | "characters" | "reading" | "markdown" | "focusSidebar" | "focusTools" | "focusStats"
+        | "prompts" | "systemWeek" | "weeks" | "noteMarks" | "journalMarks" | "greeting"
+        | "quick" | "recent" | "highlights" | "reflection" | "activity" | "desktop" | "sound"
         | "reminder" => v.is_boolean(),
         _ => false,
     })
 }
 fn store(db: &mut Connection, revision: u32, values: &Value, week: Option<u8>) -> Result<u32> {
     let data = serde_json::to_vec(&(1, values)).map_err(|_| ERROR)?;
-    if !valid_profile(values) || data.len() > 8192 || revision == u32::MAX {
+    if !valid_profile(values) || data.len() > 16384 || revision == u32::MAX {
         return Err(ERROR);
     }
     let tx = db.transaction().map_err(|_| ERROR)?;
@@ -229,7 +253,7 @@ fn protected_preferences_roundtrip_conflict_and_week_rollback() {
     ] {
         db.execute_batch(sql).unwrap();
     }
-    let value = serde_json::json!({"name":"Demo profile","close":true});
+    let value = serde_json::json!({"name":"Demo profile","close":true,"searches":["private-query"],"opened":["12345678-1234-1234-1234-123456789abc"]});
     assert_eq!(read(&db).unwrap().revision, 0);
     assert!(!valid_profile(
         &serde_json::json!({"text":"not a preference"})
@@ -239,6 +263,11 @@ fn protected_preferences_roundtrip_conflict_and_week_rollback() {
         .query_row("SELECT payload FROM personalization", [], |r| r.get(0))
         .unwrap();
     assert!(!String::from_utf8_lossy(&bytes).contains("Demo profile"));
+    assert!(!String::from_utf8_lossy(&bytes).contains("private-query"));
+    assert!(!valid_profile(&serde_json::json!({"opened":["bad"]})));
+    assert!(!valid_profile(
+        &serde_json::json!({"searches":["repeat","repeat"]})
+    ));
     assert!(store(&mut db, 0, &serde_json::json!({}), None).is_err());
     assert!(store(&mut db, 1, &serde_json::json!({}), Some(8)).is_err());
     assert_eq!(read(&db).unwrap().values, value);

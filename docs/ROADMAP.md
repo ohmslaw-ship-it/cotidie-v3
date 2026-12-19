@@ -65,6 +65,13 @@
 
 Future enhancements include optional local and private Journal mood tracking, dashboard rearrangement, additional localization, full Markdown mode, advanced reminder scheduling and portable encrypted backup and restoration.
 
+## Global Search Refinement · December 20, 2026
+
+- [x] Quick Search and Full Search, worker index, operators and filters, contextual previews, protected histories and shared editor Find and Replace. See [Search](SEARCH.md) and the [review captures](review/screenshots/search/).
+- [x] Check synthetic workloads through 50,000 documents, actual DPAPI reads with disposable content and isolated WebView2 restarts.
+- [ ] Owner review. Stop before Phase 10 until approved. Retain the current visual system.
+- Future possibilities include saved searches, advanced Boolean queries, optional semantic search and explicitly scoped attachment text extraction. No AI, OCR, transcription, cloud, regular expression or multi-document editing work is authorized here.
+
 ## Development sequence
 
 - **1 · Application groundwork** — implemented.
@@ -76,14 +83,15 @@ Future enhancements include optional local and private Journal mood tracking, da
 - **6.5 · Adaptive Atmosphere** — implemented for review. See [Appearance](APPEARANCE.md).
 - **7 · Archive and recovery** — implemented for review. See [Archive & Recovery](ARCHIVE.md).
 - **8 · Settings and personalization** — implemented for review. See [Settings](SETTINGS.md).
-- **9 · Global search refinement** — next, awaiting owner approval. Review relevance, filtering and performance with large collections.
-- **10 · Cross-module integration and reliability** — navigation, autosave, failures and regression coverage. Evaluate independent tabs and Markdown mode. Streaks and multiple journals remain future work.
-- **11 · Production polish and packaging** — licensing, signing, high DPI, multiple monitors, installation and migration from the provisional identifier.
+- **9 · Global search refinement** — implemented for review. See [Search](SEARCH.md).
+- **10 · Cross-module integration and reliability** — next, awaiting owner approval. Test cross-workspace navigation, search index consistency under concurrent changes, large encrypted libraries, forced shutdown, autosave failures, search and editor races, native preference resets, sleep and wake, and comprehensive regression coverage. Evaluate independent tabs and Markdown mode. Streaks and multiple journals remain future work.
+- **11 · Production polish and packaging** — Windows packaging, installer behavior, production metadata, licensing, signing, high DPI, multiple monitors, installation and migration from the provisional identifier.
 - **12 · Comprehensive Design Overhaul & Refinement** — review the entire application together after all primary features are implemented, including accessibility and responsive behavior.
 - **13 · Security & Privacy Pass** — review privacy, local data protection, permissions, dependencies, validation, backups and recovery. Revisit independent password protection.
 
 ### Phase 12 design requirements
 
+- Include Quick Search, Full Search, previews, filters and Find and Replace in the comprehensive review. Preserve reduced motion and editor personalization.
 - Include Settings in the comprehensive review. Preserve editor typography choices, interface density and scale in the future design system.
 - Establish one design system before designing individual workspaces. Use the approved Lunar Stillness mockup as a primary benchmark. Review the saved references under references/design-overhaul, references/themes and references/landscapes.
 - Reconsider typography including editorial serif headings and review iconography. Recalibrate application-wide spacing, screen utilization, sidebar proportions, cards and surface hierarchy. Explore integrated desktop window chrome.
@@ -93,4 +101,15 @@ Future enhancements include optional local and private Journal mood tracking, da
 
 Review data protection, key recovery, portable encrypted backups, application identifier migration, database and filesystem remnants, permanent deletion limitations, dependency security, application permissions and privacy guarantees. Include preference storage, notification privacy, OS registration, automatic retention and independent password protection. Maintain secure practices during every phase.
 
+Audit index privacy and disposal, decrypted process memory, protected history, query logging, input validation, search dependencies and stale or deleted results.
+
 Keep the final two passes in this order. Follow changes from either pass with relevant regression tests and rebuild release artifacts.
+
+## Mandatory repository and distribution checkpoint after Phase 13
+
+After Phase 13 and final regression validation, present an owner decision plan for the externally accessible GitHub project and any separate public distribution repository. The owner intends to remove proprietary source and internal development materials from external access. Preserve all materials through development.
+
+1. Secure a complete private copy first. Preserve source and necessary history, important design references, build infrastructure, production assets including the four bundled atmospheric landscapes, licenses and legal notices. Verify a clean private build and ongoing maintainability before removing anything.
+2. Inventory source exposure, internal references, theme and design-overhaul mockups, development images and screenshots, planning documents, temporary scripts, disposable tests and artifacts, unnecessary outputs, sensitive configuration and accidental private information. Distinguish runtime assets from review images and keep required assets in distributions.
+3. Assess visibility, historical commits, forks, clones, caches, release assets and other accessible copies separately. A new deletion commit leaves old history available. Rewriting history cannot guarantee recall of prior copies.
+4. Require explicit owner approval before deleting repositories, changing visibility, rewriting history, force-pushing, removing release assets or any irreversible cleanup. No cleanup or visibility change during Phase 09.

@@ -51,13 +51,20 @@ Journal prompts can be hidden without rewriting their associations. Home visibil
 | ----------------- | ------------ | ---------------------- |
 | New note          | Ctrl+N       | Application            |
 | New journal entry | Ctrl+Shift+N | Application            |
+| Find and replace  | Ctrl+F       | Active writing         |
 | Global search     | Ctrl+K       | Application            |
 | Settings          | Ctrl+,       | Application            |
 | Save              | Ctrl+S       | Active writing         |
 | Focus mode        | Ctrl+Shift+F | Active note            |
 | Toggle sidebar    | Ctrl+B       | Outside editing fields |
 
-Search the [registry](../src/features/settings/shortcuts.ts), activate the current binding, press a supported combination and choose Assign. Clear a conflicting action first or choose another key. Clear, restore an individual binding or confirm restoring all shortcuts. Dialog dismissal, Escape and editing keys remain available. Composition and open dialogs suppress application shortcuts. The recorder accepts a conservative subset of Ctrl combinations. Some browser or OS shortcuts may be intercepted before delivery. Document Find is deferred until there is an editor implementation.
+Search the [registry](../src/features/settings/shortcuts.ts), activate the current binding, press a supported combination and choose Assign. Clear a conflicting action first or choose another key. Clear, restore an individual binding or confirm restoring all shortcuts. Dialog dismissal, Escape and editing keys remain available. Composition and open dialogs suppress application shortcuts. The recorder accepts a conservative subset of Ctrl combinations. Some browser or OS shortcuts may be intercepted before delivery. Global search opens Quick Search. Find and replace applies to the active Notes or Journal body. See [Search](SEARCH.md).
+
+### Search and recent documents
+
+General enables Remember recent searches by default. Keep up to ten submitted queries or queries used to open results. Turn it off to clear and stop recording. Clear search history and Clear recent documents are independent. Remember last opened document also governs the last five active documents shown in Quick Search. Turning it off clears both startup IDs and that list. Resetting General or all settings clears both histories. These changes leave writing intact.
+
+Phase 09 extends the same protected preference payload in schema 8, including the new Find binding. Old shortcut sets gain Ctrl+F. Prior builds can drop the additions and revert bindings on write. Use the current build. Browser preview retains these choices only until reload.
 
 ## Reminders
 

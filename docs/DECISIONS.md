@@ -77,3 +77,15 @@ The owner approved Phase 8. [Settings](SETTINGS.md) supersedes session-only tray
 - Daily reminders require both switches. Reserve the local day before asking Windows to show neutral text. Prefer missing a blocked reminder to repeatedly sending one.
 - Automatic document cleanup requires confirmation of current impact and future expiry. Recheck policy, revisions, dates and links in the deletion transaction. Pause on backward time or a gap over seven days. Require renewed review after a long absence. Reset all disables cleanup first.
 - The next phase requires separate owner approval. Keep the comprehensive design pass before the security and privacy pass.
+
+## Global Search Refinement · December 20, 2026
+
+The owner authorized Phase 09. Keep a single worker index in memory using complete protected summary text and active tag projections. Read file names in revision-checked Rust batches. See [Search](SEARCH.md) for measured costs. Avoid persistent plaintext indexing, query URLs, external processing and usage tracking. Search saved writing globally and the live document in Find. Explicit Archive access opens read-only recovery details. Preserve Session navigation, save, body revision and lifecycle checks.
+
+Extend schema 8's version 1 protected personalization record with ten opt-out searches, five recent active IDs governed by document memory, and customizable Ctrl+F. General and full resets clear both histories. Preserve prior valid shortcut choices. Use temporary decorations and reverse-order replacements with first-character marks and grouped undo. Require confirmation at ten replacements. Phase 10 needs owner approval.
+
+### Owner mandate for the final repository checkpoint
+
+After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.
+
+Review design and theme mockups, reference images, development screenshots, internal plans, temporary scripts, disposable test artifacts, build outputs, sensitive configuration, private information, history, visibility, releases and other exposed copies. File deletion in a new commit leaves older history. Forks, clones and caches can survive even a rewrite. Require explicit approval before any repository deletion, history rewrite, force-push, visibility change, release removal or irreversible cleanup. Record only in Phase 09. Keep development materials available.

@@ -13,20 +13,21 @@ Use the Windows executable for persistent writing. Browser development stores ch
 
 ## Keyboard
 
-| Keys                      | Action                                               |
-| ------------------------- | ---------------------------------------------------- |
-| Ctrl+N                    | Create and open a note                               |
-| Ctrl+S                    | Flush pending note edits                             |
-| Ctrl+K                    | Focus global search, leaving focus mode if necessary |
-| Up / Down, Home / End     | Move focus within the collection                     |
-| Enter / Space             | Open the focused row                                 |
-| Ctrl+B / I / U            | Bold, italic or underline in the body                |
-| Ctrl+Shift+S              | Strikethrough                                        |
-| Ctrl+Alt+1 / 2 / 3        | Heading level                                        |
-| Ctrl+Shift+7 / 8 / 9      | Numbered, bulleted or task list                      |
-| Ctrl+Shift+B / Ctrl+Alt+C | Quote or code block                                  |
-| Ctrl+Z / Ctrl+Shift+Z     | Undo or redo in the current editor                   |
-| Tab / Shift+Tab           | Nest or unnest supported list items                  |
+| Keys                      | Action                                            |
+| ------------------------- | ------------------------------------------------- |
+| Ctrl+N                    | Create and open a note                            |
+| Ctrl+S                    | Flush pending note edits                          |
+| Ctrl+K                    | Open Quick Search over the current workspace      |
+| Up / Down, Home / End     | Move focus within the collection                  |
+| Enter / Space             | Open the focused row                              |
+| Ctrl+F                    | [Find and replace](SEARCH.md) in the current body |
+| Ctrl+B / I / U            | Bold, italic or underline in the body             |
+| Ctrl+Shift+S              | Strikethrough                                     |
+| Ctrl+Alt+1 / 2 / 3        | Heading level                                     |
+| Ctrl+Shift+7 / 8 / 9      | Numbered, bulleted or task list                   |
+| Ctrl+Shift+B / Ctrl+Alt+C | Quote or code block                               |
+| Ctrl+Z / Ctrl+Shift+Z     | Undo or redo in the current editor                |
+| Tab / Shift+Tab           | Nest or unnest supported list items               |
 
 ## Storage and recovery
 

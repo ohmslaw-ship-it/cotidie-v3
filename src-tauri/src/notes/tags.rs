@@ -436,7 +436,9 @@ pub async fn list_notes(app: tauri::AppHandle) -> Result<(Vec<Summary>, Catalog,
 #[tauri::command]
 pub async fn change_tags(app: tauri::AppHandle, version: u32, change: Change) -> Result<Catalog> {
     let mut db = connect(app)?;
-    let tx = db.transaction().map_err(|_| ERROR)?;
+    let tx = db
+        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .map_err(|_| ERROR)?;
     let mut catalog = Catalog::load(&tx, Some(version))?;
     catalog.change(&tx, change)?;
     tx.commit().map_err(|_| ERROR)?;
@@ -455,7 +457,10 @@ fn write(
     content: Value,
     update: Option<EditorTags>,
 ) -> Result<(u32, Option<Catalog>)> {
-    let tx = db.transaction().map_err(|_| ERROR)?;
+    // Reserve the writer before reading revisions. Protected history can save concurrently.
+    let tx = db
+        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .map_err(|_| ERROR)?;
     if note.status != Status::Active
         || (note.revision != 0
             && recovery::summary(&tx, &note.id, note.revision)?.status != Status::Active)

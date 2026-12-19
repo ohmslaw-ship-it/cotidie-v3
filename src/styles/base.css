@@ -8,6 +8,7 @@
 @import './archive.css';
 @import './appearance.css';
 @import './settings.css';
+@import './search.css';
 :root {
   --tag-sage: #99ac98;
   --tag-olive: #adb18b;

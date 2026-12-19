@@ -1,32 +1,36 @@
 import { Bell, PanelLeftOpen, UserRound } from 'lucide-react'
 import { IconButton } from '../ui'
-import { Search } from '../../features/search/Search'
-import type { Item, Workspace } from '../../types/workspace'
+import { Search } from 'lucide-react'
+import { usePrefs } from '../../features/settings/store'
+import type { Workspace } from '../../types/workspace'
 import { href } from '../../app/routes'
 export function Toolbar({
   collapsed,
   restore,
   data,
-  open,
+  search,
   notify,
-  chooseTag,
 }: {
   collapsed: boolean
   restore: () => void
   data: Workspace
-  open: (item: Item) => void
+  search: () => void
   notify: () => void
-  chooseTag: (id: string) => void
 }) {
+  const { keys } = usePrefs()
   return (
     <header className="toolbar flex items-center">
       {collapsed && <IconButton icon={PanelLeftOpen} label="Show sidebar" onClick={restore} />}
-      <Search
-        tags={data.catalog?.tags ?? []}
-        chooseTag={chooseTag}
-        items={data.items}
-        open={open}
-      />
+      <button
+        className="search flex items-center"
+        aria-label="Global search"
+        aria-haspopup="dialog"
+        onClick={search}
+      >
+        <Search />
+        <span className="truncate grow text-left">Search notes, journals, tags...</span>
+        {keys.search && <kbd>{keys.search.replaceAll('+', ' + ')}</kbd>}
+      </button>
       <div className="grow" />
       {data.sample && <small>Sample data</small>}
       <IconButton icon={Bell} label="Notifications" onClick={notify} />

@@ -3,6 +3,7 @@ export const commands = {
   journal: ['New journal entry', 'Ctrl+Shift+N', 'Writing', 'Application'],
   search: ['Global search', 'Ctrl+K', 'Navigation', 'Application'],
   settings: ['Settings', 'Ctrl+,', 'Navigation', 'Application'],
+  find: ['Find and replace', 'Ctrl+F', 'Writing', 'Active editor'],
   save: ['Save', 'Ctrl+S', 'Writing', 'Active editor'],
   focus: ['Focus mode', 'Ctrl+Shift+F', 'Writing', 'Active note'],
   sidebar: ['Toggle sidebar', 'Ctrl+B', 'Navigation', 'Outside text fields'],
@@ -22,7 +23,7 @@ export const actions = Object.keys(commands) as Command[]
 export type Bindings = Record<Command, string>
 export const shortcuts = Object.fromEntries(actions.map((id) => [id, commands[id][1]])) as Bindings
 export function allowed(key: string) {
-  return /^(Ctrl\+(N|K|S|,|B|M|J|Q|G|;)|Ctrl\+Shift\+(N|F|K|E|J|G|Q|,)|Ctrl\+F([2-9]|10|11|12))$/.test(
+  return /^(Ctrl\+(N|K|F|S|,|B|M|J|Q|G|;)|Ctrl\+Shift\+(N|F|K|E|J|G|Q|,)|Ctrl\+F([2-9]|10|11|12))$/.test(
     key,
   )
 }

@@ -1,4 +1,5 @@
 pub mod recovery;
+pub mod search;
 pub mod tags;
 use super::protection::transform;
 use rusqlite::{params, Connection};
@@ -99,7 +100,7 @@ enum Status {
     Trash,
 }
 
-fn valid_id(id: &str) -> bool {
+pub(super) fn valid_id(id: &str) -> bool {
     id.len() == 36
         && id.bytes().enumerate().all(|(i, b)| {
             if matches!(i, 8 | 13 | 18 | 23) {

@@ -11,14 +11,15 @@ export const routes = {
 }
 export type Route = keyof typeof routes
 export const destinations = Object.keys(routes) as Route[]
-export const href = (route: Route) => '#/' + route.toLowerCase()
+export const href = (route: Route | 'Search') => '#/' + route.toLowerCase()
 function subscribe(listener: () => void) {
   window.addEventListener('hashchange', listener)
   return () => window.removeEventListener('hashchange', listener)
 }
 export function useRoute() {
-  return useSyncExternalStore(
-    subscribe,
-    () => destinations.find((r) => href(r) === location.hash) ?? 'Home',
+  return useSyncExternalStore(subscribe, () =>
+    location.hash === href('Search')
+      ? ('Search' as const)
+      : (destinations.find((r) => href(r) === location.hash) ?? 'Home'),
   )
 }

@@ -1,4 +1,4 @@
-//! Nineteen real WebView2 processes, isolated from the owner's profile. Build the frontend first.
+//! Twenty-one real WebView2 processes, isolated from the owner's profile. Build the frontend first.
 #[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod desktop;
@@ -8,10 +8,19 @@ use tauri::Manager;
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     if args.len() == 1 {
-        let id = format!("local.cotidie.notescheck.p{}", std::process::id());
+        let id = format!(
+            "local.cotidie.notescheck.p{}t{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_millis()
+        );
         for phase in [
             "create",
             "restart",
+            "search",
+            "search_restart",
             "journal",
             "journal_restart",
             "calendar",
@@ -119,6 +128,11 @@ await find('form.setting input[value=""]')
 if(document.querySelector('h1').textContent.includes('Demo'))throw Error()
 const note=await find('.highlights.notes .entry')
 if(!note.textContent.includes('Settings test'))throw Error()
+document.querySelector('.toolbar .search').click()
+await find('.quick-search input')
+if(document.querySelector('.history-row,.quick-search .search-hit'))throw Error()
+document.querySelector('[aria-label="Close search"]').click()
+await new Promise(r=>setTimeout(r,25))
 note.click()
 await find('.paper [spellcheck="false"]')
 "#
@@ -143,7 +157,7 @@ await find('.paper [spellcheck="false"]')
  document.querySelector('a[aria-label="Archive"]').click()
  ;(await find('#collection-1')).click()
  ;(await find('.recovery-preview')).click()
- if(!(await find('.tag-details section')).textContent.includes('Restart check'))throw Error()
+ if(!(await find('.tag-details section')).textContent.includes('Revised check'))throw Error()
  ;(await find('.recovery-actions .tag-primary')).click()
  await find('.tag-pane .recovery-empty')
  document.querySelector('#collection-0').click()
@@ -286,6 +300,36 @@ await find('.paper [spellcheck="false"]')
  const title=await find('[aria-label="Entry title"]')
  if(title.value!=='Disposable entry')throw Error()
  "#
+    } else if args[1] == "search" {
+        r#"
+ const fill=(input,value)=>{
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value)
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ document.querySelector('.toolbar .search').click()
+ fill(await find('.quick-search input'),'sample.txt')
+ ;(await find('.quick-search .search-hit')).click()
+ const editor=await find('.tiptap')
+ editor.dispatchEvent(new KeyboardEvent('keydown',{key:'f',ctrlKey:true,bubbles:true,cancelable:true}))
+ fill(await find('[aria-label="Find in document"]'),'Restart')
+ await find('.find-current')
+ fill(await find('[aria-label="Replace with"]'),'Revised')
+ ;[...document.querySelectorAll('.find-bar button')].find(el=>el.textContent.startsWith('Replace all')).click()
+ while(!editor.textContent.includes('Revised check'))await new Promise(r=>setTimeout(r,20))
+ "#
+    } else if args[1] == "search_restart" {
+        r#"
+ document.querySelector('.toolbar .search').click()
+ const query=await find('.history-row button')
+ if(query.textContent!=='sample.txt')throw Error()
+ await find('.quick-search .search-hit')
+ const input=await find('.quick-search input')
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Revised check')
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+ ;(await find('.quick-search mark')).click()
+ const editor=await find('.tiptap')
+ if(!editor.textContent.includes('Revised check')||!editor.querySelector('a[download="sample.txt"]'))throw Error()
+ "#
     } else if args[1] == "journal" {
         r#"
  document.querySelector('.prompt > button').click()
@@ -338,6 +382,7 @@ await find('.paper [spellcheck="false"]')
         window.eval(format!(r#"(async()=>{{
  async function find(selector){{while(!document.querySelector(selector))await new Promise(r=>setTimeout(r,15));return document.querySelector(selector)}}
  await find('.home,.writing')
+ await new Promise(r=>setTimeout(r,150))
  {script}
  history.replaceState(null,'','#check-complete')
  }})()"#)).unwrap();

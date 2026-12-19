@@ -100,8 +100,27 @@ export function Settings({ session, category, choose, start, weekChanged }: Prop
               {field(
                 'remember',
                 'Remember last opened document',
-                'Only reopen active writing in its own workspace.',
+                'Turning this off also clears the five recent documents.',
               )}
+            </section>
+            <section className="card options">
+              {field(
+                'rememberSearch',
+                'Remember recent searches',
+                'Turning this off clears up to ten saved searches.',
+              )}
+              <Button
+                disabled={!p.searches.length}
+                onClick={() => run(() => settings.update({ searches: [] }))}
+              >
+                Clear search history
+              </Button>
+              <Button
+                disabled={!p.opened.length}
+                onClick={() => run(() => settings.update({ opened: [] }))}
+              >
+                Clear recent documents
+              </Button>
             </section>
             {native ? (
               <section className="card options">
@@ -429,6 +448,8 @@ export function Settings({ session, category, choose, start, weekChanged }: Prop
             {confirm === 'all' || category === 'Data & Recovery'
               ? 'Automatic cleanup will stop. '
               : ''}
+            {(confirm === 'all' || category === 'General') &&
+              'Recent searches and recent documents will be cleared. '}
             Your writing, formatting and recoverable items will stay intact.
           </Confirm>
         )

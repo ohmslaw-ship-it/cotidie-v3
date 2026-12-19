@@ -6,6 +6,11 @@ import { Toolbar } from '../components/layout/Toolbar'
 import { Button } from '../components/ui'
 import { Home } from '../features/home/Home'
 
+import { Full, Quick, initialContext } from '../features/search/Search'
+import { Service } from '../features/search/service'
+import type { Source } from '../features/search/index'
+import { checkTarget } from '../repositories/search'
+import { record, trackOpened } from '../features/search/history'
 import { Session } from '../features/notes/session'
 import { asItem } from '../repositories/notes'
 import { useRoute, href } from './routes'
@@ -45,6 +50,22 @@ function Notice({ message, close }: { message: Message; close: () => void }) {
 export function App({ data: initial, store }: { data: Workspace; store?: Session }) {
   const [session] = useState(() => store ?? new Session(initial))
   const state = useSyncExternalStore(session.subscribe, session.snapshot)
+  const [service] = useState(() => new Service())
+  useEffect(() => service.start(session), [service, session])
+  useEffect(() => trackOpened(session), [session])
+  const [quick, show] = useState(false)
+  const [memory] = useState(() => {
+    let value = initialContext
+    return {
+      get: () => value,
+      set: (next: typeof value) => {
+        value = next
+      },
+    }
+  })
+  const [canReturn, allowReturn] = useState(false)
+  const [searchKey, restart] = useState(0)
+  const [archived, preview] = useState<{ id: string; key: string }>()
   const requested = useRoute()
   const [route, setRoute] = useState(requested)
   const [tagRequest, requestTag] = useState<{ id: string; key: string }>()
@@ -69,6 +90,20 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   )
   const [stored, day, index] = preferences
   const p = usePrefs()
+  useEffect(() => {
+    let last = settings.snapshot()
+    return settings.subscribe(() => {
+      const next = settings.snapshot()
+      if (
+        (!next.rememberSearch && last.rememberSearch) ||
+        next.searches.length < last.searches.length
+      ) {
+        memory.set(initialContext)
+        allowReturn(false)
+      }
+      last = next
+    })
+  }, [memory])
   const weekStart = firstDay(p.systemWeek, stored)
   const [collapsed, collapse] = useState(false)
   useBackground(session, p, now)
@@ -79,7 +114,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   const [category, choose] = useState<Group>('General')
   const { id: activeId, status: activeStatus, journal: activeJournal } = state.draft?.note ?? {}
   useEffect(() => {
-    const patch: Partial<typeof p> = { last: route }
+    const patch: Partial<typeof p> = route === 'Search' ? {} : { last: route }
     if (activeStatus === 'active' && p.remember)
       patch[activeJournal ? 'journalId' : 'noteId'] = activeId
     if (route === 'Calendar' && p.calendar === 'Last viewed month')
@@ -133,6 +168,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
           session.clear()
         setNow(new Date())
         if (requested !== 'Journal') setHistoryRequested(false)
+        if (requested !== 'Archive') preview(undefined)
         if (requested !== 'Tags') requestTag(undefined)
         setRoute(requested)
         setFocus(false)
@@ -162,7 +198,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       if (
         !action ||
         (action === 'focus' && (!writing || !state.draft)) ||
-        (action === 'save' && !state.draft)
+        ((action === 'save' || action === 'find') && !state.draft)
       )
         return
       e.preventDefault()
@@ -186,18 +222,12 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
         case 'sidebar':
           collapse(!collapsed)
           break
-        case 'search': {
-          const search = () => {
-            const input = document.querySelector<HTMLInputElement>('.search input')
-            input?.focus()
-            input?.select()
-          }
-          if (focused) {
-            setFocus(false)
-            requestAnimationFrame(search)
-          } else search()
+        case 'search':
+          show(true)
           break
-        }
+        case 'find':
+          window.dispatchEvent(new Event('cotidie-find'))
+          break
       }
     }
     window.addEventListener('keydown', key)
@@ -219,6 +249,41 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     void invoke('editor_ready').catch(() => session.report('Close protection unavailable.'))
     return () => window.removeEventListener('cotidie-close', close)
   }, [session])
+  function result(target: Source, query: string) {
+    show(false)
+    void session.run(async () => {
+      const { notes, catalog } = session.snapshot()
+      if ('documents' in target) {
+        if (!catalog.tags.some((t) => t.id === target.id && !t.deleted)) throw Error()
+        await checkTarget(catalog.version).catch(() => {
+          service.unavailable(target, catalog.version)
+          throw Error()
+        })
+        requestTag({ id: target.id, key: crypto.randomUUID() })
+        location.hash = href('Tags')
+      } else {
+        const n = notes.find((n) => n.id === target.id)
+        if (!n || n.status === 'trash' || n.status !== target.status) throw Error()
+        await checkTarget(catalog.version, n).catch(() => {
+          service.unavailable(n, catalog.version)
+          throw Error()
+        })
+        if (n.status === 'archived') {
+          preview({ id: n.id, key: crypto.randomUUID() })
+          location.hash = href('Archive')
+        } else {
+          await session.open(n.id).catch(() => {
+            service.unavailable(n, catalog.version)
+            throw Error()
+          })
+          location.hash = href(n.journal ? 'Journal' : 'Notes')
+        }
+      }
+      if (route === 'Search') allowReturn(true)
+      record(session, query)
+    })
+  }
+  const searchProps = { session, service, today, open: result }
   function open(item: Item, favorite = false) {
     void session
       .run(async () => {
@@ -265,12 +330,8 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
           <Toolbar
             collapsed={collapsed}
             restore={() => collapse(false)}
-            chooseTag={(id) => {
-              requestTag({ id, key: crypto.randomUUID() })
-              location.hash = href('Tags')
-            }}
+            search={() => show(true)}
             data={data}
-            open={open}
             notify={() =>
               setMessage({
                 title: 'Notifications',
@@ -293,7 +354,9 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
                     : ''
             }
           >
-            {route === 'Home' ? (
+            {route === 'Search' ? (
+              <Full key={searchKey} {...searchProps} memoryRef={memory} />
+            ) : route === 'Home' ? (
               <Home
                 personalize={() => {
                   choose('Home & Dashboard')
@@ -349,7 +412,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
               </Suspense>
             ) : route === 'Archive' ? (
               <Suspense fallback={<p role="status">Opening archive…</p>}>
-                <Archive session={session} />
+                <Archive session={session} key={archived?.key} initial={archived?.id} />
               </Suspense>
             ) : writing ? (
               <Suspense fallback={<p role="status">Opening notes…</p>}>
@@ -371,6 +434,27 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
             )}
           </main>
         </div>
+        {quick && (
+          <Quick
+            {...searchProps}
+            back={
+              canReturn && route !== 'Search'
+                ? () => {
+                    show(false)
+                    location.hash = href('Search')
+                  }
+                : undefined
+            }
+            close={() => show(false)}
+            all={(query) => {
+              show(false)
+              record(session, query)
+              memory.set({ ...initialContext, query })
+              restart((k) => k + 1)
+              location.hash = href('Search')
+            }}
+          />
+        )}
         {picker && (
           <FavoritePicker
             items={data.items.filter((i) => !i.favorite)}

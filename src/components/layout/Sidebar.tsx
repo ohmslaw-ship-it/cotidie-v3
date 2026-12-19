@@ -8,7 +8,7 @@ export function Sidebar({
   open,
   add,
 }: {
-  active: Route
+  active: Route | 'Search'
   favorites: Item[]
   open: (item: Item) => void
   add: () => void

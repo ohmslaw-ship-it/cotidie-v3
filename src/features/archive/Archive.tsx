@@ -10,7 +10,7 @@ import { Details } from './Details'
 import { Actions, Dialogs, type Request, type Run } from './Dialogs'
 
 const icons = [Box, Trash2, Tags]
-export default function Archive({ session }: { session: Session }) {
+export default function Archive({ session, initial }: { session: Session; initial?: string }) {
   const { notes, catalog, busy } = session.snapshot()
   const [tab, switchTo] = useState<Tab>('Archived')
   const counts = useMemo(
@@ -60,12 +60,17 @@ export default function Archive({ session }: { session: Session }) {
           )
         })}
       </div>
-      <Collection session={session} key={tab} tab={tab} />
+      <Collection
+        initial={tab === 'Archived' ? initial : undefined}
+        session={session}
+        key={tab}
+        tab={tab}
+      />
     </div>
   )
 }
 
-function Collection({ session, tab }: { session: Session; tab: Tab }) {
+function Collection({ session, tab, initial }: { session: Session; tab: Tab; initial?: string }) {
   const { notes, catalog, busy } = session.snapshot()
   const archived = tab === 'Archived',
     tags = tab === 'Deleted Tags'
@@ -80,8 +85,7 @@ function Collection({ session, tab }: { session: Session; tab: Tab }) {
     ...(tags ? ['Name'] : ['Recently modified', 'Title']),
   ]
   const [sort, order] = useState(options[0]!)
-  const [page, go] = useState(0)
-  const [current, select] = useState<string>()
+  const [current, select] = useState<string | undefined>(initial)
   const [selected, check] = useState<string[]>([])
   const [request, show] = useState<Request>()
   const [notice, report] = useState('')
@@ -94,6 +98,9 @@ function Collection({ session, tab }: { session: Session; tab: Tab }) {
   const filtered = useMemo(
     () => results(rows, term, kind, tag, sort),
     [rows, term, kind, tag, sort],
+  )
+  const [page, go] = useState(() =>
+    initial ? Math.max(0, Math.floor(filtered.findIndex((r) => r.id === initial) / pageSize)) : 0,
   )
   const index = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1))
   const visible = filtered.slice(index * pageSize, (index + 1) * pageSize)

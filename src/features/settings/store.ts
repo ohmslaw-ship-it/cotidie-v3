@@ -37,12 +37,17 @@ export function createStore(write = writeProfile) {
     present(values)
     listeners.forEach((f) => f())
   }
-  function update(patch: Partial<Prefs>, week?: number) {
+  function update(change: Partial<Prefs> | ((current: Prefs) => Partial<Prefs>), week?: number) {
     const next = pending.then(async () => {
+      const patch = typeof change === 'function' ? change(prefs) : change
       const values = { ...prefs, ...patch }
       for (const key of Object.keys(patch) as Key[])
         if (!registry[key].valid(values[key])) throw Error()
-      if (!values.remember) values.noteId = values.journalId = ''
+      if (!values.remember) {
+        values.noteId = values.journalId = ''
+        values.opened = []
+      }
+      if (!values.rememberSearch) values.searches = []
       if (week === undefined && JSON.stringify(values) === JSON.stringify(prefs)) return
       revision = await write(revision, values, week)
       publish(values)

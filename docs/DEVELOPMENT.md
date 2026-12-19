@@ -74,7 +74,7 @@ Use browser sample data for visual review. Compare the [four Home captures](APPE
 
 ## Archive checks
 
-Run `npm.cmd test -- src/features/archive` and the full Rust suite. Build dist before running notes_check. Its three recovery launches move a tagged note with a file through Archive into Trash, restart, restore through Archive, restart, verify the file and tag, confirm permanent deletion, check the remaining count and recover the deleted tag. All 19 standard launches share a disposable profile. Never run destructive validation in the owner library.
+Run `npm.cmd test -- src/features/archive` and the full Rust suite. Build dist before running notes_check. Its three recovery launches move a tagged note with a file through Archive into Trash, restart, restore through Archive, restart, verify the file and tag, confirm permanent deletion, check the remaining count and recover the deleted tag. All 21 standard launches share a disposable profile. Never run destructive validation in the owner library.
 
 See [the review record](ARCHIVE.md) for Edge coverage. Repeat with sample data at 760×520 and a large desktop size. Check that selecting a title does not check its box. Switch filters and pages, cancel deletion with Escape and verify focus. Test a mixed batch of notes and journal entries with different restore destinations. Confirm that typing DELETE is required to empty document Trash. Check names, colors and counts after restoring tags.
 
@@ -92,3 +92,7 @@ cargo run --locked --features custom-protocol --example notes_check -- reminder 
 To open a disposable profile in Explorer, use the optional folder check with a fresh identifier, e.g. `cargo run --locked --features custom-protocol --example notes_check -- folder local.cotidie.notescheck.folderDemo`. Verify the matching folder and close the Explorer window.
 
 Repeat the browser review using only disposable samples. Test every category, changing the display name, scale endpoints, density and motion, rich text and keyboard scopes, all Home sections hidden, restoration, shortcut conflicts, cancellation and reset. Compare screenshots under docs/review/screenshots/settings. Use the Rust retention tests for time simulation and deletion. Never change the system clock or test purging against the owner's library.
+
+## Search checks
+
+From the root run `npm.cmd test -- src/features/search src/components/editor` and `node --expose-gc scripts/search-bench.mjs`. From src-tauri run `cargo test --locked encrypted_search_batch -- --ignored --nocapture` for a separate synthetic Windows DPAPI test. Neither benchmark needs an existing library. The standard notes_check sequence now includes two extra launches after the first note restart. They search an embedded filename, replace text, restart, check history and recent writing, and reopen through body search. Its final launch also checks reset. See [Search](SEARCH.md) for the review record and limitations.

@@ -8,6 +8,7 @@ import { changeTags, previewChange, previewEdit } from './tags'
 import { label } from '../components/ui/dates'
 export type JournalMetadata = { date: string; prompt?: string | null; dismissed: boolean }
 export type Note = Pick<Item, 'id' | 'created' | 'modified' | 'title' | 'tags'> & {
+  files?: string[]
   lifecycle?: Lifecycle
   calendarDate?: string
   journal?: JournalMetadata
@@ -37,7 +38,8 @@ export const desktop: Repository = {
       action,
     }),
   read: ({ id, revision }) => invoke('read_note', { id, revision }),
-  save: (note, content, update) => invoke('save_note', { note, content, update }),
+  save: (note, content, update) =>
+    invoke('save_note', { note: { ...note, files: undefined }, content, update }),
   change: ({ version }, change) => changeTags(version, change),
 }
 export async function initialize() {
