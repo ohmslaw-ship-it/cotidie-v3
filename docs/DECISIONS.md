@@ -84,6 +84,14 @@ The owner authorized Phase 09. Keep a single worker index in memory using comple
 
 Extend schema 8's version 1 protected personalization record with ten opt-out searches, five recent active IDs governed by document memory, and customizable Ctrl+F. General and full resets clear both histories. Preserve prior valid shortcut choices. Use temporary decorations and reverse-order replacements with first-character marks and grouped undo. Require confirmation at ten replacements. Phase 10 needs owner approval.
 
+## Cross-module integration and reliability · December 21, 2026
+
+The owner approved Phase 10 and required single-instance Windows operation. Use a main-thread Win32 mutex and an auto-reset activation event scoped to the configured local profile before Tauri startup. Keep independent revision checks, catalog validation, immediate transactions and conditional preferences. Retain schema 8 and the existing account-scoped DPAPI model. No plaintext recovery, new storage architecture or frontend permissions. See [Reliability](RELIABILITY.md).
+
+Keep a single editing Session. Bound idle and continuous autosave scheduling, serialize media, retry explicitly and keep pending drafts through rendering failures. Never promise that a forced termination saves pending writing. Reset reports completed steps in safe order. Search gets one automatic worker restart before local fallback. Page long lists and reject excessive replacements before changing any text.
+
+Defer document tabs. Per-document editor state, media ownership, undo, Find and lifecycle invalidation need a separate design and memory budget. Keep Markdown mode and unrelated product features deferred. Stop for owner review before Phase 11. Preserve the Phase 12 and Phase 13 sequence and the final repository mandate. No cleanup during Phase 10.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

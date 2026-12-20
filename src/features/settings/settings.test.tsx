@@ -8,6 +8,24 @@ import { reminderDue } from './background'
 import { label, clock, weekNumber } from '../../components/ui/dates'
 import { App } from '../../app/App'
 import { Session } from '../notes/session'
+import { resetSteps } from './Settings'
+it('reports partial reset in order and permits reconciliation without rollback', async () => {
+  const retention = vi.fn(async () => {})
+  const registration = vi.fn(async () => {}).mockRejectedValueOnce(Error())
+  const profile = vi.fn(async () => {})
+  const steps: Parameters<typeof resetSteps>[0] = [
+    ['cleanup', retention],
+    ['registration', registration],
+    ['preferences', profile],
+  ]
+  expect(await resetSteps(steps)).toContain(
+    'Reset stopped at registration. Completed steps include cleanup.',
+  )
+  expect(profile).not.toHaveBeenCalled()
+  expect(await resetSteps(steps)).toBeUndefined()
+  expect(retention).toHaveBeenCalledTimes(2)
+  expect(profile).toHaveBeenCalledOnce()
+})
 afterEach(async () => {
   cleanup()
   history.replaceState(null, '', '/')

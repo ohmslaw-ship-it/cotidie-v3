@@ -8,6 +8,7 @@ import { displayTitle, type Note } from '../../repositories/notes'
 import type { Session } from '../notes/session'
 import { historyFor, neighbors, type Entry } from './model'
 import { EntryEditor } from './EntryEditor'
+import { usePages } from '../../components/ui/usePages'
 
 export default function Journal({
   session,
@@ -35,6 +36,7 @@ export default function Journal({
   const [emptyDay, setEmptyDay] = useState(today)
   const date = entry?.journal.date ?? emptyDay
   const [all, setAll] = useState(showAll)
+  const pages = usePages(entries, entry?.id)
   const { previous, next } = neighbors(entries, date, entry?.id)
   const same = entries.filter((n) => n.journal.date === date)
   const initialized = useRef(false)
@@ -100,7 +102,8 @@ export default function Journal({
           )}
         </header>
         {!entries.length && <p className="quiet">No journal entries yet.</p>}
-        {(all ? entries : entries.slice(0, 4)).map((n) => (
+        {all && pages.controls}
+        {(all ? pages.rows : entries.slice(0, 4)).map((n) => (
           <button
             key={n.id}
             className="note-row"

@@ -6,6 +6,7 @@ import { displayTitle, type Note } from '../../repositories/notes'
 import { TagMark } from '../tags/TagMark'
 import { tagNames } from '../tags/tags'
 import { relative } from '../home/model'
+import { usePages } from '../../components/ui/usePages'
 
 export const unique = (values: string[]) => [...new Set(values.filter(Boolean))].sort()
 export function filterNotes(
@@ -68,6 +69,7 @@ export function Collection({
     () => filterNotes(notes, term, sort, favorites, tag, book, folder),
     [notes, term, sort, favorites, tag, book, folder],
   )
+  const pages = usePages(rows, selected, JSON.stringify([term, sort, favorites, tag, book, folder]))
   return (
     <section className="collection card" aria-label="Note collection">
       <header className="flex items-center justify-between">
@@ -165,7 +167,9 @@ export function Collection({
           </Button>
         </div>
       )}
+      {pages.controls}
       <div
+        key={pages.page}
         className="rows"
         onKeyDown={(e) => {
           const row = e.target as HTMLElement
@@ -188,7 +192,7 @@ export function Collection({
         {!rows.length && (
           <p className="quiet">{notes.length ? 'No matching notes.' : 'No notes yet.'}</p>
         )}
-        {rows.map((n) => (
+        {pages.rows.map((n) => (
           <button
             className="note-row"
             key={n.id}

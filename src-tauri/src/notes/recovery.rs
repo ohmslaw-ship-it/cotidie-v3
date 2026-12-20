@@ -40,7 +40,7 @@ pub(super) fn summary(db: &Connection, id: &str, revision: u32) -> Result<Summar
             params![id, revision],
             |r| r.get(0),
         )
-        .map_err(|_| CONFLICT)?;
+        .map_err(read_error)?;
     let n: Summary = serde_json::from_slice(&transform(&bytes, false)?).map_err(|_| ERROR)?;
     if n.id != id || n.revision != revision {
         return Err(ERROR);

@@ -18,6 +18,7 @@ self.onmessage = ({ data }: MessageEvent<Message>) => {
         failed = true
       }
     }
+    self.postMessage({ ticket: 0, failed })
     return
   }
   const { ticket, request } = data

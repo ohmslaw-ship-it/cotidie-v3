@@ -96,3 +96,38 @@ Repeat the browser review using only disposable samples. Test every category, ch
 ## Search checks
 
 From the root run `npm.cmd test -- src/features/search src/components/editor` and `node --expose-gc scripts/search-bench.mjs`. From src-tauri run `cargo test --locked encrypted_search_batch -- --ignored --nocapture` for a separate synthetic Windows DPAPI test. Neither benchmark needs an existing library. The standard notes_check sequence now includes two extra launches after the first note restart. They search an embedded filename, replace text, restart, check history and recent writing, and reopen through body search. Its final launch also checks reset. See [Search](SEARCH.md) for the review record and limitations.
+
+## Phase 10 reliability checks
+
+Read [Reliability](RELIABILITY.md) for workloads and limitations. Use the Rust environment at the top of this document. After the regular checks, build dist before starting the examples. Keep the normal app and older tray processes closed. Do not launch the production profile for destructive tests.
+
+From the root, use the existing optional workspace-local playwright-core installation with Edge. If missing, install it locally with `npm.cmd install --prefix .tools --no-save playwright-core@1.66.0`. These scripts create a loopback Vite server and temporary browser. They use demonstration data only.
+
+```powershell
+node --expose-gc scripts/search-bench.mjs
+node scripts/reliability.mjs --large
+node scripts/reliability.mjs --editor
+node scripts/reliability.mjs
+foreach ($zone in 'America/Los_Angeles','Pacific/Kiritimati','Asia/Kolkata') {
+  $env:TZ = $zone
+  npm.cmd test -- src/features/journal/model.test.ts src/features/calendar/model.test.ts src/features/search/search.test.tsx src/features/settings/background.test.ts src/features/appearance/model.test.ts
+}
+```
+
+In a fresh PowerShell session from src-tauri, run the following on Windows with WebView2. The ignored interruption test launches and kills its own disposable children. The large disk benchmark requires temporary disk space and took about 150 seconds. Both use unique test directories. The native test examples create separate local.cotidie.notescheck profiles. The profile timing loop intentionally shares a new profile across three launches.
+
+```powershell
+cargo test --locked interrupted -- --ignored --nocapture
+cargo test --locked encrypted_library -- --ignored --nocapture
+cargo test --locked encrypted_search_batch -- --ignored --nocapture
+cargo test --locked startup_roundtrip -- --ignored
+cargo run --locked --example window_check
+cargo run --locked --features custom-protocol --example notes_check
+cargo run --locked --features custom-protocol --example reliability_check
+$id = "local.cotidie.notescheck.performance$PID"
+1..3 | ForEach-Object { cargo run --locked --features custom-protocol --example notes_check -- profile $id }
+```
+
+The new example expects one owner in three simultaneous launches. It checks activation, shutdown handoff, retry after lock contention, forced termination, recovery, undo and redo, Journal date and Calendar, near-limit media and a second encrypted profile of 5,000 records. Test markers carry only phase names or numeric measurements. The normal executable accepts no test profile switch. The optional silent reminder from Settings checks requires Windows to allow delivery. Exit 5 indicates a reported failure and 6 indicates a missing display callback. Respect Windows quiet mode.
+
+Rebuild with `npm.cmd run build:desktop` from the project root. Compare the exact path in `Launch cotidie.cmd` with the build output. Never change an application identifier to work around a startup or protection error.

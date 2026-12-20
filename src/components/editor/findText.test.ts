@@ -1,7 +1,39 @@
 import { it, expect } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { extensions, validate } from './document'
-import { decorate, findText, highlights, replace } from './findText'
+import { decorate, findText, highlights, replace, replacementIssue } from './findText'
+
+it('bounds dense highlights and rejects unsafe expansions without changing any text', () => {
+  const e = new Editor({
+    extensions,
+    content: {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'hello '.repeat(3000) }] },
+        media,
+      ],
+    },
+  })
+  try {
+    const doc = e.state.doc
+    e.registerPlugin(highlights)
+    decorate(e, findText(doc, options), 2999)
+    expect(e.view.dom.querySelectorAll('.find-hit').length).toBeLessThanOrEqual(250)
+    expect(e.view.dom.querySelector('.find-current')).toBeTruthy()
+    const expansion = 'x'.repeat(4096)
+    expect(replacementIssue(3000, expansion)).toContain('too large')
+    expect(replace(e, doc, options, 'all', expansion)).toBeUndefined()
+    expect(e.state.doc).toBe(doc)
+    replace(e, doc, options, 'all', 'yes')
+    expect(e.state.doc.textContent).toBe('yes '.repeat(3000))
+    expect(e.commands.undo()).toBe(true)
+    expect(e.state.doc.eq(doc)).toBe(true)
+    expect(e.commands.redo()).toBe(true)
+    expect(e.state.doc.child(1).eq(doc.child(1))).toBe(true)
+  } finally {
+    e.destroy()
+  }
+})
 
 const options = { query: 'hello', sensitive: false, whole: false }
 const media = { type: 'media', attrs: { name: 'hello.jpg', src: 'data:image/jpeg;base64,QQ==' } }

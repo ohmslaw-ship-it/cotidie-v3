@@ -4,6 +4,8 @@ Use the Windows app for persistent writing. The browser development preview keep
 
 ## Writing and browsing
 
+All Entries uses 100-entry pages for long histories. The current entry, previous and next actions and date picker still use the complete active history. See [Reliability](RELIABILITY.md) for the shared save, import and retry behavior.
+
 - New Journal Entry on Home creates an entry for today. Write in Journal carries the visible Home prompt. Inside Journal the new entry button uses the selected date, including past dates. Each explicit creation saves a blank entry. Browsing alone creates nothing.
 - Select a day to open its most recently created active entry. Dots mark days with active entries. The solid selection and outline for today are independent. Arrow keys move by day or week. Home and End move to week boundaries. Page Up and Page Down move by month, Shift with either moves by year. Enter or Space selects. Calendar preferences below the list changes the first weekday here and on Home.
 - Choose another entry on the same day from the numbered selector. Previous Entry goes older and Next Entry goes newer. View All expands the four most recent entries into the complete list. Home highlights use recent modifications. Your Week counts active and archived documents by actual creation time, even for backdated writing.

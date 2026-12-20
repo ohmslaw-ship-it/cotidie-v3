@@ -1,4 +1,5 @@
-import { Component, StrictMode, type ReactNode } from 'react'
+import { StrictMode } from 'react'
+import { Boundary } from './app/Boundary'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import './styles/base.css'
@@ -21,19 +22,6 @@ function Failure({ message }: { message: string }) {
       <Button onClick={() => location.reload()}>Retry</Button>
     </main>
   )
-}
-class Boundary extends Component<{ children: ReactNode }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  render() {
-    return this.state.failed ? (
-      <Failure message="An unexpected interface error occurred." />
-    ) : (
-      this.props.children
-    )
-  }
 }
 const root = createRoot(document.getElementById('root')!)
 async function open() {

@@ -15,7 +15,12 @@ rusqlite = { version = "0.38", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 winreg = "0.56"
-windows-sys = { version = "0.61.2", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_System_SystemInformation"] }
+dirs = "7"
+windows-sys = { version = "0.61.2", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+
+[dev-dependencies]
+rusqlite = { version = "0.38", features = ["hooks"] }
+windows-sys = { version = "0.61.2", features = ["Win32_System_ProcessStatus"] }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]

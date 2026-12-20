@@ -16,7 +16,7 @@ export function DocumentEditor({
   track,
 }: {
   focus?: boolean
-  track: (work: Promise<void>) => void
+  track: (work: () => Promise<void>) => void
   editable: boolean
   content: JSONContent
   change: (doc: Node) => void

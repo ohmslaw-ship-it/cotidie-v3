@@ -16,10 +16,11 @@ function subscribe(listener: () => void) {
   window.addEventListener('hashchange', listener)
   return () => window.removeEventListener('hashchange', listener)
 }
+export function currentRoute() {
+  return location.hash === href('Search')
+    ? ('Search' as const)
+    : (destinations.find((r) => href(r) === location.hash) ?? 'Home')
+}
 export function useRoute() {
-  return useSyncExternalStore(subscribe, () =>
-    location.hash === href('Search')
-      ? ('Search' as const)
-      : (destinations.find((r) => href(r) === location.hash) ?? 'Home'),
-  )
+  return useSyncExternalStore(subscribe, currentRoute)
 }

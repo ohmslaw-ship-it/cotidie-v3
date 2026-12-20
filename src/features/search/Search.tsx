@@ -22,6 +22,7 @@ type Props = {
   session: Session
   service: Service
   today: string
+  zone: string
   open: (n: Source, query: string) => void
 }
 function Status({
@@ -48,6 +49,7 @@ function Status({
                 ? 'Your library is empty.'
                 : 'No matching items. Try another query or remove a filter.'}
         {partial ? ' · Indexing… Results may be incomplete.' : ''}
+        {data.degraded ? ' · Search recovered locally and may be slower.' : ''}
         {failed ? ' · Some items could not be searched. Reopen the workspace to retry.' : ''}
       </small>
     </>
@@ -58,6 +60,7 @@ export function Quick({
   session,
   service,
   today,
+  zone,
   open,
   close,
   all,
@@ -69,7 +72,10 @@ export function Quick({
   const [index, select] = useState(0)
   const enter = useRef(false)
   const p = usePrefs()
-  const request = useMemo(() => ({ ...initialContext, query, today, limit: 8 }), [query, today])
+  const request = useMemo(
+    () => ({ ...initialContext, query, today, zone, limit: 8 }),
+    [query, today, zone],
+  )
   const data = useResults(service, request, !!query.trim())
   const parsed = parse(query)
   const recent = p.opened.flatMap((id) => {
@@ -127,7 +133,7 @@ export function Quick({
         close()
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
           e.preventDefault()
           e.stopPropagation()
           close()
@@ -227,6 +233,7 @@ export function Full({
   service,
   session,
   today,
+  zone,
   open,
   memoryRef,
 }: Props & { memoryRef: { get: () => Context; set: (next: Context) => void } }) {
@@ -245,13 +252,14 @@ export function Full({
       sort,
       page,
       today,
+      zone,
       limit: 24,
     }),
-    [query, filters, sort, page, today, tagNames],
+    [query, filters, sort, page, today, tagNames, zone],
   )
   const data = useResults(service, request)
   const parsed = parse(query)
-  const hit = data.hits.find((h) => h.key === selected) ?? data.hits[0]
+  const hit = selected ? data.hits.find((h) => h.key === selected) : data.hits[0]
   const n = hit && service.sources.get(hit.key)
   function set(patch: Partial<Context>) {
     update((s) => ({ ...s, page: 0, selected: undefined, ...patch }))

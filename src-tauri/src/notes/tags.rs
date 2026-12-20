@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+mod reliability;
 use std::collections::{HashMap, HashSet};
 
 const STALE: &str = "Tags changed elsewhere. Reopen the workspace before editing tags.";
@@ -460,7 +462,7 @@ fn write(
     // Reserve the writer before reading revisions. Protected history can save concurrently.
     let tx = db
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
-        .map_err(|_| ERROR)?;
+        .map_err(storage_error)?;
     if note.status != Status::Active
         || (note.revision != 0
             && recovery::summary(&tx, &note.id, note.revision)?.status != Status::Active)
@@ -511,7 +513,7 @@ fn write(
         result = Some(catalog);
     }
     let revision = save(&tx, note, content)?;
-    tx.commit().map_err(|_| ERROR)?;
+    tx.commit().map_err(storage_error)?;
     Ok((revision, result))
 }
 #[tauri::command]

@@ -1,5 +1,11 @@
 # Global Search Refinement · Phase 09
 
+## Phase 10 update
+
+[Reliability](RELIABILITY.md) supersedes the original worker and Find limits below. Indexing stays partial through batch acknowledgement. An error or eight seconds without progress triggers at most one worker replacement, followed by a local fallback if needed. A temporary storage failure leaves the result available for another opening attempt. A stale revision invalidates it.
+
+Each fuzzy anchor examines up to 256 locations and 32 length-compatible candidate runs, skipping consecutive repeats. Literal matches remain independent. Find decorates up to 250 surrounding results and asks for refinement above 100,000 matches. Replace All declines over 10,000 edits or more than 8 MiB of replacement text before changing the document. Existing storage size limits still apply.
+
 ## Finding writing
 
 Use the toolbar or Ctrl+K from any workspace. Quick Search leaves the current workspace mounted and focuses the search field. Up and Down wrap through up to eight hits or recent documents. Enter opens the selection, Escape dismisses the dialog and restores focus. Tab and Shift+Tab move through controls. Choose **View all results** for Full Search. It also works with an empty query. Quick Search offers **Return to previous results** after opening a Full Search result. The search route is always `#/search`. Text, filters, order, page and selection stay in application memory.

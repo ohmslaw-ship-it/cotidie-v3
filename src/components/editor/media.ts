@@ -28,12 +28,18 @@ export async function insertFile(editor: Editor, file: File, image: boolean) {
   if (image && !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw Error()
   let bytes = file.size
   editor.state.doc.descendants((n) => {
-    if (n.type.name === 'media') bytes += n.attrs.src.split(',')[1].length * 0.75
+    if (n.type.name === 'media') {
+      const src: string = n.attrs.src
+      bytes +=
+        (src.length - src.indexOf(',') - 1) * 0.75 -
+        (src.endsWith('==') ? 2 : src.endsWith('=') ? 1 : 0)
+    }
   })
   if (bytes > 12 * 1024 * 1024) throw Error()
   const src = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onerror = reject
+    reader.onabort = reject
     reader.onload = () => resolve(String(reader.result))
     reader.readAsDataURL(image ? file : new Blob([file], { type: 'application/octet-stream' }))
   })

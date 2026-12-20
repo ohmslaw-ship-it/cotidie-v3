@@ -6,6 +6,7 @@ use std::{process::Command, thread, time::Duration};
 use tauri::Manager;
 
 fn main() {
+    let start = std::time::Instant::now();
     let args: Vec<_> = std::env::args().collect();
     if args.len() == 1 {
         let id = format!(
@@ -48,9 +49,17 @@ fn main() {
     let mut context = tauri::generate_context!();
     assert!(args[2].starts_with("local.cotidie.notescheck."));
     context.config_mut().identifier = args[2].clone();
+    let Some(owner) = desktop::instance::acquire(&args[2]).unwrap() else {
+        assert!(args[1] == "activate");
+        return;
+    };
+    assert_ne!(args[1], "activate", "second process became an owner");
     let tray_check = args[1] == "preferences";
     let appearance_script;
-    let script = if args[1] == "folder" {
+    let profiling = args[1] == "profile";
+    let script = if profiling {
+        include_str!("profile.js")
+    } else if args[1] == "folder" {
         r#"
 document.querySelector('a[aria-label="Settings"]').click()
 ;(await find('[data-section="Data & Recovery"]')).click()
@@ -77,8 +86,11 @@ const time=document.querySelector('input[type=time]')
 const now=new Date()
 Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(time,[now.getHours(),now.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':'))
 time.dispatchEvent(new Event('input',{bubbles:true}))
-for(let i=0;i<120&&!delivered;i++)await new Promise(r=>setTimeout(r,80))
-if(delivered!==1)throw Error()
+for(let i=0;i<120&&!delivered&&!document.querySelector('dialog[open]');i++)await new Promise(r=>setTimeout(r,80))
+if(delivered!==1){
+  history.replaceState(null,'','?'+(document.querySelector('dialog[open]')?'reminder-denied':'reminder-timeout')+location.hash)
+  throw Error()
+}
 desktop.click()
 while(desktop.checked)await new Promise(r=>setTimeout(r,25))
 "#
@@ -361,7 +373,7 @@ await find('.paper [spellcheck="false"]')
  "#
     };
     let script = script.to_owned();
-    let app = desktop::builder().build(context).unwrap();
+    let app = desktop::builder(owner).build(context).unwrap();
     let handle = app.handle().clone();
     thread::spawn(move || {
         let window = loop {
@@ -379,6 +391,25 @@ await find('.paper [spellcheck="false"]')
             }
             thread::sleep(Duration::from_millis(50))
         }
+        if profiling {
+            println!("Process main to ready {:?}", start.elapsed());
+            window.eval(script).unwrap();
+            for _ in 0..1000 {
+                if let Some(times) = window
+                    .url()
+                    .unwrap()
+                    .fragment()
+                    .and_then(|f| f.strip_prefix("timing-"))
+                {
+                    assert!(times.chars().all(|c| c.is_ascii_digit() || c == '-'));
+                    println!("ms Home Journal Calendar Tags Archive Settings Notes create type flush media create switch Quick query: {times}");
+                    window.close().unwrap();
+                    return;
+                }
+                thread::sleep(Duration::from_millis(25));
+            }
+            std::process::exit(4)
+        }
         window.eval(format!(r#"(async()=>{{
  async function find(selector){{while(!document.querySelector(selector))await new Promise(r=>setTimeout(r,15));return document.querySelector(selector)}}
  await find('.home,.writing')
@@ -386,7 +417,12 @@ await find('.paper [spellcheck="false"]')
  {script}
  history.replaceState(null,'','#check-complete')
  }})()"#)).unwrap();
-        for _ in 0..400 {
+        for _ in 0..700 {
+            match window.url().unwrap().query() {
+                Some("reminder-denied") => std::process::exit(5),
+                Some("reminder-timeout") => std::process::exit(6),
+                _ => {}
+            }
             if window.url().unwrap().fragment() == Some("check-complete") {
                 assert!(window.is_visible().unwrap());
                 if tray_check {

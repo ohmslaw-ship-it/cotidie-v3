@@ -67,7 +67,9 @@ function similar(text: string, q: string) {
   const size = q.length >= 7 ? 3 : 2
   for (const seed of [q.slice(0, size), q.slice(-size)]) {
     let start = 0
-    for (let tries = 0; tries < 32; tries++) {
+    let previous = ''
+    let distinct = 0
+    for (let tries = 0; tries < 256 && distinct < 32; tries++) {
       const pos = text.indexOf(seed, start)
       if (pos < 0) break
       let l = pos,
@@ -75,7 +77,12 @@ function similar(text: string, q: string) {
       while (l > 0 && pos - l <= q.length && /[\p{L}\p{N}]/u.test(text[l - 1]!)) l--
       while (r < text.length && r - l <= q.length + 1 && /[\p{L}\p{N}]/u.test(text[r]!)) r++
       start = Math.max(pos + 1, r)
-      if (Math.abs(r - l - q.length) <= 1 && oneEdit(q, text.slice(l, r))) return text.slice(l, r)
+      if (Math.abs(r - l - q.length) > 1) continue
+      const candidate = text.slice(l, r)
+      if (candidate === previous) continue
+      previous = candidate
+      distinct++
+      if (oneEdit(q, candidate)) return candidate
     }
   }
 }

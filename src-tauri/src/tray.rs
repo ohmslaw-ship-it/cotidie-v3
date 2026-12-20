@@ -32,13 +32,17 @@ pub fn window_state(restore: bool) -> tauri::plugin::TauriPlugin<tauri::Wry> {
     .build()
 }
 
+pub fn show(window: &tauri::WebviewWindow) {
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
 pub fn menu_action(app: &tauri::AppHandle, event: MenuEvent, option: &Tray) {
     match event.id.as_ref() {
         "show" => {
             if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.unminimize();
-                let _ = window.set_focus();
+                show(&window);
             }
         }
         "quit" => {

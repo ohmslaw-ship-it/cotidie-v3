@@ -1,5 +1,9 @@
 # Settings & Personalization · Phase 8
 
+## Phase 10 update
+
+Launching a second updated copy requests restoration of the existing window. A failed Quit restores access to pending writing and cancels the Quit flag. Reset reports the failed step and completed steps. Correct the reported problem and repeat Reset. Cleanup, Windows registration, protected preferences and appearance are reconciled in that order. See [Reliability](RELIABILITY.md) for the isolated Windows checks and remaining OS limitations.
+
 Open Settings in the sidebar, use the local profile button or press Ctrl+comma. Tab and Shift+Tab navigate the categories and controls. Enter or Space activates a button. Escape cancels a confirmation. Browser development is a temporary demonstration with no Windows storage, registration or desktop delivery. Reload discards it.
 
 ## Ownership and defaults

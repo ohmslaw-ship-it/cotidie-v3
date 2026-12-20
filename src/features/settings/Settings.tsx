@@ -35,6 +35,26 @@ const icons = {
   About: Info,
 }
 const sections = Object.keys(groups) as Group[]
+export async function resetSteps(steps: [string, () => Promise<void>][]) {
+  const completed: string[] = []
+  for (const [label, change] of steps) {
+    try {
+      await change()
+      completed.push(label)
+    } catch {
+      const progress = completed.length
+        ? ' Completed steps include ' + completed.join(', ') + '.'
+        : ''
+      return (
+        'Reset stopped at ' +
+        label +
+        '.' +
+        progress +
+        ' Check storage and permissions, then repeat Reset to finish. Your writing is unaffected.'
+      )
+    }
+  }
+}
 type Props = {
   session: Session
   category: Group
@@ -65,23 +85,42 @@ export function Settings({ session, category, choose, start, weekChanged }: Prop
   function reset(all: boolean) {
     run(async () => {
       const group = all ? undefined : category
-      if (all || group === 'Data & Recovery') await session.retain(0, true)
+      const steps: Parameters<typeof resetSteps>[0] = []
+      if (all || group === 'Data & Recovery')
+        steps.push(['disable automatic cleanup', () => session.retain(0, true)])
       if (native && (all || group === 'General')) {
-        try {
-          setStartup(await registration(false))
-        } catch {
-          setStartup(null)
-          throw Error()
-        }
+        steps.push([
+          'remove Windows startup registration',
+          async () => {
+            try {
+              setStartup(await registration(false))
+            } catch {
+              setStartup(null)
+              throw Error()
+            }
+          },
+        ])
       }
       const week = all || group === 'Journal & Calendar' ? 1 : undefined
-      await settings.update(resetValues(group), week)
-      if (week !== undefined) weekChanged(week)
+      steps.push([
+        'restore protected preferences',
+        async () => {
+          await settings.update(resetValues(group), week)
+          if (week !== undefined) weekChanged(week)
+        },
+      ])
       if (all || group === 'Appearance') {
-        appearance.change(atmosphere)
-        await appearance.flush()
-        if (appearance.snapshot().error) throw Error()
+        steps.push([
+          'restore appearance',
+          async () => {
+            appearance.change(atmosphere)
+            await appearance.flush()
+            if (appearance.snapshot().error) throw Error()
+          },
+        ])
       }
+      const issue = await resetSteps(steps)
+      if (issue) session.report(issue)
       refresh((x) => x + 1)
       requestAnimationFrame(() => panel.current?.focus())
     })

@@ -4,7 +4,16 @@ import type { Node } from '@tiptap/pm/model'
 import { ChevronUp, ChevronDown, X } from 'lucide-react'
 import { Button, IconButton } from '../ui'
 import { Modal } from '../ui/Modal'
-import { decorate, findText, highlights, key, replace } from './findText'
+import {
+  decorate,
+  findText,
+  highlights,
+  key,
+  replace,
+  replacementIssue,
+  matchLimit,
+  highlightLimit,
+} from './findText'
 
 export function Find({ editor, doc }: { editor: Editor; doc: Node }) {
   const [shown, show] = useState(false)
@@ -15,6 +24,8 @@ export function Find({ editor, doc }: { editor: Editor; doc: Node }) {
   const [confirm, ask] = useState<Node>()
   const matches = useMemo(() => (shown ? findText(doc, options) : []), [shown, doc, options])
   const current = Math.min(index, matches.length - 1)
+  const overflow = matches.length > matchLimit
+  const issue = replacementIssue(matches.length, text)
   useEffect(() => {
     function open() {
       show(true)
@@ -41,7 +52,7 @@ export function Find({ editor, doc }: { editor: Editor; doc: Node }) {
     editor.commands.focus()
   }
   function next(delta: number) {
-    if (matches.length) move((current + delta + matches.length) % matches.length)
+    if (!overflow && matches.length) move((current + delta + matches.length) % matches.length)
   }
   function apply(all: boolean) {
     ask(undefined)
@@ -83,9 +94,7 @@ export function Find({ editor, doc }: { editor: Editor; doc: Node }) {
             set({ ...options, query: e.target.value })
           }}
         />
-        <span role="status">
-          {current + 1} of {matches.length}
-        </span>
+        <span role="status">{overflow ? '100,000+' : current + 1 + ' of ' + matches.length}</span>
         <IconButton icon={ChevronUp} label="Previous match" onClick={() => next(-1)} />
         <IconButton icon={ChevronDown} label="Next match" onClick={() => next(1)} />
         <label>
@@ -131,16 +140,19 @@ export function Find({ editor, doc }: { editor: Editor; doc: Node }) {
           maxLength={4096}
           onChange={(e) => change(e.target.value)}
         />
-        <Button disabled={!matches.length} onClick={() => apply(false)}>
+        <Button disabled={overflow || !matches.length} onClick={() => apply(false)}>
           Replace
         </Button>
         <Button
-          disabled={!matches.length}
+          disabled={!!issue || !matches.length}
           onClick={() => (matches.length >= 10 ? ask(doc) : apply(true))}
         >
-          Replace all ({matches.length})
+          Replace all ({overflow ? '100,000+' : matches.length})
         </Button>
       </div>
+      {(issue || matches.length > highlightLimit) && (
+        <small role="status">{issue ?? 'Highlighting matches near the current result.'}</small>
+      )}
       {confirm && (
         <Modal title="Replace all matches?" close={() => ask(undefined)}>
           <p>

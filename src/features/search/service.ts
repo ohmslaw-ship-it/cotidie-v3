@@ -14,7 +14,10 @@ export class Service {
   private ticket = 0
   private generation = 0
   private listeners = new Set<() => void>()
-  private status = { epoch: 0, partial: true, failed: false }
+  private status = { epoch: 0, partial: true, failed: false, degraded: false }
+  private attempts = 0
+  private watchdog?: number
+  private batches = 0
   private waiting = new Map<string, Source>()
   private pending = new Map<string, Note>()
   private invalid = new Map<string, number>()
@@ -36,33 +39,66 @@ export class Service {
     this.status = {
       epoch: this.status.epoch + 1,
       failed: this.status.failed || failed,
-      partial: !!(this.waiting.size || this.pending.size),
+      partial: !!(this.waiting.size || this.pending.size || this.batches),
+      degraded: this.attempts > 1,
     }
     this.listeners.forEach((f) => f())
     this.last = Date.now()
   }
-  start(session: Session) {
-    this.status = { ...this.status, failed: false }
-    if (typeof Worker === 'undefined') this.fallback = new SearchIndex()
-    else {
+  private watch() {
+    if (this.watchdog !== undefined || (!this.batches && !this.jobs.size)) return
+    this.watchdog = window.setTimeout(() => this.rebuild(), 8000)
+  }
+  private stopWorker() {
+    clearTimeout(this.watchdog)
+    this.watchdog = undefined
+    this.batches = 0
+    this.worker?.terminate()
+    this.worker = undefined
+    this.jobs.clear()
+  }
+  private attach() {
+    while (typeof Worker !== 'undefined' && this.attempts < 2) {
       try {
-        this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-        this.worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-          this.jobs.get(data.ticket)?.(data.result)
-          this.jobs.delete(data.ticket)
+        const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+        this.worker = worker
+        worker.onmessage = ({ data }: MessageEvent<Reply>) => {
+          if (worker !== this.worker) return
+          clearTimeout(this.watchdog)
+          this.watchdog = undefined
+          if (data.ticket === 0) this.batches--
+          else {
+            const done = this.jobs.get(data.ticket)
+            this.jobs.delete(data.ticket)
+            done?.(data.result)
+          }
+          this.watch()
+          if (data.ticket === 0 && !this.batches && this.waiting.size) this.batch([])
           if (data.failed && !this.status.failed) this.publish(true)
+          else if (data.ticket === 0) this.progress()
         }
-        this.worker.onerror = () => {
-          this.worker?.terminate()
-          this.worker = undefined
-          this.jobs.forEach((f) => f())
-          this.jobs.clear()
-          this.publish(true)
+        worker.onerror = worker.onmessageerror = () => {
+          if (worker === this.worker) this.rebuild()
         }
+        return
       } catch {
-        this.publish(true)
+        this.attempts++
       }
     }
+    this.fallback = new SearchIndex()
+  }
+  private rebuild() {
+    this.stopWorker()
+    this.attempts++
+    this.attach()
+    this.waiting = new Map(this.sources)
+    this.batch([])
+    this.publish()
+  }
+  start(session: Session) {
+    this.status = { ...this.status, failed: false }
+    this.attempts = 0
+    this.attach()
     let prev: Pick<ReturnType<Session['snapshot']>, 'notes' | 'catalog'> | undefined
     const update = () => {
       const state = session.snapshot()
@@ -101,12 +137,10 @@ export class Service {
     return () => {
       stop()
       this.generation++
-      this.worker?.terminate()
-      this.worker = undefined
+      this.stopWorker()
       this.fallback = undefined
       this.fetching = false
       clearTimeout(this.timer)
-      this.jobs.clear()
       this.sources.clear()
       this.waiting.clear()
       this.pending.clear()
@@ -115,7 +149,17 @@ export class Service {
     }
   }
   private send(message: Extract<Message, { put: Source[] }>) {
-    this.worker?.postMessage(message)
+    if (!message.put.length && !message.remove.length && !message.withoutFiles?.length) return
+    if (this.worker) {
+      try {
+        this.batches++
+        this.worker.postMessage(message)
+        this.watch()
+      } catch {
+        this.rebuild()
+      }
+      return
+    }
     if (this.fallback) {
       for (const key of message.remove) this.fallback.remove(key)
       for (const key of message.withoutFiles ?? []) this.fallback.noFiles(key)
@@ -128,10 +172,12 @@ export class Service {
     }
   }
   private progress() {
-    if ((!this.waiting.size && !this.pending.size) || Date.now() - this.last > 300) this.publish()
+    if ((!this.waiting.size && !this.pending.size && !this.batches) || Date.now() - this.last > 300)
+      this.publish()
   }
   private batch(remove: string[]) {
     clearTimeout(this.timer)
+    this.timer = undefined
     const put: Source[] = []
     let bytes = 0
     for (const [key, n] of this.waiting) {
@@ -143,7 +189,7 @@ export class Service {
       if (put.length >= 256 || bytes > 500000) break
     }
     this.send({ remove, put })
-    if (this.waiting.size)
+    if (this.waiting.size && !this.batches && this.timer === undefined)
       this.timer = window.setTimeout(() => {
         this.batch([])
         this.progress()
@@ -185,6 +231,11 @@ export class Service {
     }
     this.fetching = false
   }
+  rejected(n: Source, version: number, error: unknown) {
+    // A failed lock or a temporary IPC failure cannot establish deletion.
+    if (typeof error === 'string' && error.startsWith('Note changed or unavailable'))
+      this.unavailable(n, version)
+  }
   unavailable(n: Source, version: number) {
     const key = keyOf(n)
     this.invalid.set(key, 'status' in n ? n.revision : version)
@@ -197,14 +248,34 @@ export class Service {
   }
   query(request: Request, done: (page?: Page) => void) {
     const ticket = ++this.ticket
-    if (this.fallback) done(this.fallback.search(request))
-    else if (!this.worker) done()
+    if (this.fallback) {
+      let page: Page | undefined
+      try {
+        page = this.fallback.search(request)
+      } catch {
+        done()
+        return () => {}
+      }
+      done(page)
+    } else if (!this.worker) done()
     else {
-      this.jobs.set(ticket, done)
-      this.worker.postMessage({ request, ticket })
+      const epoch = this.status.epoch
+      this.jobs.set(ticket, (page) => {
+        if (epoch === this.status.epoch) done(page)
+      })
+      try {
+        this.worker.postMessage({ request, ticket })
+        this.watch()
+      } catch {
+        this.rebuild()
+      }
     }
     return () => {
       this.jobs.delete(ticket)
+      if (!this.jobs.size && !this.batches) {
+        clearTimeout(this.watchdog)
+        this.watchdog = undefined
+      }
     }
   }
 }
@@ -229,6 +300,7 @@ export function useResults(service: Service, request: Request, enabled = true) {
     ...(loading ? empty : (response.page ?? empty)),
     loading,
     partial: status.partial,
+    degraded: status.degraded,
     failed: status.failed || (!loading && !response.page),
   }
 }

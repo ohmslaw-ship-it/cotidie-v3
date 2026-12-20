@@ -72,6 +72,13 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [ ] Owner review. Stop before Phase 10 until approved. Retain the current visual system.
 - Future possibilities include saved searches, advanced Boolean queries, optional semantic search and explicitly scoped attachment text extraction. No AI, OCR, transcription, cloud, regular expression or multi-document editing work is authorized here.
 
+## Cross-module integration and reliability · December 21, 2026
+
+- [x] Owner authorized Phase 10. Added profile-scoped instance ownership, bounded autosave, ordered imports, failed-close recovery, render isolation and search recovery. See [issue register and verification](RELIABILITY.md).
+- [x] Checked forced termination and SQLite integrity, DPAPI libraries through 50,000 records, a 5,000-record WebView2 run, 12 MiB of attachments, long rich text, clock simulation, repeated navigation and the unbundled executable.
+- [x] Evaluated tabs and deferred them pending independent history, save, media, lifecycle and memory ownership. Keep dedicated Markdown mode deferred.
+- [ ] Owner review. Retest long startup, large attachments, physical displays, assistive technology, actual sleep, sign-in, notification activation and extended native idle. No open Phase 10 product questions.
+
 ## Development sequence
 
 - **1 · Application groundwork** — implemented.
@@ -84,8 +91,8 @@ Future enhancements include optional local and private Journal mood tracking, da
 - **7 · Archive and recovery** — implemented for review. See [Archive & Recovery](ARCHIVE.md).
 - **8 · Settings and personalization** — implemented for review. See [Settings](SETTINGS.md).
 - **9 · Global search refinement** — implemented for review. See [Search](SEARCH.md).
-- **10 · Cross-module integration and reliability** — next, awaiting owner approval. Test cross-workspace navigation, search index consistency under concurrent changes, large encrypted libraries, forced shutdown, autosave failures, search and editor races, native preference resets, sleep and wake, and comprehensive regression coverage. Evaluate independent tabs and Markdown mode. Streaks and multiple journals remain future work.
-- **11 · Production polish and packaging** — Windows packaging, installer behavior, production metadata, licensing, signing, high DPI, multiple monitors, installation and migration from the provisional identifier.
+- **10 · Cross-module integration and reliability** — implemented for review. See [Reliability](RELIABILITY.md). Streaks and multiple journals remain future work.
+- **11 · Production polish and packaging** — next, awaiting owner approval. Windows packaging, installer behavior, production metadata, licensing, signing, high DPI, multiple monitors, installation, upgrade, uninstallation, distribution readiness and migration from the provisional identifier. Coordinate the profile mutex, Windows Run key, tray, data folder and older executable shutdown during upgrades.
 - **12 · Comprehensive Design Overhaul & Refinement** — review the entire application together after all primary features are implemented, including accessibility and responsive behavior.
 - **13 · Security & Privacy Pass** — review privacy, local data protection, permissions, dependencies, validation, backups and recovery. Revisit independent password protection.
 
@@ -103,6 +110,8 @@ Review data protection, key recovery, portable encrypted backups, application id
 
 Audit index privacy and disposal, decrypted process memory, protected history, query logging, input validation, search dependencies and stale or deleted results.
 
+Review the default Windows named-object ACL and cross-session activation, crash dumps, fallback index retention, account-key loss, large IPC buffers and schema-compatible protected filename options. Keep the comprehensive design pass before this security review.
+
 Keep the final two passes in this order. Follow changes from either pass with relevant regression tests and rebuild release artifacts.
 
 ## Mandatory repository and distribution checkpoint after Phase 13
@@ -112,4 +121,4 @@ After Phase 13 and final regression validation, present an owner decision plan f
 1. Secure a complete private copy first. Preserve source and necessary history, important design references, build infrastructure, production assets including the four bundled atmospheric landscapes, licenses and legal notices. Verify a clean private build and ongoing maintainability before removing anything.
 2. Inventory source exposure, internal references, theme and design-overhaul mockups, development images and screenshots, planning documents, temporary scripts, disposable tests and artifacts, unnecessary outputs, sensitive configuration and accidental private information. Distinguish runtime assets from review images and keep required assets in distributions.
 3. Assess visibility, historical commits, forks, clones, caches, release assets and other accessible copies separately. A new deletion commit leaves old history available. Rewriting history cannot guarantee recall of prior copies.
-4. Require explicit owner approval before deleting repositories, changing visibility, rewriting history, force-pushing, removing release assets or any irreversible cleanup. No cleanup or visibility change during Phase 09.
+4. Require explicit owner approval before deleting repositories, changing visibility, rewriting history, force-pushing, removing release assets or any irreversible cleanup. No cleanup or visibility change during Phase 09 or Phase 10.

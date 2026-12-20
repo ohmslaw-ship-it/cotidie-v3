@@ -6,6 +6,13 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 
 export type Options = { query: string; whole: boolean; sensitive: boolean }
 type Match = { from: number; to: number }
+export const matchLimit = 100000
+export const highlightLimit = 250
+export function replacementIssue(count: number, text: string) {
+  if (count > matchLimit) return 'Over 100,000 matches. Refine your search.'
+  if (count > 10000 || (count && count * new TextEncoder().encode(text).length > 8 * 1024 * 1024))
+    return 'Replace all is too large. Use a shorter replacement or refine your search.'
+}
 export function findText(doc: Node, { query, whole, sensitive }: Options) {
   const matches: Match[] = []
   if (!query) return matches
@@ -23,7 +30,7 @@ export function findText(doc: Node, { query, whole, sensitive }: Options) {
       }
       offsets.push(offset)
     }
-    for (let pos = text.indexOf(term); pos >= 0;) {
+    for (let pos = text.indexOf(term); pos >= 0 && matches.length <= matchLimit;) {
       const end = pos + term.length
       const left = offsets[pos] ?? pos,
         right = offsets[end] ?? end
@@ -37,6 +44,7 @@ export function findText(doc: Node, { query, whole, sensitive }: Options) {
     }
   }
   doc.descendants((block, pos) => {
+    if (matches.length > matchLimit) return false
     if (!block.isTextblock) return
     let raw = '',
       base = pos + 1
@@ -65,10 +73,13 @@ export const highlights = new Plugin({
 })
 export function decorate(editor: Editor, matches: Match[], current: number) {
   const { state } = editor
+  const start = Math.max(0, current - Math.floor(highlightLimit / 2))
   const set = DecorationSet.create(
     state.doc,
-    matches.map(({ from, to }, i) =>
-      Decoration.inline(from, to, { class: i === current ? 'find-hit find-current' : 'find-hit' }),
+    matches.slice(start, start + highlightLimit).map(({ from, to }, i) =>
+      Decoration.inline(from, to, {
+        class: i + start === current ? 'find-hit find-current' : 'find-hit',
+      }),
     ),
   )
   editor.view.dispatch(state.tr.setMeta(key, set).setMeta('addToHistory', false))
@@ -89,7 +100,7 @@ export function replace(
     return
   const found = findText(doc, options)
   const targets = current === 'all' ? found : [found[current]!]
-  if (!targets[0]) return
+  if (!targets[0] || found.length > matchLimit || replacementIssue(targets.length, text)) return
   const tr = closeHistory(editor.state.tr)
   for (const { from, to } of targets.reverse()) {
     if (!text) tr.delete(from, to)

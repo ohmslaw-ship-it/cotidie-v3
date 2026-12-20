@@ -87,7 +87,12 @@ export function createAppearance() {
       clearTimeout(timer)
       refresh()
       const now = new Date()
-      const minute = Math.floor(now.getTime() / 60000) + '/' + now.getTimezoneOffset()
+      const minute =
+        Math.floor(now.getTime() / 60000) +
+        '/' +
+        now.getTimezoneOffset() +
+        '/' +
+        Intl.DateTimeFormat().resolvedOptions().timeZone
       if (minute !== lastMinute) clocks.forEach((update) => update(now))
       lastMinute = minute
       timer = window.setTimeout(tick, 60000 - (Date.now() % 60000))

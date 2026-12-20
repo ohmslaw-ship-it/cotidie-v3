@@ -6,14 +6,21 @@ import { TagMark } from '../../features/tags/TagMark'
 import { displayName, findName, nameError, normalizeTag } from '../../features/tags/tags'
 import type { Session } from '../../features/notes/session'
 export function SaveStatus({ session }: { session: Session }) {
-  const { status } = session.snapshot()
+  const { status, advice, importing } = session.snapshot()
   return (
     <span role="status" className="save">
       {status === 'failed' ? (
         <span className="save-error" role="alert">
-          Unable to save <Button onClick={session.flush}>Retry</Button>
+          Unable to save. Your draft is still open. {advice ?? 'Check storage and retry.'}
+          <Button onClick={() => void session.flush()}>Retry</Button>
           <Button onClick={session.saveCopy}>Save as copy</Button>
         </span>
+      ) : importing ? (
+        'Inserting file…'
+      ) : status === 'unsaved' ? (
+        'Unsaved changes'
+      ) : status === 'retrying' ? (
+        'Retrying…'
       ) : status === 'saving' ? (
         'Saving…'
       ) : isTauri() ? (

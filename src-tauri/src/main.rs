@@ -1,10 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod appearance;
+pub mod instance;
 mod notes;
-mod protection;
+pub(crate) mod protection;
 mod reminder;
 mod settings;
-mod storage;
+pub(crate) mod storage;
 pub mod tray;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
@@ -25,7 +26,7 @@ fn finish_close(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
+async fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
     let directory = app
         .path()
         .app_local_data_dir()
@@ -36,10 +37,19 @@ fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
     })
 }
 
-pub fn builder() -> tauri::Builder<tauri::Wry> {
+#[tauri::command]
+fn cancel_close(window: tauri::WebviewWindow) {
+    if let Some(option) = window.try_state::<tray::Tray>() {
+        option.quitting.store(false, Ordering::Release);
+    }
+    tray::show(&window);
+}
+
+pub fn builder(owner: instance::Owner) -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
         .plugin(tray::window_state(false))
-        .setup(|app| {
+        .setup(move |app| {
+            owner.listen(app)?;
             // An unavailable notification area must not prevent opening the workspace.
             match tray::install(app) {
                 Ok(option) => {
@@ -84,11 +94,21 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             notes::recovery::transition_documents,
             notes::tags::save_note,
             editor_ready,
+            cancel_close,
             finish_close
         ])
 }
 fn main() {
-    builder()
-        .run(tauri::generate_context!())
+    let context = tauri::generate_context!();
+    let owner = match instance::acquire(&context.config().identifier) {
+        Ok(Some(owner)) => owner,
+        Ok(None) => return,
+        Err(_) => {
+            instance::unavailable();
+            return;
+        }
+    };
+    builder(owner)
+        .run(context)
         .expect("Unable to start cotidie desktop runtime");
 }

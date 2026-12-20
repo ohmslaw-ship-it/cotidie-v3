@@ -29,13 +29,16 @@ fn clean(db: &mut Connection, request: Request, now: i64) -> Result<Option<tags:
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .map_err(|_| ERROR)?;
+    if policy != expected {
+        return Err(CONFLICT);
+    }
     if days == 0 && confirmed {
         tx.execute("UPDATE recovery_preferences SET days=0,checked_at=NULL", [])
             .map_err(|_| ERROR)?;
         tx.commit().map_err(|_| ERROR)?;
         return Ok(None);
     }
-    if !matches!(days, 30 | 60 | 90) || policy != expected || now <= 90 * DAY {
+    if !matches!(days, 30 | 60 | 90) || now <= 90 * DAY {
         return Err(CONFLICT);
     }
     if !confirmed
@@ -174,6 +177,7 @@ mod tests {
         let now = t + 30 * DAY;
         clean(&mut db, request(60, 0, true, None), now - DAY).unwrap();
         clean(&mut db, request(30, 60, true, None), now - DAY).unwrap();
+        assert!(clean(&mut db, request(0, 60, true, None), now).is_err());
         let pending = || request(30, 30, false, Some(t));
         assert!(clean(&mut db, pending(), now - 2 * DAY).is_err());
         assert!(clean(&mut db, pending(), now + 10 * DAY).is_err());

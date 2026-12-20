@@ -114,7 +114,7 @@ export function NoteEditor({
         value={n.title}
         onChange={(e) => session.edit({ title: e.target.value })}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
             e.preventDefault()
             document.querySelector<HTMLElement>('.paper .tiptap')?.focus()
           }

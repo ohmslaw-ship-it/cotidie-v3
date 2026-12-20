@@ -249,9 +249,6 @@
   outline-offset: 4px;
   text-overflow: ellipsis;
 }
-.note-title:focus {
-  outline: none;
-}
 .tags {
   flex-wrap: wrap;
   margin-bottom: 24px;
@@ -505,6 +502,9 @@ input[type='checkbox'] {
   display: none;
 }
 .save-error {
+  max-width: min(440px, calc(100vw - 40px));
+  max-height: 50vh;
+  overflow: auto;
   position: fixed;
   bottom: 20px;
   right: 20px;

@@ -114,6 +114,20 @@ it('refreshes at the boundary and on resume, listens to system mode only and cle
   expect(active()).toBe(sage)
   expect(vi.getTimerCount()).toBe(0)
 })
+it('keeps a single minute timer through repeated sleep, midnight and clock reversals', () => {
+  const { engine, stop } = setup()
+  const times: Date[] = []
+  const off = engine.subscribeClock((d) => times.push(d))
+  for (let i = 0; i < 400; i++) {
+    vi.setSystemTime(new Date(2026, 0, i % 2 ? 1 : 2, i % 24, 0))
+    document.dispatchEvent(new Event('resume'))
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(2)
+  }
+  expect(times).toHaveLength(400)
+  off()
+  stop()
+  expect(vi.getTimerCount()).toBe(0)
+})
 it('serializes preference writes, preserves a custom schedule and exposes failure for retry', async () => {
   const { engine, stop } = setup()
   const starts = [270, 600, 900, 1160]

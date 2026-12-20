@@ -13,7 +13,8 @@ import { checkTarget } from '../repositories/search'
 import { record, trackOpened } from '../features/search/history'
 import { Session } from '../features/notes/session'
 import { asItem } from '../repositories/notes'
-import { useRoute, href } from './routes'
+import { useRoute, href, currentRoute } from './routes'
+import { Boundary } from './Boundary'
 
 import { localDate } from '../components/ui/dates'
 import { another, dailyPrompt } from '../features/journal/model'
@@ -108,6 +109,10 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   const [collapsed, collapse] = useState(false)
   useBackground(session, p, now)
   const today = localDate(now)
+  const zone = useMemo(
+    () => now.getTimezoneOffset() + '/' + Intl.DateTimeFormat().resolvedOptions().timeZone,
+    [now],
+  )
   const [calendarDay, setCalendarDay] = useState<string | undefined>(() =>
     p.calendar === 'Last viewed month' && p.month ? p.month + '-01' : undefined,
   )
@@ -154,15 +159,16 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       catalog: state.catalog,
       items: [...state.notes.filter((n) => n.status === 'active').map(asItem)],
     }),
-    // Untitled journal entries use the current date format inside asItem.
+    // Re-project local Calendar placements after timezone changes. Untitled
+    // journal entries use the current date format inside asItem.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [initial, p.name, p.date, state.notes, state.catalog],
+    [initial, p.name, p.date, state.notes, state.catalog, zone],
   )
   useEffect(() => {
     if (route === requested) return
     void session.run(
       () => {
-        if (location.hash !== href(requested) && requested !== 'Home') return
+        if (currentRoute() !== requested) return
         const current = session.snapshot().draft?.note
         if (current?.status !== 'active' || requested !== (current.journal ? 'Journal' : 'Notes'))
           session.clear()
@@ -179,6 +185,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     )
   }, [session, requested, route])
   function create(book = '', folder = '', copy = false, calendarDate?: string) {
+    if (session.snapshot().busy) return
     void session.run(async () => {
       await session.create(copy, book, book ? folder : '', undefined, calendarDate)
       location.hash = href('Notes')
@@ -188,7 +195,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     function key(e: KeyboardEvent) {
       if (
         (e.key === 'F5' || (e.ctrlKey && e.key.toLowerCase() === 'r')) &&
-        (state.busy || state.status !== 'saved')
+        (state.busy || state.importing || state.status !== 'saved')
       )
         e.preventDefault()
       if (document.querySelector('dialog[open]')) return
@@ -235,19 +242,38 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   })
   useEffect(() => {
     if (!isTauri()) return
-    const close = () =>
-      session.run(
-        async () => {
-          await Promise.all([appearance.flush(), settings.flush()])
-          await invoke<void>('finish_close')
-        },
-        () => {
-          setFocus(false)
-        },
-      )
+    let closing = false
+    const close = () => {
+      if (closing) return
+      closing = true
+      void session
+        .run(
+          async () => {
+            await Promise.all([appearance.flush(), settings.flush()])
+            await invoke<void>('finish_close')
+          },
+          () => {
+            setFocus(false)
+            show(false)
+            void invoke('cancel_close').catch(() =>
+              session.report('Close cancelled. Check your pending edits before retrying.'),
+            )
+          },
+        )
+        .finally(() => {
+          closing = false
+        })
+    }
+    const hidden = () => {
+      if (document.hidden && session.snapshot().status === 'unsaved') void session.flush()
+    }
+    document.addEventListener('visibilitychange', hidden)
     window.addEventListener('cotidie-close', close)
     void invoke('editor_ready').catch(() => session.report('Close protection unavailable.'))
-    return () => window.removeEventListener('cotidie-close', close)
+    return () => {
+      window.removeEventListener('cotidie-close', close)
+      document.removeEventListener('visibilitychange', hidden)
+    }
   }, [session])
   function result(target: Source, query: string) {
     show(false)
@@ -255,8 +281,8 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       const { notes, catalog } = session.snapshot()
       if ('documents' in target) {
         if (!catalog.tags.some((t) => t.id === target.id && !t.deleted)) throw Error()
-        await checkTarget(catalog.version).catch(() => {
-          service.unavailable(target, catalog.version)
+        await checkTarget(catalog.version).catch((error) => {
+          service.rejected(target, catalog.version, error)
           throw Error()
         })
         requestTag({ id: target.id, key: crypto.randomUUID() })
@@ -264,16 +290,16 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       } else {
         const n = notes.find((n) => n.id === target.id)
         if (!n || n.status === 'trash' || n.status !== target.status) throw Error()
-        await checkTarget(catalog.version, n).catch(() => {
-          service.unavailable(n, catalog.version)
+        await checkTarget(catalog.version, n).catch((error) => {
+          service.rejected(n, catalog.version, error)
           throw Error()
         })
         if (n.status === 'archived') {
           preview({ id: n.id, key: crypto.randomUUID() })
           location.hash = href('Archive')
         } else {
-          await session.open(n.id).catch(() => {
-            service.unavailable(n, catalog.version)
+          await session.open(n.id).catch((error) => {
+            service.rejected(n, catalog.version, error)
             throw Error()
           })
           location.hash = href(n.journal ? 'Journal' : 'Notes')
@@ -283,7 +309,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       record(session, query)
     })
   }
-  const searchProps = { session, service, today, open: result }
+  const searchProps = { session, service, today, zone, open: result }
   function open(item: Item, favorite = false) {
     void session
       .run(async () => {
@@ -296,6 +322,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
       })
   }
   function start(kind: Item['kind'], context = prompt, date = localDate()) {
+    if (session.snapshot().busy) return
     if (kind === 'Notes') create()
     else
       void session.run(async () => {
@@ -354,84 +381,86 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
                     : ''
             }
           >
-            {route === 'Search' ? (
-              <Full key={searchKey} {...searchProps} memoryRef={memory} />
-            ) : route === 'Home' ? (
-              <Home
-                personalize={() => {
-                  choose('Home & Dashboard')
-                  location.hash = href('Settings')
-                }}
-                activityRecords={state.notes}
-                viewHistory={() => setHistoryRequested(true)}
-                data={data}
-                open={open}
-                start={start}
-                now={now}
-                weekStart={weekStart}
-                prompt={prompt}
-                refresh={refresh}
-              />
-            ) : route === 'Tags' ? (
-              <Suspense fallback={<p role="status">Opening tags…</p>}>
-                <Tags
-                  key={tagRequest?.key}
-                  initial={tagRequest?.id}
-                  session={session}
+            <Boundary>
+              {route === 'Search' ? (
+                <Full key={searchKey} {...searchProps} memoryRef={memory} />
+              ) : route === 'Home' ? (
+                <Home
+                  personalize={() => {
+                    choose('Home & Dashboard')
+                    location.hash = href('Settings')
+                  }}
+                  activityRecords={state.notes}
+                  viewHistory={() => setHistoryRequested(true)}
+                  data={data}
                   open={open}
+                  start={start}
                   now={now}
-                />
-              </Suspense>
-            ) : route === 'Calendar' ? (
-              <Suspense fallback={<p role="status">Opening calendar…</p>}>
-                <Calendar
-                  items={data.items}
                   weekStart={weekStart}
-                  today={today}
-                  selected={selected}
-                  select={setCalendarDay}
-                  open={open}
-                  busy={state.busy}
-                  createEntry={() => start('Journal', prompt, selected)}
-                  createNote={() =>
-                    create('', '', false, selected === today ? undefined : selected)
-                  }
-                />
-              </Suspense>
-            ) : route === 'Journal' ? (
-              <Suspense fallback={<p role="status">Opening journal…</p>}>
-                <Journal
-                  showAll={historyRequested}
-                  notes={state.notes}
-                  session={session}
-                  today={today}
                   prompt={prompt}
-                  weekStart={weekStart}
-                  changeStart={changeStart}
+                  refresh={refresh}
                 />
-              </Suspense>
-            ) : route === 'Archive' ? (
-              <Suspense fallback={<p role="status">Opening archive…</p>}>
-                <Archive session={session} key={archived?.key} initial={archived?.id} />
-              </Suspense>
-            ) : writing ? (
-              <Suspense fallback={<p role="status">Opening notes…</p>}>
-                <Notes
+              ) : route === 'Tags' ? (
+                <Suspense fallback={<p role="status">Opening tags…</p>}>
+                  <Tags
+                    key={tagRequest?.key}
+                    initial={tagRequest?.id}
+                    session={session}
+                    open={open}
+                    now={now}
+                  />
+                </Suspense>
+              ) : route === 'Calendar' ? (
+                <Suspense fallback={<p role="status">Opening calendar…</p>}>
+                  <Calendar
+                    items={data.items}
+                    weekStart={weekStart}
+                    today={today}
+                    selected={selected}
+                    select={setCalendarDay}
+                    open={open}
+                    busy={state.busy}
+                    createEntry={() => start('Journal', prompt, selected)}
+                    createNote={() =>
+                      create('', '', false, selected === today ? undefined : selected)
+                    }
+                  />
+                </Suspense>
+              ) : route === 'Journal' ? (
+                <Suspense fallback={<p role="status">Opening journal…</p>}>
+                  <Journal
+                    showAll={historyRequested}
+                    notes={state.notes}
+                    session={session}
+                    today={today}
+                    prompt={prompt}
+                    weekStart={weekStart}
+                    changeStart={changeStart}
+                  />
+                </Suspense>
+              ) : route === 'Archive' ? (
+                <Suspense fallback={<p role="status">Opening archive…</p>}>
+                  <Archive session={session} key={archived?.key} initial={archived?.id} />
+                </Suspense>
+              ) : writing ? (
+                <Suspense fallback={<p role="status">Opening notes…</p>}>
+                  <Notes
+                    session={session}
+                    focus={focused}
+                    toggle={() => setFocus(!focused)}
+                    create={create}
+                  />
+                </Suspense>
+              ) : (
+                <Settings
                   session={session}
-                  focus={focused}
-                  toggle={() => setFocus(!focused)}
-                  create={create}
+                  category={category}
+                  choose={choose}
+                  start={stored}
+                  weekChanged={(start) => setPreferences(([, key, i]) => [start, key, i])}
                 />
-              </Suspense>
-            ) : (
-              <Settings
-                session={session}
-                category={category}
-                choose={choose}
-                start={stored}
-                weekChanged={(start) => setPreferences(([, key, i]) => [start, key, i])}
-              />
-            )}
+              )}
+            </Boundary>
           </main>
         </div>
         {quick && (

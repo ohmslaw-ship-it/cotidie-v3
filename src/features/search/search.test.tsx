@@ -308,6 +308,84 @@ it('updates only committed fields and excludes purged retention candidates', asy
   expect(search('After')).toBe(0)
   stop()
 })
+it('finds a late near match behind repetitive anchors while preserving literal matching', () => {
+  const query = setup({ ...note, text: 'prostuvvity '.repeat(120) + 'prodcutivity' })
+  expect(query('productivity')).toEqual(['da'])
+  expect(query('"productivity"')).toEqual([])
+  expect(query('"prodcutivity"')).toEqual(['da'])
+})
+it('rebuilds once from current sources and falls back when the second worker goes silent', async () => {
+  vi.useFakeTimers()
+  const workers: Stub[] = []
+  class Stub {
+    onmessage?: (e: { data: unknown }) => void
+    onerror?: () => void
+    constructor() {
+      workers.push(this)
+    }
+    postMessage = vi.fn()
+    terminate = vi.fn()
+  }
+  vi.stubGlobal('Worker', Stub)
+  const session = new Session({ items: [], notes: [note] })
+  const s = new Service()
+  const stop = s.start(session)
+  try {
+    const stale = vi.fn()
+    s.query(request, stale)
+    await session.transition([note], 'trash')
+    workers[0]!.onerror!()
+    expect(workers).toHaveLength(2)
+    expect(workers[0]!.terminate).toHaveBeenCalledOnce()
+    workers[0]!.onmessage!({ data: { ticket: 1, result: { total: 1 } } })
+    workers[0]!.onerror!()
+    expect(stale).not.toHaveBeenCalled()
+    const callback = vi.fn()
+    s.query(request, callback)
+    vi.advanceTimersByTime(8001)
+    expect(workers).toHaveLength(2)
+    expect(s.snapshot().degraded).toBe(true)
+    s.query({ ...request, query: 'type:note' }, callback)
+    expect(callback.mock.lastCall?.[0]?.total).toBe(0)
+    await session.transition(session.snapshot().notes, 'restore')
+    s.query({ ...request, query: 'type:note' }, callback)
+    expect(callback.mock.lastCall?.[0]?.total).toBe(1)
+  } finally {
+    stop()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
+})
+it('handles startup and message dispatch failure without throwing into Session', async () => {
+  let attempts = 0
+  vi.stubGlobal(
+    'Worker',
+    class {
+      constructor() {
+        if (++attempts === 1) throw Error()
+      }
+      postMessage() {
+        throw Error()
+      }
+      terminate() {}
+    },
+  )
+  try {
+    const s = new Service()
+    const session = new Session({ items: [] })
+    const stop = s.start(session)
+    await session.create()
+    session.edit({ title: 'Preserved' })
+    expect(await session.flush()).toBe(true)
+    const done = vi.fn()
+    s.query({ ...request, query: 'Preserved' }, done)
+    expect(done.mock.lastCall?.[0]?.total).toBe(1)
+    expect(attempts).toBe(2)
+    stop()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
 it('discards superseded worker replies and stops a disposed index', () => {
   const terminate = vi.fn()
   let reply: (ticket: number) => void = () => {}
@@ -353,6 +431,8 @@ it('keeps available results during partial construction and isolates a malformed
   const done = vi.fn()
   s.query({ ...request, query: 'type:note' }, done)
   expect(done.mock.calls[0]![0].total).toBe(269)
+  s.rejected(notes[1]!, 0, 'Storage busy.')
+  expect(s.sources.has('d1')).toBe(true)
   s.unavailable(notes[1]!, 0)
   s.query({ ...request, query: 'type:note' }, done)
   expect(done.mock.calls[1]![0].total).toBe(268)

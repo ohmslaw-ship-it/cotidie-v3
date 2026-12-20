@@ -10,6 +10,21 @@ use tauri::Manager;
 type Result<T> = std::result::Result<T, &'static str>;
 const ERROR: &str = "Local writing storage unavailable.";
 const CONFLICT: &str = "Note changed or unavailable. Reopen before editing.";
+fn storage_error(error: rusqlite::Error) -> &'static str {
+    use rusqlite::ErrorCode::*;
+    match error.sqlite_error_code() {
+        Some(DatabaseBusy | DatabaseLocked) => "Storage busy.",
+        Some(DiskFull) => "Storage full.",
+        Some(ReadOnly | PermissionDenied | CannotOpen) => "Storage read-only.",
+        _ => ERROR,
+    }
+}
+fn read_error(error: rusqlite::Error) -> &'static str {
+    match error {
+        rusqlite::Error::QueryReturnedNoRows => CONFLICT,
+        _ => storage_error(error),
+    }
+}
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Summary {
@@ -117,7 +132,7 @@ pub(super) fn connect(app: tauri::AppHandle) -> Result<Connection> {
         .map_err(|_| ERROR)?
         .join("cotidie.sqlite3");
     Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)
-        .map_err(|_| ERROR)
+        .map_err(storage_error)
 }
 fn list(db: &Connection) -> Result<Vec<Summary>> {
     let mut stmt = db
@@ -154,7 +169,7 @@ fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
             params![id, revision],
             |r| r.get(0),
         )
-        .map_err(|_| CONFLICT)?;
+        .map_err(read_error)?;
     let (key, version, content): (String, u32, Value) =
         serde_json::from_slice(&transform(&bytes, false)?).map_err(|_| ERROR)?;
     if key != id || version != note.lifecycle.map_or(revision, |l| l.body_revision) {
@@ -208,7 +223,7 @@ fn save(db: &Connection, mut note: Summary, content: Value) -> Result<u32> {
             params![summary, document, note.id, previous],
         )
     }
-    .map_err(|_| ERROR)?;
+    .map_err(storage_error)?;
     if changed != 1 {
         return Err(CONFLICT);
     }

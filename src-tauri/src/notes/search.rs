@@ -1,7 +1,7 @@
 use super::*;
 
 // Walk supported block containers without touching media payloads or mark attributes.
-fn filenames(doc: &Value) -> Result<Vec<String>> {
+pub(super) fn filenames(doc: &Value) -> Result<Vec<String>> {
     if doc["type"] != "doc" {
         return Err(ERROR);
     }
@@ -57,7 +57,7 @@ pub async fn check_target(
         .query_row("SELECT version=? FROM tag_catalog", [version], |r| {
             r.get::<_, bool>(0)
         })
-        .map_err(|_| ERROR)?
+        .map_err(storage_error)?
     {
         return Err(CONFLICT);
     }

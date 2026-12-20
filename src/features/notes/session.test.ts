@@ -6,6 +6,106 @@ import { filterNotes } from './Collection'
 import type { JSONContent } from '@tiptap/core'
 import { repository, type Repository } from '../../repositories/notes'
 
+it('starts at the deadline even with continuous edits and never loops after a failure', async () => {
+  vi.useFakeTimers()
+  try {
+    const write = vi.fn<(n: number) => Promise<void>>().mockResolvedValue(undefined)
+    const state = vi.fn()
+    const queue = new Autosave(write, state)
+    for (let i = 0; i < 100; i++) {
+      queue.change(i)
+      await vi.advanceTimersByTimeAsync(200)
+    }
+    expect(write.mock.calls.flat()).toEqual([9, 19, 29, 39, 49, 59, 69, 79, 89, 99])
+    write.mockRejectedValueOnce('Storage full.')
+    queue.change(100)
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(write).toHaveBeenCalledTimes(11)
+    expect(state).toHaveBeenLastCalledWith('failed', 'Free up disk space and retry.')
+    await queue.flush()
+    expect(state).toHaveBeenCalledWith('retrying')
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('orders attachment reads and blocks an overlapping close on rejection', async () => {
+  const s = new Session({ items: [] })
+  await s.create()
+  const calls: number[] = []
+  const close = vi.fn()
+  s.track(async () => {
+    await Promise.resolve()
+    calls.push(1)
+    s.edit({ title: 'Keep me' })
+  })
+  s.track(async () => {
+    calls.push(2)
+    throw Error()
+  })
+  await s.run(close)
+  expect(calls).toEqual([1, 2])
+  expect(close).not.toHaveBeenCalled()
+  expect(s.snapshot().notes[0]?.title).toBe('Keep me')
+  expect(s.snapshot().error).toContain('File not inserted')
+  await s.run(close)
+  expect(close).toHaveBeenCalledOnce()
+})
+
+it('keeps new body and metadata through delayed commit, failure, retry and archive', async () => {
+  const repo = repository([])!
+  const session = new Session({ items: [] }, repo)
+  await session.create()
+  const id = session.snapshot().draft!.note.id
+  const original = repo.save
+  let resume!: () => void
+  const wait = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  const save = vi
+    .spyOn(repo, 'save')
+    .mockImplementationOnce(async (...args) => {
+      await wait
+      return original(...args)
+    })
+    .mockRejectedValueOnce('Storage busy.')
+  session.edit({ title: 'Earlier' })
+  const writing = session.flush()
+  await vi.waitFor(() => expect(save).toHaveBeenCalledOnce())
+  session.edit(
+    { title: 'Newest', favorite: true, notebook: 'Book', folder: 'Folder', tags: ['Keep'] },
+    validate({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Body' }] }],
+    }),
+  )
+  const exit = vi.fn()
+  const close = session.run(exit)
+  resume()
+  expect(await writing).toBe(false)
+  await close
+  expect(exit).not.toHaveBeenCalled()
+  expect(session.snapshot().status).toBe('failed')
+  expect(session.snapshot().draft!.note.title).toBe('Newest')
+  expect(session.snapshot().notes[0]?.title).toBe('Earlier')
+  expect(() => session.clear()).toThrow()
+  await session.run(() => session.move('archived', id))
+  expect(save.mock.calls.map(([n]) => n.revision)).toEqual([1, 2, 2])
+  expect(session.snapshot().notes[0]).toMatchObject({
+    id,
+    status: 'archived',
+    revision: 4,
+    title: 'Newest',
+    favorite: true,
+    notebook: 'Book',
+    folder: 'Folder',
+    tags: ['Keep'],
+    text: 'Body',
+  })
+  await expect(session.open(id)).rejects.toThrow()
+})
+
 it('coalesces edits, drains in-flight changes and retains the newest failed write', async () => {
   vi.useFakeTimers()
   try {

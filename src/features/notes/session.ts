@@ -25,16 +25,38 @@ type State = {
   notes: Note[]
   draft?: Draft
   status: SaveState
+  importing: boolean
+  advice?: string
   error?: string
   busy: boolean
 }
 export class Session {
   private state: State
   private listeners = new Set<() => void>()
-  private imports = new Set<Promise<void>>()
-  track = (work: Promise<void>) => {
-    this.imports.add(work)
-    void work.finally(() => this.imports.delete(work))
+  private imports?: Promise<void>
+  private importFailures = 0
+  track = (work: () => Promise<void>) => {
+    const id = this.state.draft?.note.id
+    if (!id || this.state.busy) return
+    const pending = (this.imports ?? Promise.resolve())
+      .then(async () => {
+        if (this.state.draft?.note.id !== id) throw Error()
+        await work()
+      })
+      .catch(() => {
+        this.importFailures++
+        this.report(
+          'File not inserted. Check that the file is readable, up to 8 MiB, and attachments total at most 12 MiB. Try inserting it again.',
+        )
+      })
+      .then(() => {
+        if (this.imports === pending) {
+          this.imports = undefined
+          this.set({ importing: false })
+        }
+      })
+    this.imports = pending
+    this.set({ importing: true })
   }
   private queue = Promise.resolve()
   private recover = false
@@ -63,8 +85,8 @@ export class Session {
       const note = await this.commit({ ...draft.note, text, revision: latest.revision }, content)
       if (this.state.draft === draft) this.set({ draft: { ...draft, note } })
     },
-    (status) => {
-      if (this.state.status !== status) this.set({ status })
+    (status, advice) => {
+      if (this.state.status !== status) this.set({ status, advice })
     },
   )
   constructor(
@@ -76,6 +98,7 @@ export class Session {
       retention: data.retention ?? 0,
       catalog,
       status: 'saved',
+      importing: false,
       busy: false,
       notes:
         data.notes ??
@@ -102,6 +125,7 @@ export class Session {
     if (data.catalog) this.state.notes = project(this.state.notes, catalog)
   }
   organize = async (change: Change) => {
+    this.requireClean()
     if (!this.repo?.change) throw 'Open the Windows app to organize tags.'
     const catalog = await this.repo.change(this.state.catalog, change)
     const notes = project(this.state.notes, catalog)
@@ -152,22 +176,28 @@ export class Session {
     doc?: Node,
   ) => {
     const current = this.state.draft
-    if (!current || (this.state.busy && !this.imports.size) || current.note.status !== 'active')
-      return
+    if (!current || (this.state.busy && !this.imports) || current.note.status !== 'active') return
     const draft = {
       note: { ...current.note, ...changes, modified: Math.max(current.note.created, Date.now()) },
       doc: doc ?? current.doc,
     }
-    if (doc && this.state.status === 'saving') this.state = { ...this.state, draft }
-    else this.set({ draft })
+    // Publish the first edit together with its dirty status. TipTap already
+    // renders subsequent body transactions without repainting the whole shell.
+    const before = this.state.status
+    this.state = { ...this.state, draft }
     this.saver.change(draft)
+    if (!doc && this.state.status === before) this.set({ draft })
   }
   editBody = (id: string, doc: Node) => {
     if (this.state.draft?.note.id === id) this.edit({}, doc)
   }
-  flush = async () => {
-    if (this.imports.size) await Promise.all(this.imports)
-    return this.saver.flush()
+  flush = async (failures = this.importFailures) => {
+    while (this.imports) await this.imports
+    const saved = await this.saver.flush()
+    return saved && failures === this.importFailures
+  }
+  private requireClean() {
+    if (this.state.status !== 'saved' || this.imports) throw Error()
   }
   saveCopy = () => {
     if (this.state.status !== 'failed' || this.state.busy) return
@@ -180,15 +210,16 @@ export class Session {
   report = (error: string) => this.set({ error })
   // Serialize switches, lifecycle actions and close behind the latest save.
   run = (task: () => Promise<void> | void, onFailure?: () => void) => {
+    const failures = this.importFailures
     this.set({ busy: true, error: undefined })
     const next = this.queue.then(async () => {
       try {
-        if (await this.flush()) await task()
+        if (await this.flush(failures)) await task()
         else onFailure?.()
       } catch {
         this.report(
           this.repo
-            ? 'Could not complete that action. Check storage or reopen the workspace if the document changed elsewhere or is unavailable.'
+            ? 'Could not complete that action. Check storage and try again. If the document changed elsewhere, save any pending edits before reopening.'
             : 'Open the Windows app to save writing.',
         )
         onFailure?.()
@@ -200,6 +231,7 @@ export class Session {
     return next
   }
   open = async (id: string) => {
+    this.requireClean()
     const note = this.state.notes.find((n) => n.id === id)
     if (note?.status !== 'active' || !this.repo) throw Error()
     if (this.state.draft?.note.id === id) return
@@ -207,7 +239,10 @@ export class Session {
     const doc = validate(await this.repo.read(note))
     this.set({ draft: { note, doc }, status: 'saved' })
   }
-  clear = () => this.set({ draft: undefined })
+  clear = () => {
+    this.requireClean()
+    this.set({ draft: undefined })
+  }
   create = async (
     copy = false,
     notebook = '',
@@ -215,6 +250,7 @@ export class Session {
     journal?: JournalMetadata,
     calendarDate?: string,
   ) => {
+    this.requireClean()
     const { blank, validate, serialize } = await editorModel()
     const source = copy ? this.state.draft : undefined
     const doc = source?.doc ?? validate(blank)
@@ -255,6 +291,7 @@ export class Session {
     typed = false,
     preview = candidates(this.state.notes, days, Date.now()),
   ) => {
+    this.requireClean()
     const { catalog, notes, retention: expected } = this.state
     const ids = new Set(preview.map((n) => n.id))
     if (native) {
@@ -271,7 +308,7 @@ export class Session {
   }
   transition = async (selected: Note[], action: Action) => {
     if (!this.repo) throw Error()
-    if (this.state.status !== 'saved' || this.imports.size) throw Error()
+    this.requireClean()
     const { catalog, notes, draft } = this.state
     const byId = new Map(notes.map((n) => [n.id, n]))
     if (selected.some((n) => byId.get(n.id)?.revision !== n.revision)) throw Error()

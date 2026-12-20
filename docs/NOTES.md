@@ -4,7 +4,7 @@ Use the Windows executable for persistent writing. Browser development stores ch
 
 ## Everyday use
 
-- Choose New Note on Home or in Notes. A blank note is created immediately. Enter a title, then press Enter to write. Changes save locally after 550 ms without edits. Switching notes, leaving Notes, closing the window and quitting from the tray wait for pending saves.
+- Choose New Note on Home or in Notes. A blank note is created immediately. Enter a title, then press Enter to write. A save starts after 550 ms without edits or after two seconds of continuous changes under normal scheduling. Switching notes, leaving Notes, closing the window and quitting from the tray wait for pending imports and saves. Large collections use 100-row pages. Filters search all rows.
 - Use the star to add or remove a favorite. Use Add tag and press Enter to assign a tag. Select a tag chip to remove it. Tag names match without regard to case and retain display capitalization. See [Tags](TAGS.md) for deletion, recovery and organization.
 - Choose Move to… in the note menu. Enter or select a notebook and optionally one folder inside it. Clear the notebook to return to unfiled notes. Names exist while used by notes. There is no separate tree of empty folders. Filter by notebook, folder, tag and favorites. Local search includes organization names. Global search covers titles, text and tags.
 - Archive hides writing from active lists. Delete moves it to Trash. [Archive & Recovery](ARCHIVE.md) restores the previous state with tags, location and favorite preserved. Permanent deletion requires confirmation in Trash. Weekly creations include archived notes and exclude Trash. Use Note actions → Calendar date… to manage a [Calendar](CALENDAR.md) assignment.
@@ -30,6 +30,8 @@ Use the Windows executable for persistent writing. Browser development stores ch
 | Tab / Shift+Tab           | Nest or unnest supported list items               |
 
 ## Storage and recovery
+
+The status distinguishes unsaved changes, file insertion, saving, retrying and confirmed saves. A failed file insertion stops an overlapping switch or close. Reinsert the file after correcting the problem. A failed Quit returns to the draft. Retry workspace keeps the editing session but can reset selection and undo. See [Reliability](RELIABILITY.md) for forced termination limits.
 
 Windows DPAPI protects note payloads under the signed-in Windows account. No separate app password or lock is provided. An unlocked session can read notes. SQLite schema, random IDs, revisions, row counts and approximate payload lengths remain visible. Account key loss may make notes unreadable permanently. There is no in-app key recovery, backup or export yet. A copy of the database alone is insufficient for portable recovery.
 

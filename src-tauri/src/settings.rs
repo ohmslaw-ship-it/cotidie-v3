@@ -25,12 +25,13 @@ pub fn read(db: &Connection) -> Result<Profile> {
         Some(b) => {
             let (version, v): (u8, Value) =
                 serde_json::from_slice(&transform(&b, false)?).map_err(|_| ERROR)?;
-            if version != 1 {
+            if version != 1 || !v.is_object() || revision == 0 {
                 return Err(ERROR);
             }
             v
         }
-        None => Value::Null,
+        None if revision == 0 => Value::Null,
+        None => return Err(ERROR),
     };
     Ok(Profile {
         revision,
@@ -118,7 +119,12 @@ fn valid_profile(values: &Value) -> bool {
         _ => false,
     })
 }
-fn store(db: &mut Connection, revision: u32, values: &Value, week: Option<u8>) -> Result<u32> {
+pub(super) fn store(
+    db: &mut Connection,
+    revision: u32,
+    values: &Value,
+    week: Option<u8>,
+) -> Result<u32> {
     let data = serde_json::to_vec(&(1, values)).map_err(|_| ERROR)?;
     if !valid_profile(values) || data.len() > 16384 || revision == u32::MAX {
         return Err(ERROR);

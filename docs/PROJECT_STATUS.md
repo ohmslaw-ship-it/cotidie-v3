@@ -1,6 +1,14 @@
 # Development handoff
 
-## December 20, 2026 · Phase 09
+## December 21, 2026 · Phase 10
+
+[Cross-module integration and reliability](RELIABILITY.md) is implemented for owner review. Stop here pending Phase 11 approval. Packaging, Phase 12 design refinement and Phase 13 security and privacy remain in that order. Keep all development materials through the mandatory post-Phase 13 disposition review.
+
+Close older versions including tray instances before upgrading. The application identifier, local folder, account-scoped DPAPI and schema 8 are unchanged. Updated Windows builds elect a single owner. Session now bounds autosave scheduling, waits for ordered imports and protects recovery after failed Quit. Render retries retain the draft. Worker failure recovery is bounded. Large collections use pages. Independent tabs are deferred because the editor, active draft, media and history have one owner.
+
+87 frontend and 21 default Rust tests passed. Four explicit Rust runs, 21 standard WebView2 launches, nine additional owning launches, geometry, activation, failure injection, the silent notification callback and both builds passed. The launcher still points at the refreshed unbundled executable. The 50,000-record encrypted disk test took 12.18 s to unlock summaries. The full native UI used up to 5,000 protected records. Synthetic 50,000-row query p95 was 63.29 ms. Forced termination lost an uncommitted title while retaining the committed body. See [measurements and limits](RELIABILITY.md#measurements) and [reproduction instructions](DEVELOPMENT.md#phase-10-reliability-checks). No owner library was opened.
+
+## Historical checkpoint · December 20, 2026 · Phase 09
 
 [Global Search Refinement](SEARCH.md) is implemented for owner review. See the [screenshots](review/screenshots/search/), [decisions](DECISIONS.md), [roadmap](ROADMAP.md) and [Windows checks](DEVELOPMENT.md). Stop before Phase 10 Cross-module Integration & Reliability until owner approval. Keep the comprehensive design review in Phase 12 before Phase 13 security and privacy. The mandatory post-Phase 13 repository disposition plan is recorded. No cleanup or visibility changes now.
 

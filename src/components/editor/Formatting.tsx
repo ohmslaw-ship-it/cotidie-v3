@@ -52,11 +52,10 @@ export function Formatting({
   track,
 }: {
   editor: Editor
-  track: (work: Promise<void>) => void
+  track: (work: () => Promise<void>) => void
 }) {
   const [fileInput, setFileInput] = useState<HTMLInputElement | null>(null)
   const [image, setImage] = useState(false)
-  const [failure, setFailure] = useState(false)
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
   const [url, setUrl] = useState('')
   useEditorState({ editor: e, selector: ({ transactionNumber }) => transactionNumber })
@@ -191,20 +190,13 @@ export function Formatting({
         type="file"
         hidden
         ref={setFileInput}
-        onChange={async (ev) => {
+        onChange={(ev) => {
           const file = ev.target.files?.[0]
           ev.target.value = ''
           if (!file) return
-          setFailure(false)
-          track(insertFile(e, file, image).catch(() => setFailure(true)))
+          track(() => insertFile(e, file, image))
         }}
       />
-      {failure && (
-        <p role="alert">
-          Cannot insert this file. Use a valid file up to 8 MB, with up to 12 MB per note.{' '}
-          <Button onClick={() => setFailure(false)}>Dismiss</Button>
-        </p>
-      )}
       <dialog ref={setDialog} aria-label="Edit link">
         <form
           onSubmit={(ev) => {
