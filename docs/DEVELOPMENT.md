@@ -37,7 +37,19 @@ npm.cmd run build:desktop
 .\src-tauri\target\release\cotidie.exe
 ```
 
-Use `npm.cmd run format` and `cargo fmt` in their respective directories to reformat. The desktop build creates an unbundled executable. No installer is configured. Launch the exact workspace path to avoid confusing it with another installed copy.
+Use `npm.cmd run format` and `cargo fmt` in their respective directories to reformat. The desktop build creates an unbundled executable. Launch the exact workspace path to avoid confusing it with another installed copy. During verification use only the isolated examples and installer profiles. The normal launcher opens the real library.
+
+## Phase 11 packaging
+
+Run the checks above and the Phase 10 suites below. From the root in PowerShell 7 with Cargo configured, run the following for [private packaging](PACKAGING.md). Keep normal copies closed.
+
+```powershell
+npm.cmd run check:package
+npm.cmd run package:windows
+pwsh.exe -NoProfile -File scripts/installer-check.ps1
+```
+
+The check builds two NSIS versions under a unique product and identifier in the explicit target directory, seeds a test-only DPAPI library, launches and closes the installed app, and tests blocked and successful upgrades, downgrade, repair, removal and reinstall. It creates transient Windows shortcuts and registration. Use an isolated Windows session. Allow space for separate build outputs and disposable profile data. The test deliberately leaves the protected profile for inspection. Never run check overlays against the normal profile or treat a synthetic installer as the handoff artifact.
 
 ## Smoke checks
 

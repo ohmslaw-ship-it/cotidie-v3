@@ -1,5 +1,9 @@
 # Settings & Personalization · Phase 8
 
+## Phase 11 update
+
+About reports the desktop package and WebView2 versions, build context and provisional publisher. Expand licenses in desktop builds to read local notices. Geometry recovery uses physical work areas on launch and tray activation. Windows startup remains opt-in and tied to the exact executable. Turn it off in the original copy before switching executables. See [installation and removal](PACKAGING.md).
+
 ## Phase 10 update
 
 Launching a second updated copy requests restoration of the existing window. A failed Quit restores access to pending writing and cancels the Quit flag. Reset reports the failed step and completed steps. Correct the reported problem and repeat Reset. Cleanup, Windows registration, protected preferences and appearance are reconciled in that order. See [Reliability](RELIABILITY.md) for the isolated Windows checks and remaining OS limitations.

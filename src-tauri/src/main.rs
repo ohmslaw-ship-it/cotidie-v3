@@ -11,6 +11,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 #[tauri::command]
+fn desktop_info(app: tauri::AppHandle) -> (String, Option<String>) {
+    (
+        app.package_info().version.to_string(),
+        tauri::webview_version().ok(),
+    )
+}
+
+#[tauri::command]
 fn editor_ready(ready: tauri::State<AtomicBool>) {
     ready.store(true, Ordering::Release)
 }
@@ -32,8 +40,14 @@ async fn initialize_storage(app: tauri::AppHandle) -> Result<(), String> {
         .app_local_data_dir()
         .map_err(|_| "Local data directory unavailable.")?;
     std::fs::create_dir_all(&directory).map_err(|_| "Cannot create local data directory.")?;
-    storage::initialize(&directory.join("cotidie.sqlite3")).map_err(|_| {
-        "Cannot initialize local storage. Check the Windows account, folder permissions and database version.".into()
+    storage::initialize(&directory.join("cotidie.sqlite3")).map_err(|error| {
+        use rusqlite::ErrorCode::*;
+        match error.sqlite_error_code() {
+            Some(DatabaseBusy | DatabaseLocked) => "Storage busy. Close other copies and retry.",
+            Some(DatabaseCorrupt | NotADatabase) => "Cannot read this library. Preserve the data folder before seeking recovery.",
+            _ if matches!(error,rusqlite::Error::InvalidQuery) => "Cannot upgrade this library. Check your Windows account and use a compatible or newer build.",
+            _ => "Cannot initialize local storage. Check folder permissions and available disk space."
+        }.into()
     })
 }
 
@@ -55,8 +69,8 @@ pub fn builder(owner: instance::Owner) -> tauri::Builder<tauri::Wry> {
                 Ok(option) => {
                     app.manage(option);
                 }
-                Err(error) => {
-                    eprintln!("Tray unavailable, using standard close behavior: {error}");
+                Err(_) => {
+                    eprintln!("Tray unavailable, using standard close behavior.");
                 }
             }
             Ok(())
@@ -73,6 +87,7 @@ pub fn builder(owner: instance::Owner) -> tauri::Builder<tauri::Wry> {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            desktop_info,
             initialize_storage,
             appearance::appearance_preferences,
             appearance::set_appearance,
@@ -108,7 +123,7 @@ fn main() {
             return;
         }
     };
-    builder(owner)
-        .run(context)
-        .expect("Unable to start cotidie desktop runtime");
+    if builder(owner).run(context).is_err() {
+        instance::startup_error("Could not open the desktop window. Check Microsoft Edge WebView2 Runtime and folder permissions, then reinstall cotidie if necessary. Keep your local data folder.");
+    }
 }

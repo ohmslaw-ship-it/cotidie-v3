@@ -9,6 +9,7 @@ use std::{
 };
 
 struct Scratch(PathBuf);
+mod packaging;
 
 fn memory() -> (usize, usize) {
     use windows_sys::Win32::System::{

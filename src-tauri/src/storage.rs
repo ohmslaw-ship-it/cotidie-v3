@@ -13,6 +13,22 @@ const MIGRATIONS: &[&str] = &[
 ];
 
 pub fn initialize(path: &Path) -> Result<()> {
+    // Never initialize over an empty file or an orphaned SQLite journal.
+    // Leave possible recovery evidence intact for an offline inspection.
+    match path.metadata() {
+        Ok(m) if m.len() == 0 => return Err(rusqlite::Error::InvalidQuery),
+        Ok(_) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            for suffix in ["-wal", "-shm", "-journal"] {
+                let mut sidecar = path.as_os_str().to_owned();
+                sidecar.push(suffix);
+                if !matches!(Path::new(&sidecar).try_exists(), Ok(false)) {
+                    return Err(rusqlite::Error::InvalidQuery);
+                }
+            }
+        }
+        Err(_) => return Err(rusqlite::Error::InvalidQuery),
+    }
     migrate(&mut Connection::open(path)?)
 }
 
@@ -37,6 +53,22 @@ fn migrate(db: &mut Connection) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn orphaned_journal_and_empty_database_block_initialization() {
+        let dir = std::env::temp_dir().join(format!("cotidie-sidecar-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("test.db");
+        let journal = dir.join("test.db-wal");
+        std::fs::write(&journal, b"preserve").unwrap();
+        assert!(initialize(&path).is_err() && !path.exists());
+        assert_eq!(std::fs::read(&journal).unwrap(), b"preserve");
+        std::fs::remove_file(journal).unwrap();
+        std::fs::File::create_new(&path).unwrap();
+        assert!(initialize(&path).is_err());
+        assert_eq!(path.metadata().unwrap().len(), 0);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
     #[test]
     fn unreadable_v3_summary_rolls_back_without_losing_payloads_or_preferences() -> Result<()> {
         let mut db = Connection::open_in_memory()?;

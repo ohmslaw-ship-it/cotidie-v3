@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { Boundary } from './app/Boundary'
+import { startupMessage } from './app/startup'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import './styles/base.css'
@@ -31,7 +32,7 @@ async function open() {
     const prefs = recover(saved)
     const stop = appearance.start(prefs)
     if (import.meta.hot) import.meta.hot.dispose(stop)
-    root.render(<main role="status">Opening workspace…</main>)
+    root.render(<main role="status">Unlocking writing and checking tag links…</main>)
     await syncWindow(appearance.snapshot().active, prefs.mode === 'system', true)
     const data = await loadWorkspace()
     const session = new Session(data)
@@ -62,9 +63,7 @@ async function open() {
       </StrictMode>,
     )
   } catch (error) {
-    root.render(
-      <Failure message={typeof error === 'string' ? error : 'Could not load workspace.'} />,
-    )
+    root.render(<Failure message={startupMessage(error)} />)
 
     const { active, prefs } = appearance.snapshot()
     document.documentElement.dataset.theme = active

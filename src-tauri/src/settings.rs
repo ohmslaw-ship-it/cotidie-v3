@@ -55,11 +55,12 @@ fn configure(app: &AppHandle, v: &Value) -> bool {
 pub async fn read_profile(app: AppHandle) -> Result<Profile> {
     let mut p = read(&connect(app.clone())?)?;
     p.tray = configure(&app, &p.values);
-    if p.values["geometry"] != false {
-        if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_webview_window("main") {
+        if p.values["geometry"] != false {
             let _ = window
                 .restore_state(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED);
         }
+        super::tray::recover_geometry(&window);
     }
     Ok(p)
 }
@@ -230,8 +231,11 @@ fn startup(path: &str, name: &str, enabled: Option<bool>) -> Result<bool> {
     let current = registered(&key, name, &command)?;
     if let Some(on) = enabled.filter(|v| *v != current) {
         let writer = root
-            .open_subkey_with_flags(path, KEY_SET_VALUE)
+            .open_subkey_with_flags(path, KEY_QUERY_VALUE | KEY_SET_VALUE)
             .map_err(|_| ERROR)?;
+        if registered(&writer, name, &command)? != current {
+            return Err(ERROR);
+        }
         if on {
             if command.encode_utf16().count() > 260 {
                 return Err(ERROR);

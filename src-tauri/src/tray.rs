@@ -1,3 +1,5 @@
+#[path = "tray/geometry.rs"]
+mod geometry;
 use tauri::{
     menu::{Menu, MenuEvent, MenuItem},
     tray::TrayIconBuilder,
@@ -34,8 +36,13 @@ pub fn window_state(restore: bool) -> tauri::plugin::TauriPlugin<tauri::Wry> {
 
 pub fn show(window: &tauri::WebviewWindow) {
     let _ = window.unminimize();
+    recover_geometry(window);
     let _ = window.show();
     let _ = window.set_focus();
+}
+
+pub fn recover_geometry(window: &tauri::WebviewWindow) {
+    let _ = geometry::recover(window);
 }
 
 pub fn menu_action(app: &tauri::AppHandle, event: MenuEvent, option: &Tray) {

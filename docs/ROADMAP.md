@@ -79,6 +79,12 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [x] Evaluated tabs and deferred them pending independent history, save, media, lifecycle and memory ownership. Keep dedicated Markdown mode deferred.
 - [ ] Owner review. Retest long startup, large attachments, physical displays, assistive technology, actual sleep, sign-in, notification activation and extended native idle. No open Phase 10 product questions.
 
+## Production polish and packaging · December 22, 2026
+
+- [x] Owner approved private Windows x64 packaging. See [installer behavior, migration rehearsal, licensing, performance and test limits](PACKAGING.md).
+- [x] Preserve account protection and the current identifier. Keep signing and updater activation deferred.
+- [ ] Owner review before Phase 12. Track physical DPI, mixed monitors, Windows 10, missing runtime and long-session validation separately.
+
 ## Development sequence
 
 - **1 · Application groundwork** — implemented.
@@ -92,11 +98,13 @@ Future enhancements include optional local and private Journal mood tracking, da
 - **8 · Settings and personalization** — implemented for review. See [Settings](SETTINGS.md).
 - **9 · Global search refinement** — implemented for review. See [Search](SEARCH.md).
 - **10 · Cross-module integration and reliability** — implemented for review. See [Reliability](RELIABILITY.md). Streaks and multiple journals remain future work.
-- **11 · Production polish and packaging** — next, awaiting owner approval. Windows packaging, installer behavior, production metadata, licensing, signing, high DPI, multiple monitors, installation, upgrade, uninstallation, distribution readiness and migration from the provisional identifier. Coordinate the profile mutex, Windows Run key, tray, data folder and older executable shutdown during upgrades.
+- **11 · Production polish and packaging** — implemented for private review. See [Packaging](PACKAGING.md).
 - **12 · Comprehensive Design Overhaul & Refinement** — review the entire application together after all primary features are implemented, including accessibility and responsive behavior.
 - **13 · Security & Privacy Pass** — review privacy, local data protection, permissions, dependencies, validation, backups and recovery. Revisit independent password protection.
 
 ### Phase 12 design requirements
+
+- Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.
 
 - Include Quick Search, Full Search, previews, filters and Find and Replace in the comprehensive review. Preserve reduced motion and editor personalization.
 - Include Settings in the comprehensive review. Preserve editor typography choices, interface density and scale in the future design system.
@@ -105,6 +113,8 @@ Future enhancements include optional local and private Journal mood tracking, da
 - Extend the Home greeting across the dashboard. Improve landscape blending and composition. Extend subtle stars across the Lunar Stillness greeting and refine moonlight and atmospheric effects. Keep daytime scenes free of inappropriate celestial decorations. Refine all four themes cohesively.
 
 ### Phase 13 security and privacy requirements
+
+Review installer and uninstaller security, startup ownership, identifier migration, update verification, signing credentials and protected recovery.
 
 Review data protection, key recovery, portable encrypted backups, application identifier migration, database and filesystem remnants, permanent deletion limitations, dependency security, application permissions and privacy guarantees. Include preference storage, notification privacy, OS registration, automatic retention and independent password protection. Maintain secure practices during every phase.
 
@@ -121,4 +131,4 @@ After Phase 13 and final regression validation, present an owner decision plan f
 1. Secure a complete private copy first. Preserve source and necessary history, important design references, build infrastructure, production assets including the four bundled atmospheric landscapes, licenses and legal notices. Verify a clean private build and ongoing maintainability before removing anything.
 2. Inventory source exposure, internal references, theme and design-overhaul mockups, development images and screenshots, planning documents, temporary scripts, disposable tests and artifacts, unnecessary outputs, sensitive configuration and accidental private information. Distinguish runtime assets from review images and keep required assets in distributions.
 3. Assess visibility, historical commits, forks, clones, caches, release assets and other accessible copies separately. A new deletion commit leaves old history available. Rewriting history cannot guarantee recall of prior copies.
-4. Require explicit owner approval before deleting repositories, changing visibility, rewriting history, force-pushing, removing release assets or any irreversible cleanup. No cleanup or visibility change during Phase 09 or Phase 10.
+4. Require explicit owner approval before deleting repositories, changing visibility, rewriting history, force-pushing, removing release assets or any irreversible cleanup. Keep all development materials available through Phase 13.

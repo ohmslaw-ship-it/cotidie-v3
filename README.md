@@ -12,6 +12,7 @@ npm.cmd run desktop
 ```
 
 - **Browser preview** — run `npm.cmd start` and open the local URL printed by Vite.
+- **Private installer** — see [Windows packaging](docs/PACKAGING.md) for the unsigned per-user x64 build and [verification](docs/DEVELOPMENT.md#phase-11-packaging).
 - **Windows release** — double-click `Launch cotidie.cmd`. It opens the local executable and builds it if missing. After changing code, close the app and run `npm.cmd run build:desktop` to refresh the executable.
 - **Tray** — choose minimize or close to tray under **Settings → General**. Choose **Show cotidie** to reopen the window or **Quit cotidie** to exit.
 

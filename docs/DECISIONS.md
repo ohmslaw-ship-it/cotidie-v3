@@ -92,6 +92,12 @@ Keep a single editing Session. Bound idle and continuous autosave scheduling, se
 
 Defer document tabs. Per-document editor state, media ownership, undo, Find and lifecycle invalidation need a separate design and memory budget. Keep Markdown mode and unrelated product features deferred. Stop for owner review before Phase 11. Preserve the Phase 12 and Phase 13 sequence and the final repository mandate. No cleanup during Phase 10.
 
+## Production polish and packaging · December 22, 2026
+
+The owner authorized private technical preparation for Windows 10 and 11 x64. Use [current-user NSIS](PACKAGING.md), provisional lowercase cotidie publisher metadata, Evergreen WebView2 and the existing identifier, keys and schema. Use in-place upgrades with running-file refusal. Keep data on uninstall. Defer complete removal until ownership and path safety can be guaranteed. Rehearse an identifier change only with synthetic profiles. Keep signing optional for private builds and updates disabled.
+
+The application may remain private. Defer studio, sole proprietorship or company registration, trademarks, domains, permanent publisher and copyright ownership, certificate purchases, Store accounts, listing and identity, website, pricing, subscriptions, payment processing, monetization, production update services and all public distribution until the owner decides after evaluating the finished product. Preserve closed-source options. No new public license, irreversible repository work or business commitments.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

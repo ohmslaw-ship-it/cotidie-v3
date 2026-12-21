@@ -15,7 +15,10 @@
     "format:check": "prettier --check .",
     "tauri": "node scripts/tauri.mjs",
     "desktop": "node scripts/tauri.mjs dev",
-    "build:desktop": "node scripts/tauri.mjs build --no-bundle"
+    "build:desktop": "node scripts/tauri.mjs build --no-bundle",
+    "check:package": "node scripts/check-package.mjs",
+    "build:assets": "npm run check:package && npm run build && node scripts/notices.mjs && node scripts/check-package.mjs --assets",
+    "package:windows": "npm run check:package && node scripts/tauri.mjs build --bundles nsis && node scripts/artifact.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

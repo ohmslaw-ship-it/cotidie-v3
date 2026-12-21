@@ -105,7 +105,16 @@ impl Owner {
 }
 
 pub fn unavailable() {
+    startup_error("Could not verify exclusive access to this workspace. Check the Windows account and close any older copies before retrying.");
+}
+
+pub fn startup_error(message: &str) {
     unsafe {
-        MessageBoxW(std::ptr::null_mut(), wide("Could not verify exclusive access to this workspace. Check the Windows account and close any older copies before retrying.").as_ptr(), wide("cotidie").as_ptr(), MB_ICONERROR);
+        MessageBoxW(
+            std::ptr::null_mut(),
+            wide(message).as_ptr(),
+            wide("cotidie").as_ptr(),
+            MB_ICONERROR,
+        );
     }
 }

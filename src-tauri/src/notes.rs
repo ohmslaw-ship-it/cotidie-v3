@@ -147,16 +147,58 @@ fn list(db: &Connection) -> Result<Vec<Summary>> {
             ))
         })
         .map_err(|_| ERROR)?;
-    rows.map(|row| {
-        let (id, revision, bytes) = row.map_err(|_| ERROR)?;
-        let note: Summary =
-            serde_json::from_slice(&transform(&bytes, false)?).map_err(|_| ERROR)?;
-        if note.id != id || note.revision != revision {
+    // SQLite stays on the transaction owner. Only independent DPAPI calls
+    // run concurrently, with bounded ciphertext and stable result ordering.
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
+    let mut notes = Vec::new();
+    let mut batch = Vec::new();
+    let mut size = 0;
+    for row in rows {
+        let row = row.map_err(storage_error)?;
+        size += row.2.len();
+        batch.push(row);
+        if batch.len() == 256 || size >= 4 * 1024 * 1024 {
+            unlock_batch(&batch, workers, &mut notes)?;
+            batch.clear();
+            size = 0;
+        }
+    }
+    unlock_batch(&batch, workers, &mut notes)?;
+    Ok(notes)
+}
+
+type SealedSummary = (String, u32, Vec<u8>);
+
+fn unlock_batch(batch: &[SealedSummary], workers: usize, notes: &mut Vec<Summary>) -> Result<()> {
+    let decode = |(id, revision, bytes): &SealedSummary| {
+        let note: Summary = serde_json::from_slice(&transform(bytes, false)?).map_err(|_| ERROR)?;
+        if &note.id != id || note.revision != *revision {
             return Err(ERROR);
         }
         Ok(note)
+    };
+    if workers == 1 || batch.len() < 64 {
+        for item in batch {
+            notes.push(decode(item)?);
+        }
+        return Ok(());
+    }
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for chunk in batch.chunks(batch.len().div_ceil(workers)) {
+            handles.push(
+                std::thread::Builder::new()
+                    .spawn_scoped(scope, move || {
+                        chunk.iter().map(decode).collect::<Result<Vec<_>>>()
+                    })
+                    .map_err(|_| ERROR)?,
+            );
+        }
+        for handle in handles {
+            notes.extend(handle.join().map_err(|_| ERROR)??);
+        }
+        Ok(())
     })
-    .collect()
 }
 fn read(db: &Connection, id: &str, revision: u32) -> Result<Value> {
     if !valid_id(id) {

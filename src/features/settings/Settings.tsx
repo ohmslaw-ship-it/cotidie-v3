@@ -21,7 +21,7 @@ import { native, registration } from '../../repositories/settings'
 import { Confirm, Field, Name, Row, Switch, type Run } from './Controls'
 import { Keyboard } from './Keyboard'
 import { Recovery } from './Recovery'
-import { version } from '../../../src-tauri/tauri.conf.json'
+import { About } from './About'
 
 const icons = {
   General: SlidersHorizontal,
@@ -369,31 +369,7 @@ export function Settings({ session, category, choose, start, weekChanged }: Prop
       case 'Data & Recovery':
         return <Recovery session={session} run={run} />
       case 'About':
-        return (
-          <section className="card">
-            <h2>cotidie</h2>
-            <p>
-              Version {version} · {import.meta.env.DEV ? 'Development' : 'Release'} ·{' '}
-              {native ? 'Windows desktop' : 'Browser preview'}
-            </p>
-            <p>
-              A local-first workspace for notes, journaling and reflection. The desktop app uses
-              Tauri and WebView2 on Windows.
-            </p>
-            <h2>Third-party software</h2>
-            <p>
-              React, TipTap core and Tailwind CSS · MIT
-              <br />
-              Tauri · MIT or Apache 2.0
-              <br />
-              Lucide · ISC and MIT
-              <br />
-              Inter · SIL Open Font License 1.1
-              <br />
-              SQLite · Public domain
-            </p>
-          </section>
-        )
+        return <About />
     }
   }
   return (

@@ -3,6 +3,7 @@ import type { Prefs } from '../features/settings/model'
 export type Profile = { revision: number; values: unknown; tray: boolean }
 export type StorageInfo = { folder: string; database: number; journals: number }
 export const native = isTauri()
+export const desktopInfo = () => invoke<[string, string | null]>('desktop_info')
 export const readProfile = (): Promise<Profile> =>
   native ? invoke('read_profile') : Promise.resolve({ revision: 0, values: null, tray: false })
 export const writeProfile = (revision: number, values: Prefs, week?: number) =>

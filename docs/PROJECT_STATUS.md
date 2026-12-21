@@ -1,6 +1,14 @@
 # Development handoff
 
-## December 21, 2026 · Phase 10
+## December 22, 2026 · Phase 11
+
+[Windows packaging](PACKAGING.md) is ready for owner review. The private 0.1.0 x64 NSIS installer uses per-user installation and preserves data. Keep schema 8, `local.cotidie.foundation` and account-scoped DPAPI. Quit all copies before upgrades. Use [the build instructions](DEVELOPMENT.md#phase-11-packaging). Signing and automatic updates are inactive.
+
+88 frontend and 24 default Rust tests passed. Actual synthetic-identity installs on Windows 11 covered upgrades, running-process refusal, preservation, reinstall and downgrade refusal. See the [installed screenshots](review/screenshots/packaging/) and the test matrix for limits. The production profile was never opened. Windows 10, physical display changes, distribution rights and other release checks remain open.
+
+Stop before Phase 12 Comprehensive Design Overhaul & Refinement pending explicit owner approval. Phase 13 Security & Privacy Pass and the mandatory final repository decision follow in that order. No public distribution decision has been made.
+
+## Historical checkpoint · December 21, 2026 · Phase 10
 
 [Cross-module integration and reliability](RELIABILITY.md) is implemented for owner review. Stop here pending Phase 11 approval. Packaging, Phase 12 design refinement and Phase 13 security and privacy remain in that order. Keep all development materials through the mandatory post-Phase 13 disposition review.
 
