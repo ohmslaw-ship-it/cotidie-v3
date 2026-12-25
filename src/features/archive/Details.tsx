@@ -106,7 +106,7 @@ export function Details({
       )}
       <section>
         <b>{tag ? 'Description' : 'Preview'}</b>
-        <p>
+        <p className={note?.journal ? 'journal-reading' : undefined}>
           {row.text.slice(0, 10000) || (tag ? 'No description.' : 'No text to preview.')}
           {row.text.length > 10000 ? '…' : ''}
         </p>

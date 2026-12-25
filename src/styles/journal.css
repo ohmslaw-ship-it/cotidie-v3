@@ -169,8 +169,12 @@
   fill: currentColor;
 }
 .reflection h2 {
-  font-size: 1.04em;
+  font: var(--type-card);
   margin-bottom: 3px;
+}
+.reflection p {
+  font: var(--type-editorial);
+  letter-spacing: var(--tracking-reading);
 }
 .reflection button {
   padding: 4px;
@@ -185,6 +189,11 @@
   border-radius: var(--radius-control);
   max-width: none;
   min-height: 48vh;
+}
+.journal-space .paper .tiptap,
+.journal-reading {
+  font: var(--type-journal);
+  letter-spacing: var(--tracking-reading);
 }
 .journal-space .paper .tiptap {
   padding-inline: clamp(12px, 4.5cqw, 44px);

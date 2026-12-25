@@ -1,6 +1,10 @@
 # Development handoff
 
-## December 22, 2026 · Phase 11
+## Phase 12.2A · Design Foundation
+
+The [shared design foundation](APPEARANCE.md) is ready for review. Stop before 12.2B. The remaining design passes precede the Phase 13 Security and Privacy Audit and the [repository checkpoint](ROADMAP.md).
+
+## Historical checkpoint · December 22, 2026 · Phase 11
 
 [Windows packaging](PACKAGING.md) is ready for owner review. The private 0.1.0 x64 NSIS installer uses per-user installation and preserves data. Keep schema 8, `local.cotidie.foundation` and account-scoped DPAPI. Quit all copies before upgrades. Use [the build instructions](DEVELOPMENT.md#phase-11-packaging). Signing and automatic updates are inactive.
 

@@ -40,7 +40,7 @@ export const registry = {
   scale: range(100, 85, 125, 5),
   density: choice('Comfortable', 'Compact', 'Spacious'),
   motion: choice('Follow System', 'Reduce motion', 'Allow motion'),
-  font: choice('Sans-serif', 'Serif', 'Monospace'),
+  font: choice('Automatic', 'Sans-serif', 'Serif', 'Monospace'),
   size: range(16, 12, 28),
   line: choice('Normal', 'Compact', 'Relaxed'),
   paragraph: choice('Normal', 'Compact', 'Relaxed'),

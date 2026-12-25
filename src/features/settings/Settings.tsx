@@ -215,7 +215,11 @@ export function Settings({ session, category, choose, start, weekChanged }: Prop
         return (
           <>
             <section className="card options">
-              {field('font', 'Writing font')}
+              {field(
+                'font',
+                'Writing font',
+                'Automatic uses Inter for Notes and Source Serif 4 for Journal.',
+              )}
               {field('size', 'Font size')}
               {field('line', 'Line spacing')}
               {field('paragraph', 'Paragraph spacing')}

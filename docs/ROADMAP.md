@@ -83,7 +83,7 @@ Future enhancements include optional local and private Journal mood tracking, da
 
 - [x] Owner approved private Windows x64 packaging. See [installer behavior, migration rehearsal, licensing, performance and test limits](PACKAGING.md).
 - [x] Preserve account protection and the current identifier. Keep signing and updater activation deferred.
-- [ ] Owner review before Phase 12. Track physical DPI, mixed monitors, Windows 10, missing runtime and long-session validation separately.
+- [x] Owner authorized Phase 12.2A. Track physical DPI, mixed monitors, Windows 10, missing runtime and long-session validation separately.
 
 ## Development sequence
 
@@ -100,9 +100,12 @@ Future enhancements include optional local and private Journal mood tracking, da
 - **10 · Cross-module integration and reliability** — implemented for review. See [Reliability](RELIABILITY.md). Streaks and multiple journals remain future work.
 - **11 · Production polish and packaging** — implemented for private review. See [Packaging](PACKAGING.md).
 - **12 · Comprehensive Design Overhaul & Refinement** — review the entire application together after all primary features are implemented, including accessibility and responsive behavior.
-- **13 · Security & Privacy Pass** — review privacy, local data protection, permissions, dependencies, validation, backups and recovery. Revisit independent password protection.
+- **13 · Security and Privacy Audit** — final technical phase after the design overhaul. Review privacy, local data protection, permissions, dependencies, validation, backups and recovery. Revisit independent password protection.
 
 ### Phase 12 design requirements
+
+- [x] **12.2A · Design Foundation** — implemented for review. See [typography, theme tokens and surface conventions](APPEARANCE.md#design-foundation--phase-122a). Checked four themes in Edge, writing preferences, desktop sizes and isolated WebView2 restarts.
+- [ ] Stop for owner review before Phase 12.2B. Shell, artwork, motion and workspace redesigns remain pending.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.
 

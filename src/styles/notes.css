@@ -223,10 +223,11 @@
   border: var(--stroke);
   border-radius: var(--radius-control);
   min-width: 154px;
-  box-shadow: 0 6px 18px var(--color-hover);
+  box-shadow: var(--shadow-floating);
 }
 .pop button {
   display: flex;
+  min-height: var(--control-compact);
   width: 100%;
   justify-content: start;
   padding: 10px;
@@ -241,9 +242,9 @@
   white-space: nowrap;
 }
 .note-title {
-  font-weight: 680;
+  font: var(--type-page);
   font-size: clamp(28px, 4.6cqw, 42px);
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tracking-display);
   width: 100%;
   margin: 10px 0 8px;
   outline-offset: 4px;
@@ -323,9 +324,8 @@ button:disabled {
   padding: 20px 10px 28vh;
   min-height: 45vh;
   outline: none;
-  font-family: var(--writing-font, inherit);
-  font-size: var(--writing-size, 16px);
-  line-height: var(--writing-line, 1.55);
+  font: var(--type-notes);
+  letter-spacing: var(--tracking-reading);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

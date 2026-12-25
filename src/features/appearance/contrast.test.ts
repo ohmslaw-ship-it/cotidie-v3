@@ -23,8 +23,10 @@ it.each(order)('%s has readable text, accent controls and chart marks', (id) => 
     expect(Math.max(ratio, 1 / ratio), a + ' on ' + b).toBeGreaterThanOrEqual(min)
   }
   for (const bg of ['canvas', 'sidebar', 'surface', 'neutral', 'selected']) {
-    for (const fg of ['ink', 'secondary', 'muted', 'deep']) check(fg, bg)
+    for (const fg of ['ink', 'secondary', 'muted', 'deep', 'accent', 'accent-secondary'])
+      check(fg, bg)
   }
   check('light', 'accent')
+  check('light', 'deep')
   check('bar', 'surface', 3)
 })

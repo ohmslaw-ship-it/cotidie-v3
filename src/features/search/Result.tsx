@@ -162,7 +162,7 @@ export function Result({
           )}
           <div
             key={current}
-            className="search-body"
+            className={'status' in n && n.journal ? 'search-body journal-reading' : 'search-body'}
             ref={(el) => {
               if (el) {
                 const mark = el.querySelector<HTMLElement>('mark[aria-current]')

@@ -98,6 +98,10 @@ The owner authorized private technical preparation for Windows 10 and 11 x64. Us
 
 The application may remain private. Defer studio, sole proprietorship or company registration, trademarks, domains, permanent publisher and copyright ownership, certificate purchases, Store accounts, listing and identity, website, pricing, subscriptions, payment processing, monetization, production update services and all public distribution until the owner decides after evaluating the finished product. Preserve closed-source options. No new public license, irreversible repository work or business commitments.
 
+## Phase 12.2A · Design Foundation
+
+Use the approved living shell and [shared design tokens](APPEARANCE.md) within existing layouts. Keep all four theme IDs, schedules, local landscapes and the text-only wordmark. The previous settings store recorded Sans-serif even when left at its default. Preserve every stored writing choice. Automatic uses Inter in Notes and Source Serif 4 in Journal for new or reset preferences. Keep the existing size and spacing controls and stored documents intact. Stop before 12.2B.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

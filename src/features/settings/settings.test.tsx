@@ -94,10 +94,24 @@ it('applies presentation tokens and isolates category and global resets', async 
     quick: false,
     desktop: true,
     size: 16,
-    font: 'Sans-serif',
+    font: 'Automatic',
   })
+  expect(root.style.getPropertyValue('--writing-font')).toBe('')
   await settings.update(resetValues())
   expect(settings.snapshot()).toEqual(defaults)
+})
+it('retains an existing writing font even when it matches the former default', async () => {
+  const store = createStore()
+  for (const [font, token] of [
+    ['Sans-serif', 'var(--font-sans)'],
+    ['Serif', 'Georgia, serif'],
+    ['Monospace', 'Consolas, monospace'],
+  ]) {
+    await store.load(async () => ({ revision: 1, values: { font }, tray: false }))
+    expect(document.documentElement.style.getPropertyValue('--writing-font')).toBe(token)
+  }
+  await store.load(async () => ({ revision: 0, values: null, tray: false }))
+  expect(document.documentElement.style.getPropertyValue('--writing-font')).toBe('')
 })
 it('uses local civil labels, time format and four-day week boundaries', async () => {
   await settings.update({ date: 'DD/MM/YYYY', time: '24-hour' })

@@ -9,7 +9,8 @@ export function present(p: Prefs) {
   const tokens = {
     'ui-scale': String(p.scale / 100),
     'writing-font': {
-      'Sans-serif': 'inherit',
+      Automatic: '',
+      'Sans-serif': 'var(--font-sans)',
       Serif: 'Georgia, serif',
       Monospace: 'Consolas, monospace',
     }[p.font],

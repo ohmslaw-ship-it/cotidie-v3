@@ -48,7 +48,7 @@
   flex-wrap: nowrap;
 }
 .quick-search h2 {
-  font-size: 1em;
+  font: var(--type-card);
   margin: 10px 0;
 }
 .quick-search .history-row button:first-child {
@@ -194,9 +194,11 @@
 .search-body {
   min-height: 120px;
   white-space: pre-wrap;
-  line-height: 1.7;
   padding: 8px 4px;
   border-top: var(--stroke);
+}
+.search-body:not(.journal-reading) {
+  line-height: 1.7;
 }
 .search-preview .back-results {
   display: none;

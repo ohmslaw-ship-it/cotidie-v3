@@ -1,4 +1,4 @@
-# Adaptive Atmosphere · Phase 6.5
+# Adaptive Atmosphere and design foundation
 
 Settings → Appearance is available from the sidebar and profile button. New profiles start in Adaptive Atmosphere. Choose a preview to enter Fixed Theme, or use Follow System for Quiet Sage in light mode and Lunar Stillness in dark mode. Fixed mode keeps the matching landscape through time changes and restarts. The greeting, date and activity still use local time. The optional display name comes from General settings.
 
@@ -7,21 +7,29 @@ Settings → Appearance is available from the sidebar and profile button. New pr
 | Role              | Soft Dawn   | Quiet Sage  | Amber Dusk  | Lunar Stillness |
 | ----------------- | ----------- | ----------- | ----------- | --------------- |
 | Local time        | 05:00–10:00 | 10:00–15:00 | 15:00–19:00 | 19:00–05:00     |
-| Canvas            | #F8EFF0     | #F2F6F2     | #F8EEE6     | #151E28         |
-| Sidebar           | #EEDFE2     | #E5ECE5     | #EFDFD3     | #111922         |
-| Surface           | #FDF6F6     | #F9FCF8     | #FFF6EE     | #202C39         |
-| Secondary surface | #F1E1E6     | #E4EDE3     | #F3E0D0     | #263646         |
-| Text              | #352235     | #192A21     | #37231B     | #E1E8F0         |
-| Secondary text    | #604653     | #41584A     | #664939     | #C0CEDD         |
-| Muted text        | #684E58     | #4F6355     | #6F5242     | #A9BCD0         |
-| Accent            | #895467     | #48674E     | #965536     | #A2BAD3         |
-| Accent foreground | #FFFFFF     | #FFFFFF     | #FFFFFF     | #122131         |
-| Strong accent     | #67394F     | #304E3A     | #763D26     | #C4D9EF         |
-| Selected          | #E6C1CC     | #CADFC6     | #EDC9AC     | #354B61         |
-| Border            | #E8D2D9     | #D3DFD4     | #E7D2C1     | #344352         |
-| Chart             | #B57B90     | #728F73     | #B77B55     | #849FB9         |
+| Canvas            | #F2EAF7     | #E8F3E9     | #FFE5CD     | #041123         |
+| Sidebar           | #F6EFFC     | #F2F9F0     | #FFEEDB     | #08172B         |
+| Surface           | #FFFAFF     | #FBFFF9     | #FFF5E7     | #112238         |
+| Secondary surface | #F2E2EE     | #DEEDE2     | #F9DFC9     | #192E49         |
+| Text              | #422943     | #1B4039     | #522B31     | #FFF2DD         |
+| Secondary text    | #644F69     | #415E4D     | #784536     | #C4CDDD         |
+| Muted text        | #705970     | #506659     | #785442     | #A6B6CF         |
+| Accent            | #84456C     | #326452     | #8E4020     | #B2C7EF         |
+| Secondary accent  | #715287     | #546B37     | #815515     | #F1C58D         |
+| Accent foreground | #FFFFFF     | #FFFFFF     | #FFFFFF     | #041123         |
+| Strong accent     | #62345D     | #224B3D     | #692D1E     | #CFDEFF         |
+| Selected          | #E4D6EC     | #D8E7DC     | #F5D6BF     | #20334F         |
+| Border            | #52355028   | #2849322B   | #67361C33   | #FFFFFF21       |
+| Chart             | #A16D92     | #628774     | #AE6841     | #91ADD9         |
 
-[base.css](../src/styles/base.css) owns the palettes, derived editor and control colors, tag hues, semantic status variants and transitions. The nighttime Home action uses a darker slate surface (#3A526D) with light text to keep the landscape prominent. Tag icons keep a dark foreground on their individual colors.
+## Design foundation · Phase 12.2A
+
+Use [base.css](../src/styles/base.css) for shared tokens. The approved `references/phase-12/shell/cotidie-living-shell.html` supplies the type proportions, panel and sidebar hues, text, dividers and destination colors. Lunar Stillness anchors dark mode. Light canvases soften the prototype wash for extended reading. Keep panels opaque over the existing layout. Reserve `--color-atmosphere`, `--panel-opacity` and `--sidebar-opacity` for later artwork passes.
+
+- Apply `font: var(--type-…)` with the matching `--tracking-*` token. Newsreader covers the text wordmark, greeting, page, section, card and italic editorial roles. Inter covers nav, UI, secondary text, metadata and Notes. Source Serif 4 covers Journal writing and reading. [main.tsx](../src/main.tsx) imports local Fontsource variable weights and italics with Unicode subsets. The Windows notices include all three OFL licenses.
+- Use `--color-canvas` for the native backing, `--color-workspace` for the shell and `--color-surface`, `--color-neutral`, `--color-editor` and `--color-popover` for content. Pair `--color-ink`, secondary and muted text with these surfaces. Reuse selection, focus, action, status and `--icon-*` tokens. Check contrast in all four themes.
+- Use the 4px scale, density-aware `--gap` and `--pad`, workspace `--inset`, 32/40px controls, 15/18px icons and 7/9/16px radii. Prefer a single `--stroke` or `--separator`. Reserve floating shadows for menus and dialogs.
+- Use `--transition` for short interactions. Preserve reduced motion, interface scale, writing overrides and the engine's separate `--shift` timing. Keep all reference assets outside the build.
 
 ## Behavior and ownership
 
@@ -37,7 +45,7 @@ All four original PNGs were under `references/landscapes/`, including `quiet-sag
 
 [Landscape.tsx](../src/features/home/Landscape.tsx) prioritizes the active image and gives the other three low priority on Home. [home.css](../src/styles/home.css) uses proportional cover crops, individual horizons, top and side masks and an isolated additive crossfade. The moon gets a narrower crop to retain foreground trees. The engine waits for image decode before starting a smooth change and ignores superseded requests. Scheduled changes take 1.45 seconds, increasing to 1.9 seconds into Lunar Stillness. Manual changes take 320 ms. Night transitions switch text polarity near the steepest part of the surface transition. Reduced motion or disabling transitions removes the fade.
 
-## Review record
+## Historical review record · Phase 6.5
 
 [Soft Dawn](review/screenshots/themes/home-soft-dawn.png) · [Quiet Sage](review/screenshots/themes/home-quiet-sage.png) · [Amber Dusk](review/screenshots/themes/home-amber-dusk.png) · [Lunar Stillness](review/screenshots/themes/home-lunar-stillness.png)
 

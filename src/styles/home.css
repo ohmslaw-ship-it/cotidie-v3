@@ -75,10 +75,10 @@
   overflow-wrap: anywhere;
 }
 .greeting h1 {
+  font: var(--type-greeting);
+  letter-spacing: var(--tracking-display);
+  max-width: 59%;
   color: var(--color-ink);
-}
-:root[data-theme='lunar-stillness'] .greeting h1 {
-  color: var(--color-deep);
 }
 .greeting:not(:has(.landscapes)) {
   padding-inline: var(--pad);
@@ -90,10 +90,10 @@
 
 .greeting time,
 .development small {
-  font-size: 0.9em;
+  font: var(--type-meta);
   text-transform: uppercase;
-  letter-spacing: 0.055em;
-  font-weight: 600;
+  letter-spacing: 0.13em;
+  font-weight: 550;
   color: var(--color-secondary);
 }
 .greeting p {
@@ -145,7 +145,7 @@
   color: inherit;
 }
 .action b {
-  font-size: var(--text-heading);
+  font-size: 1.08em;
 }
 .action small {
   display: block;
@@ -185,11 +185,20 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  font-size: var(--text-caption);
+  font: var(--type-secondary);
+  white-space: nowrap;
   color: var(--color-deep);
   font-weight: 550;
   padding: 4px;
   border-radius: 6px;
+}
+.heading a svg {
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+.entry b {
+  font: var(--type-card);
+  letter-spacing: var(--tracking-heading);
 }
 .highlights .entry {
   justify-content: start;
@@ -256,9 +265,9 @@
   width: 1.15em;
 }
 .prompt p {
-  font-size: clamp(17px, 1.28vw, 22px);
+  font: var(--type-editorial);
+  letter-spacing: var(--tracking-reading);
   margin: 1.25em 0;
-  line-height: 1.48;
   max-width: 12em;
   min-height: 2.96em;
 }
@@ -280,6 +289,7 @@
   padding: 0.48em 0;
 }
 .week strong {
+  color: var(--color-accent-secondary);
   margin-left: auto;
   font-weight: 600;
   font-size: 1.65em;
@@ -361,6 +371,11 @@
   }
   .highlights.card {
     min-height: 220px;
+  }
+}
+@media (max-height: 810px) {
+  .center-pane {
+    row-gap: var(--gap);
   }
 }
 @media (max-height: 730px) {
