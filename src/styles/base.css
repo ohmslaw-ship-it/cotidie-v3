@@ -27,6 +27,7 @@
 [data-theme='quiet-sage'] {
   color-scheme: light;
   --color-atmosphere: #ddefe3;
+  --color-landscape-edge: #e1f0e3;
   --panel-opacity: 86%;
   --sidebar-opacity: 93%;
   --color-canvas: #e8f3e9;
@@ -47,6 +48,7 @@
 [data-theme='soft-dawn'] {
   color-scheme: light;
   --color-atmosphere: #dfd2f0;
+  --color-landscape-edge: #f0e3fd;
   --panel-opacity: 87%;
   --sidebar-opacity: 91%;
   --color-canvas: #f2eaf7;
@@ -67,6 +69,8 @@
 [data-theme='amber-dusk'] {
   color-scheme: light;
   --color-atmosphere: #ffcfab;
+  --greeting-wash: 58%;
+  --color-landscape-edge: #fdd4b1;
   --panel-opacity: 91%;
   --sidebar-opacity: 93%;
   --color-canvas: #ffe5cd;
@@ -87,6 +91,8 @@
 [data-theme='lunar-stillness'] {
   color-scheme: dark;
   --color-atmosphere: #041123;
+  --greeting-wash: 12%;
+  --color-landscape-edge: #000d1e;
   --panel-opacity: 93%;
   --sidebar-opacity: 88%;
   --color-canvas: #041123;

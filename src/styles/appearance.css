@@ -1,3 +1,34 @@
+.landscapes {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.landscapes[data-level='moderate'] {
+  opacity: 0.48;
+}
+.landscapes[data-level='subtle'] {
+  opacity: 0.18;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-landscape-edge);
+}
+.scenery img {
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(black 80%, transparent);
+}
+.scenery + .scenery {
+  animation: reveal-scene var(--shift, 0s) var(--surface-ease, ease-in-out);
+}
+@keyframes reveal-scene {
+  from {
+    opacity: 0;
+  }
+}
 .appearance {
   max-width: 1180px;
   margin-inline: auto;

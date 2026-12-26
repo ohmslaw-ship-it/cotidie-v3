@@ -1,8 +1,8 @@
 # Development handoff
 
-## Phase 12.2A · Design Foundation
+## Phase 12.2B · Atmospheric Background Integration
 
-The [shared design foundation](APPEARANCE.md) is ready for review. Stop before 12.2B. The remaining design passes precede the Phase 13 Security and Privacy Audit and the [repository checkpoint](ROADMAP.md).
+The owner approved the design foundation. The [shared atmospheric background](APPEARANCE.md#atmospheric-background-integration--phase-122b) is ready for review. Stop before 12.2C. The remaining design passes precede the Phase 13 Security and Privacy Audit and the [repository checkpoint](ROADMAP.md).
 
 ## Historical checkpoint · December 22, 2026 · Phase 11
 

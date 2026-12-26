@@ -15,10 +15,15 @@ it('shows empty states and keeps navigation available across routes', async () =
   expect(screen.getByText('No recent notes yet.')).toBeTruthy()
   expect(screen.getByText('No journal entries yet.')).toBeTruthy()
   expect(screen.queryByText('Sample data')).toBeNull()
+  const scene = document.querySelector('.shell > .landscapes img')
+  expect(scene).toBeTruthy()
+  expect(document.querySelector('.greeting img')).toBeNull()
   for (const name of destinations) {
     const link = screen.getByRole('link', { name })
     await user.click(link)
     await waitFor(() => expect(link.getAttribute('aria-current')).toBe('page'))
+    const level = name === 'Home' ? 'immersive' : name === 'Journal' ? 'moderate' : 'subtle'
+    expect(document.querySelector(`.landscapes[data-level="${level}"] img`)).toBe(scene)
   }
 })
 it('refreshes a prompt and passes it to the journal entry', async () => {

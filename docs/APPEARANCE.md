@@ -34,16 +34,33 @@ Use [base.css](../src/styles/base.css) for shared tokens. The approved `referenc
 ## Behavior and ownership
 
 - [model.ts](../src/features/appearance/model.ts) defines stable IDs, artwork, defaults, validation, recovery, timing and resolution. Starts are inclusive local minutes. The most recent start modulo one day wins. The next start ends the current interval. Duplicate or out-of-order edits stay local until valid. Reset restores the four starts only.
-- [engine.ts](../src/features/appearance/engine.ts) applies the resolved ID to the document. Its minute-aligned timeout also drives the app clock. Focus, visibility, resume, page and media events trigger re-evaluation. A clock or timezone change without an event is detected on the next tick. It never writes during automatic changes. Only Appearance and the Home landscape subscribe to visual changes. TipTap content, history and autosave remain with the existing writing session.
-- [Appearance.tsx](../src/features/appearance/Appearance.tsx) is reused by [Settings](SETTINGS.md). Choosing a preview also remembers the fixed theme. The two switches control smooth transitions and Home artwork. Previews remain available with Home artwork off. The motion preference follows the OS by default. Reduce motion takes precedence over smooth transitions.
+- [engine.ts](../src/features/appearance/engine.ts) applies the resolved ID to the document. Its minute-aligned timeout also drives the app clock. Focus, visibility, resume, page and media events trigger re-evaluation. A clock or timezone change without an event is detected on the next tick. It never writes during automatic changes. Only Appearance and the shell landscape subscribe to visual changes. TipTap content, history and autosave remain with the existing writing session.
+- [Appearance.tsx](../src/features/appearance/Appearance.tsx) is reused by [Settings](SETTINGS.md). Choosing a preview also remembers the fixed theme. “Show landscape across workspaces” uses the former Home artwork preference. Turning it off restores the plain workspace and Home greeting card while retaining theme previews. The motion preference follows the OS by default. Reduce motion takes precedence over smooth transitions.
 - [Repository](../src/repositories/appearance.ts) and [native commands](../src-tauri/src/appearance.rs) use migration 006. One optional SQLite row holds only mode, fixed ID, four starts, smooth and artwork. The schema upgrade leaves existing protected payloads and calendar settings in place. There was no explicit stored appearance setting in v5. Invalid fields fall back independently without a repair write. Changes apply after persistence, writes run sequentially and close awaits them. Failures offer Retry. Browser preview changes are temporary.
 - Native startup initializes storage and resolves preferences before showing the window and loading writing. The WebView starts hidden with a navy backing. Tauri requests a matching background and light/dark frame, returning frame control to Windows in system mode. Native buttons, title bar colors and system popups remain subject to Windows. No new shell permissions, personal fields, external services or telemetry.
 
-## Artwork and motion
+## Atmospheric Background Integration · Phase 12.2B
 
-All four original PNGs were under `references/landscapes/`, including `quiet-sage-landscapequiet-sage-landscape.png`. UI references were under `references/themes/`. The originals remain unchanged. The [production copies](../src/assets/landscapes) use WebP at 1672×941, encoded locally at quality 0.955. Combined size fell from 7,435,464 to 692,784 bytes. Only the four local WebPs ship.
+The four PNGs directly under `references/phase-12/backgrounds/` match the corresponding entries in `references/cotidie-branch-free.zip` byte for byte. The [production copies](../src/assets/landscapes) replace the previous WebPs in place. Edge's lossless WebP encoder preserved every decoded RGB value at source dimensions. Quality 0.97 produced a much smaller set (537,680 bytes) with measurable differences in fine detail. Lossless preserves the gradients and lights for 5,040,058 bytes total, compared with 5,267,537 bytes of PNGs.
 
-[Landscape.tsx](../src/features/home/Landscape.tsx) prioritizes the active image and gives the other three low priority on Home. [home.css](../src/styles/home.css) uses proportional cover crops, individual horizons, top and side masks and an isolated additive crossfade. The moon gets a narrower crop to retain foreground trees. The engine waits for image decode before starting a smooth change and ignores superseded requests. Scheduled changes take 1.45 seconds, increasing to 1.9 seconds into Lunar Stillness. Manual changes take 320 ms. Night transitions switch text polarity near the steepest part of the surface transition. Reduced motion or disabling transitions removes the fade.
+| Landscape       | Pixels   | WebP bytes | Lower edge |
+| --------------- | -------- | ---------: | ---------- |
+| Soft Dawn       | 1672×941 |  1,270,110 | #F0E3FD    |
+| Quiet Sage      | 1671×941 |  1,312,176 | #E1F0E3    |
+| Amber Dusk      | 1670×941 |  1,333,966 | #FDD4B1    |
+| Lunar Stillness | 1672×941 |  1,123,806 | #000D1E    |
+
+[Landscape.tsx](../src/features/appearance/Landscape.tsx) stays mounted in the shell outside the scrolling route. It appears after startup checks, ignores input and is hidden from assistive technology. [Appearance styles](../src/styles/appearance.css) follow the living shell's top alignment and full width using intrinsic proportions. The last fifth blends into `--color-landscape-edge`, sampled from the bottom four rows. That color also backs failed images.
+
+Home uses full visibility with local contrast support behind the greeting and toolbar controls. Journal uses 48% over the workspace color. All other routes, including Full Search and recovery, use 18%. Writing surfaces and dialogs keep their existing backgrounds.
+
+One image is mounted at rest. The engine waits for decode and discards stale results. During a smooth change, the incoming scene fades over the fully opaque previous scene using the interface's `--shift` and easing. Further changes resolve to the latest preference after the current fade. Manual fades take 320 ms, scheduled fades 1.45 s and scheduled nightfall 1.9 s. Initial rendering, reduced motion and disabled transitions skip the animation.
+
+### Phase 12.2B review
+
+Local captures in `.tools/12.2B/review/` include the prototype and Edge browser preview at 1440×900 with demonstration data and a fixed local time of 18:15. Checked Home across four themes, Journal, Notes and Calendar. Additional checks covered 1366×768, 1920×1080, 2560×1080, 760×520, 85% and 125% interface scale, independent scrolling, rapid changes, schedule boundaries, motion overrides, system mode, image failures, editor history and Quick Search.
+
+The isolated Windows window check and 21 WebView2 launches covered geometry, tray behavior and fixed-theme restarts. Screenshots show browser content only. Physical DPI changes and frame-by-frame native startup remain unverified. Existing panels obscure parts of the scenery, including the moon's lower right at 2560×1080. At some scales the greeting crosses the sunset. Keep the current layout pending separate review.
 
 ## Historical review record · Phase 6.5
 

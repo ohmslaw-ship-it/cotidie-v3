@@ -114,6 +114,71 @@ it('refreshes at the boundary and on resume, listens to system mode only and cle
   expect(active()).toBe(sage)
   expect(vi.getTimerCount()).toBe(0)
 })
+it('keeps the current scene until decode and ignores superseded loads, even with motion off', async () => {
+  const { engine, motion, stop } = setup()
+  const host = document.createElement('div')
+  host.className = 'landscapes'
+  document.body.append(host)
+  const pending: (() => void)[] = []
+  vi.stubGlobal(
+    'Image',
+    class {
+      decode() {
+        return new Promise<void>((resolve) => pending.push(resolve))
+      }
+    },
+  )
+  try {
+    motion.matches = true
+    motion.dispatchEvent(new Event('change'))
+    engine.change({ mode: 'fixed', fixed: dawn })
+    await engine.flush()
+    engine.change({ fixed: dusk })
+    await engine.flush()
+    expect(engine.snapshot().active).toBe(night)
+    expect(pending).toHaveLength(2)
+    pending[1]!()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(engine.snapshot().active).toBe(dusk)
+    pending[0]!()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(engine.snapshot().active).toBe(dusk)
+    expect(document.documentElement.style.getPropertyValue('--shift')).toBe('0ms')
+  } finally {
+    host.remove()
+    stop()
+  }
+})
+it('finishes each fade over a single base and coalesces rapid choices', async () => {
+  const { engine, stop } = setup()
+  const host = document.createElement('div')
+  host.className = 'landscapes'
+  document.body.append(host)
+  const decode = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal(
+    'Image',
+    class {
+      decode = decode
+    },
+  )
+  try {
+    for (const fixed of [dawn, sage, night, dusk]) {
+      engine.change({ mode: 'fixed', fixed })
+      await engine.flush()
+      await vi.advanceTimersByTimeAsync(0)
+    }
+    expect(engine.snapshot()).toMatchObject({ active: dawn, previous: night })
+    expect(decode).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(400)
+    expect(engine.snapshot()).toMatchObject({ active: dusk, previous: dawn })
+    expect(decode).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(400)
+    expect(engine.snapshot().previous).toBeUndefined()
+  } finally {
+    host.remove()
+    stop()
+  }
+})
 it('keeps a single minute timer through repeated sleep, midnight and clock reversals', () => {
   const { engine, stop } = setup()
   const times: Date[] = []

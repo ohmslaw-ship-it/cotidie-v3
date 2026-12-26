@@ -1,4 +1,6 @@
 .shell {
+  background: var(--color-workspace);
+  isolation: isolate;
   zoom: var(--ui-scale, 1);
   height: calc(100dvh / var(--ui-scale, 1));
   display: grid;
@@ -89,7 +91,6 @@
   font-weight: 400;
 }
 .workspace {
-  background: var(--color-workspace);
   display: grid;
   grid-template-rows: var(--toolbar) minmax(0, 1fr);
   min-height: 0;
@@ -97,6 +98,19 @@
 .toolbar {
   padding: 0 var(--inset) 0 calc(var(--inset) + 8px);
   gap: var(--gap);
+}
+.landscapes[data-level='immersive'] ~ .workspace .toolbar small {
+  color: var(--color-ink);
+  text-shadow:
+    0 0 3px var(--color-canvas),
+    0 0 8px var(--color-canvas);
+}
+.landscapes[data-level='immersive'] ~ .workspace .toolbar .tooltip button {
+  background-color: color-mix(in srgb, var(--color-surface) 56%, transparent);
+  border-radius: 50%;
+}
+.landscapes[data-level='immersive'] ~ .workspace .toolbar .tooltip button:is(:hover, :active) {
+  background-color: var(--color-surface);
 }
 .toolbar .tooltip:last-child button {
   background: var(--color-hover);

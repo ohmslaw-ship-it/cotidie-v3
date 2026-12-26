@@ -7,11 +7,9 @@ import { Highlights } from './Highlights'
 import { Prompt, Week } from './Context'
 import { activity, greeting } from './model'
 
-import { Landscape } from './Landscape'
 function Greeting({ now, name }: { now: Date; name?: string }) {
   return (
     <section className="greeting flex flex-col justify-center">
-      <Landscape />
       <time>{label(localDate(now), { weekday: 'long', month: 'short', day: 'numeric' })}</time>
       <h1>{greeting(now, name)}</h1>
       <p>Capture ideas, reflect on your day, and keep your thoughts in one place.</p>

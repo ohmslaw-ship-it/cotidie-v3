@@ -1,7 +1,13 @@
 import { saveAppearance, syncWindow } from '../../repositories/appearance'
 import { defaults, duration, resolve, themes, type Preferences, type Theme } from './model'
 
-type Snapshot = { prefs: Preferences; active: Theme; reduced: boolean; error: boolean }
+type Snapshot = {
+  prefs: Preferences
+  active: Theme
+  previous?: Theme
+  reduced: boolean
+  error: boolean
+}
 export function createAppearance() {
   let state: Snapshot = {
     prefs: defaults,
@@ -47,21 +53,31 @@ export function createAppearance() {
       end: number,
       generation = 0
     let follow = prefs.mode === 'system'
+    let queued: 'manual' | 'automatic' | undefined
     function finish() {
       clearTimeout(end)
+      queued = undefined
       delete root.dataset.shift
       root.style.removeProperty('--shift')
+      if (state.previous) publish({ previous: undefined })
     }
     refresh = async (manual = false) => {
       const id = ++generation
       const { prefs, active } = state
       if (reduce() !== state.reduced) publish({ reduced: reduce() })
-      if (!prefs.smooth || reduce()) finish()
+      if (!prefs.smooth || reduce() || (!prefs.artwork && state.previous)) finish()
       const next = resolve(prefs, new Date(), system.matches)
       const systemChanged = follow !== (prefs.mode === 'system')
       if (next !== active) {
         const ms = duration(prefs, next, reduce(), manual)
-        if (ms && prefs.artwork && document.querySelector('.landscapes')) {
+        // Finish the current blend before resolving the latest preference.
+        // Repeated clicks never build a queue of full-resolution scenes.
+        if (state.previous) {
+          queued = manual ? 'manual' : 'automatic'
+          return
+        }
+        const artwork = prefs.artwork && document.querySelector('.landscapes')
+        if (artwork) {
           const image = new Image()
           image.src = themes[next].image
           await image.decode().catch(() => undefined)
@@ -71,9 +87,13 @@ export function createAppearance() {
         root.dataset.shift =
           next === 'lunar-stillness' || active === 'lunar-stillness' ? 'night' : 'day'
         root.style.setProperty('--shift', ms + 'ms')
-        end = window.setTimeout(finish, ms + 50)
+        end = window.setTimeout(() => {
+          const retry = queued
+          finish()
+          if (retry) refresh(retry === 'manual')
+        }, ms + 50)
         root.dataset.theme = next
-        publish({ active: next })
+        publish({ active: next, previous: artwork && ms ? active : undefined })
       }
       if (next !== active || systemChanged) {
         follow = prefs.mode === 'system'

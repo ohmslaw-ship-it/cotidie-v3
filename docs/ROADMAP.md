@@ -104,8 +104,9 @@ Future enhancements include optional local and private Journal mood tracking, da
 
 ### Phase 12 design requirements
 
-- [x] **12.2A · Design Foundation** — implemented for review. See [typography, theme tokens and surface conventions](APPEARANCE.md#design-foundation--phase-122a). Checked four themes in Edge, writing preferences, desktop sizes and isolated WebView2 restarts.
-- [ ] Stop for owner review before Phase 12.2B. Shell, artwork, motion and workspace redesigns remain pending.
+- [x] **12.2A · Design Foundation** — owner approved. See [typography, theme tokens and surface conventions](APPEARANCE.md#design-foundation--phase-122a). Checked four themes in Edge, writing preferences, desktop sizes and isolated WebView2 restarts.
+- [x] **12.2B · Atmospheric Background Integration** — [shared branch-free landscapes](APPEARANCE.md#atmospheric-background-integration--phase-122b), workspace visibility, motion and offline fallback implemented for review.
+- [ ] Stop for owner review before 12.2C. Sidebar and title bar integration remain ahead of 12.2D Wild Plum and subsequent workspace passes.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.
 
@@ -113,7 +114,7 @@ Future enhancements include optional local and private Journal mood tracking, da
 - Include Settings in the comprehensive review. Preserve editor typography choices, interface density and scale in the future design system.
 - Establish one design system before designing individual workspaces. Use the approved Lunar Stillness mockup as a primary benchmark. Review the saved references under references/design-overhaul, references/themes and references/landscapes.
 - Reconsider typography including editorial serif headings and review iconography. Recalibrate application-wide spacing, screen utilization, sidebar proportions, cards and surface hierarchy. Explore integrated desktop window chrome.
-- Extend the Home greeting across the dashboard. Improve landscape blending and composition. Extend subtle stars across the Lunar Stillness greeting and refine moonlight and atmospheric effects. Keep daytime scenes free of inappropriate celestial decorations. Refine all four themes cohesively.
+- Revisit greeting composition with the future dashboard layout. Preserve the approved artwork's existing stars, lighting and fades across all four themes.
 
 ### Phase 13 security and privacy requirements
 

@@ -102,6 +102,10 @@ The application may remain private. Defer studio, sole proprietorship or company
 
 Use the approved living shell and [shared design tokens](APPEARANCE.md) within existing layouts. Keep all four theme IDs, schedules, local landscapes and the text-only wordmark. The previous settings store recorded Sans-serif even when left at its default. Preserve every stored writing choice. Automatic uses Inter in Notes and Source Serif 4 in Journal for new or reset preferences. Keep the existing size and spacing controls and stored documents intact. Stop before 12.2B.
 
+## Phase 12.2B · Atmospheric Background Integration
+
+The owner approved 12.2A and authorized the [shared background](APPEARANCE.md#atmospheric-background-integration--phase-122b). Use the four branch-free artworks at their native proportions. Lossless WebP preserves the source pixels and the existing offline packaging checks. Keep one shell layer independent of navigation and scrolling. The stored artwork switch now applies to all workspaces. Keep editors opaque, preserve the approved schedule and bound crossfades to two scenes. Leave native chrome, sidebar structure, Wild Plum and dashboard design for later phases. Stop before 12.2C.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

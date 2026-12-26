@@ -150,7 +150,7 @@ export function Appearance() {
           />
         </label>
         <label>
-          <b>Show landscape on Home</b>
+          <b>Show landscape across workspaces</b>
           <input
             type="checkbox"
             role="switch"

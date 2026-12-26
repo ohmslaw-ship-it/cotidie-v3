@@ -22,6 +22,7 @@ import { prompts } from '../features/home/model'
 import { saveDailyPrompt } from '../repositories/workspace'
 import { Tones } from '../features/tags/TagMark'
 import { appearance } from '../features/appearance/engine'
+import { Landscape } from '../features/appearance/Landscape'
 import { Settings } from '../features/settings/Settings'
 import { usePrefs, settings } from '../features/settings/store'
 import { firstDay, type Group } from '../features/settings/model'
@@ -343,6 +344,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
           (focused ? (p.focusSidebar ? ' with-sidebar' : '') : collapsed ? ' collapsed' : '')
         }
       >
+        <Landscape route={route} />
         <Sidebar
           active={route}
           favorites={data.items.filter((i) => i.favorite)}
