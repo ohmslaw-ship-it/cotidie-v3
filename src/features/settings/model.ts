@@ -38,6 +38,7 @@ export const registry = {
   date: choice('System', 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'Long date'),
   time: choice('System', '12-hour', '24-hour'),
   scale: range(100, 85, 125, 5),
+  sidebarCollapsed: toggle(false),
   density: choice('Comfortable', 'Compact', 'Spacious'),
   motion: choice('Follow System', 'Reduce motion', 'Allow motion'),
   font: choice('Automatic', 'Sans-serif', 'Serif', 'Monospace'),
@@ -97,7 +98,7 @@ export const groups = {
     'noteId',
     'journalId',
   ],
-  Appearance: ['scale', 'density', 'motion'],
+  Appearance: ['scale', 'density', 'motion', 'sidebarCollapsed'],
   'Editor & Writing': [
     'font',
     'size',
@@ -136,6 +137,8 @@ export function normalize(raw: unknown): Prefs {
   const source = { ...((raw && typeof raw === 'object' ? raw : {}) as Partial<Prefs>) }
   if (source.keys && typeof source.keys === 'object' && !('find' in source.keys))
     source.keys = { ...(source.keys as typeof shortcuts), find: shortcuts.find }
+  if (source.keys?.sidebar === 'Ctrl+B')
+    source.keys = { ...source.keys, sidebar: shortcuts.sidebar }
   if (source.remember === false) {
     source.opened = []
     source.noteId = source.journalId = ''

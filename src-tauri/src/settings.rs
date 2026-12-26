@@ -116,7 +116,7 @@ fn valid_profile(values: &Value) -> bool {
         | "characters" | "reading" | "markdown" | "focusSidebar" | "focusTools" | "focusStats"
         | "prompts" | "systemWeek" | "weeks" | "noteMarks" | "journalMarks" | "greeting"
         | "quick" | "recent" | "highlights" | "reflection" | "activity" | "desktop" | "sound"
-        | "reminder" => v.is_boolean(),
+        | "reminder" | "sidebarCollapsed" => v.is_boolean(),
         _ => false,
     })
 }

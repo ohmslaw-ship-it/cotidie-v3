@@ -122,10 +122,7 @@ export function Keyboard({ run }: { run: Run }) {
               e.preventDefault()
               e.stopPropagation()
               const key = chord(e.nativeEvent)
-              if (
-                !allowed(key) ||
-                (key === 'Ctrl+B' && record !== 'sidebar' && keys.sidebar !== 'Ctrl+B')
-              ) {
+              if (!allowed(key)) {
                 show('')
                 warn('Reserved or unsupported. Try a different combination.')
                 return

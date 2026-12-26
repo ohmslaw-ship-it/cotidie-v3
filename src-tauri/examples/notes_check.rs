@@ -110,6 +110,17 @@ for(const title of ['Minimize to system tray','Close to system tray']){
  const sw=await field(title);sw.click()
  while(!sw.checked)await new Promise(r=>setTimeout(r,25))
 }
+document.querySelector('[data-section="Appearance"]').click()
+const motion=await field('Reduce motion')
+motion.value='Reduce motion'
+motion.dispatchEvent(new Event('change',{bubbles:true}))
+await find('html[data-motion="Reduce motion"] .side-toggle:enabled')
+if(!document.querySelector('.shell[data-narrow]')){
+ window.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'\\'}))
+ await find('.shell[data-sidebar="collapsed"]')
+}
+const sidebar=document.querySelector('.sidebar')
+if(sidebar.offsetWidth!==68||sidebar.getAnimations({subtree:true}).length)throw Error()
 document.querySelector('[data-section="Editor & Writing"]').click()
 const spell=await field('Spell checking');spell.click()
 while(!spell.checked)await new Promise(r=>setTimeout(r,25))
@@ -127,6 +138,7 @@ input.dispatchEvent(new Event('input',{bubbles:true}))
     } else if args[1] == "personalized" {
         r#"
 const editor=await find('.paper [spellcheck="true"]')
+if(!document.querySelector('.shell[data-sidebar="collapsed"]')||document.querySelector('.sidebar').offsetWidth!==68)throw Error()
 if(!editor.spellcheck||document.querySelector('.note-title').value!=='Settings test')throw Error()
 document.querySelector('a[aria-label="Settings"]').click()
 await find('form.setting')
@@ -137,6 +149,7 @@ await find('form.setting input[value=""]')
 "#
     } else if args[1] == "reset" {
         r#"
+if(!document.querySelector('.shell[data-sidebar="expanded"],.shell[data-narrow]'))throw Error()
 if(document.querySelector('h1').textContent.includes('Demo'))throw Error()
 const note=await find('.highlights.notes .entry')
 if(!note.textContent.includes('Settings test'))throw Error()

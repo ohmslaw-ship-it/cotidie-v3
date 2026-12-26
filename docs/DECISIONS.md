@@ -112,6 +112,12 @@ The owner approved 12.2A and 12.2B. Follow the [expanded living shell](APPEARANC
 
 Quick Search moves to the sidebar with a toolbar fallback when hidden. The footer opens Settings or its Appearance category. Archive and Trash share recovery. Only fixed tab names enter hash history. Keep group state local, preserve the existing narrow layout and keyboard toggle, and stop for review before 12.2C.2.
 
+## Phase 12.2C.2 · Sidebar collapse, responsive behavior and persistence
+
+The owner approved the expanded sidebar. Keep both widths in one mounted shell and use the existing protected version 1 profile for the desktop choice. Derive the rail at constrained widths from interface scale and viewport size. Opening the sidebar there temporarily overlays the workspace. Both states share active favorites and the existing Full Search filter. Preserve local group choices and keep any future artwork within spare height.
+
+Tiptap binds Ctrl+Shift+B to block quotes and Ctrl+B to Bold. Use Ctrl+Backslash for the application shortcut. Upgrade the legacy Ctrl+B sidebar assignment during normalization. Preserve custom and cleared bindings. Stop for owner review before 12.2C.3.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalSt
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import type { Item, Workspace } from '../types/workspace'
 import { Sidebar } from '../components/layout/Sidebar'
+import { useSidebar } from '../components/layout/useSidebar'
 import { Toolbar } from '../components/layout/Toolbar'
 import { Button } from '../components/ui'
 import { Home } from '../features/home/Home'
@@ -111,7 +112,6 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     })
   }, [memory])
   const weekStart = firstDay(p.systemWeek, stored)
-  const [collapsed, collapse] = useState(false)
   useBackground(session, p, now)
   const today = localDate(now)
   const zone = useMemo(
@@ -157,6 +157,18 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   const [focus, setFocus] = useState(false)
   const writing = route === 'Notes'
   const focused = focus && writing && !!state.draft
+  const sidebar = useSidebar(
+    !!(
+      state.busy ||
+      state.importing ||
+      state.error ||
+      quick ||
+      message ||
+      picker ||
+      (focused && !p.focusSidebar)
+    ),
+    (message) => session.report(message),
+  )
   const data = useMemo(
     () => ({
       name: p.name || initial.name,
@@ -207,7 +219,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
         e.preventDefault()
       if (document.querySelector('dialog[open]')) return
       if (e.isComposing) return
-      if (e.key === 'Escape') setFocus(false)
+      if (e.key === 'Escape' && !e.defaultPrevented) setFocus(false)
       const action = match(e, p.keys)
       if (
         !action ||
@@ -234,7 +246,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
           setFocus(!focused)
           break
         case 'sidebar':
-          collapse(!collapsed)
+          sidebar.toggle()
           break
         case 'search':
           show(true)
@@ -349,14 +361,15 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   return (
     <Tones.Provider value={tones}>
       <div
+        data-sidebar={sidebar.collapsed ? 'collapsed' : 'expanded'}
+        data-narrow={sidebar.narrow || undefined}
         className={
-          'shell' +
-          (focused ? ' focused' : '') +
-          (focused ? (p.focusSidebar ? ' with-sidebar' : '') : collapsed ? ' collapsed' : '')
+          'shell' + (focused ? ' focused' : '') + (focused && p.focusSidebar ? ' with-sidebar' : '')
         }
       >
         <Landscape route={route} />
         <Sidebar
+          layout={sidebar}
           active={route}
           trash={recoveryTab === 'Trash'}
           search={() => show(true)}
@@ -381,9 +394,6 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
         />
         <div className="workspace">
           <Toolbar
-            collapsed={collapsed}
-            restore={() => collapse(false)}
-            search={() => show(true)}
             data={data}
             notify={() =>
               setMessage({

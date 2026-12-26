@@ -4,10 +4,38 @@
   zoom: var(--ui-scale, 1);
   height: calc(100dvh / var(--ui-scale, 1));
   display: grid;
-  grid-template-columns: 246px minmax(0, 1fr);
+  --side-width: var(--sidebar-full);
+  --side-duration: var(--sidebar-expand);
+  --side-motion: var(--side-duration) var(--sidebar-ease);
+  --label-delay: 145ms;
+  grid-template-columns: var(--side-space, var(--side-width)) minmax(0, 1fr);
+  /* Keep geometry independent of the global theme crossfade. */
+  --side-surface: background-color var(--shift, 0s) var(--surface-ease, ease-in-out);
+  transition:
+    grid-template-columns var(--side-motion),
+    var(--side-surface);
   --toolbar: clamp(88px, 10.6vh, 120px);
 }
+.shell[data-sidebar='collapsed'] {
+  --side-width: var(--sidebar-rail);
+  --side-duration: var(--sidebar-collapse);
+  --label-delay: 0ms;
+}
+.shell[data-narrow] {
+  --side-space: var(--sidebar-rail);
+}
+.shell[data-narrow][data-sidebar='expanded'] .sidebar {
+  box-shadow: var(--shadow-floating);
+}
 .sidebar {
+  position: relative;
+  z-index: 12;
+  width: var(--side-width);
+  transition:
+    width var(--side-motion),
+    var(--side-surface),
+    border-color var(--shift, 0s);
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   background-color: var(--color-sidebar);
@@ -28,9 +56,44 @@
   flex: none;
 }
 .wordmark {
+  position: absolute;
   font: 400 30px/1 var(--font-display);
   padding: 6px 0 0 11px;
   letter-spacing: var(--tracking-display);
+}
+.sidebar .side-toggle {
+  margin-left: auto;
+  width: 43px;
+  height: 38px;
+  justify-content: center;
+}
+.sidebar :is(.wordmark, .nav-item:not(.pinned-item) span, kbd) {
+  transition:
+    opacity 80ms ease var(--label-delay),
+    visibility 80ms var(--label-delay);
+}
+[data-sidebar='collapsed']
+  .sidebar
+  :is(.wordmark, .nav-item:not(.pinned-item) span, kbd, .side-appearance) {
+  opacity: 0;
+  visibility: hidden;
+}
+.side-fold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--side-motion),
+    opacity 80ms ease var(--label-delay);
+}
+.side-fold > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.side-fold[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 .side-scroll {
   min-height: 0;
@@ -48,12 +111,19 @@
   min-width: 0;
 }
 .sidebar .nav-item {
+  overflow: hidden;
   width: 100%;
   padding-inline: 13px;
   height: var(--nav-height);
   gap: var(--nav-gap);
   font: var(--type-nav);
   letter-spacing: normal;
+}
+.sidebar .nav-item:not(.pinned-item) span {
+  flex: none;
+}
+.sidebar :is(.nav-item, .side-toggle) > * {
+  pointer-events: none;
 }
 .sidebar svg {
   width: var(--icon-size);
@@ -165,12 +235,56 @@
 .sidebar footer a {
   flex: 1;
 }
+.sidebar footer .side-appearance {
+  overflow: hidden;
+  transition:
+    width var(--side-motion),
+    opacity 80ms ease var(--label-delay),
+    visibility 80ms var(--label-delay),
+    background-color var(--transition);
+}
+[data-sidebar='collapsed'] .side-appearance {
+  width: 0;
+}
 .side-appearance {
   --destination: light-dark(var(--color-accent), var(--color-accent-secondary));
 }
 [data-theme='lunar-stillness'] .side-appearance .lucide-sun,
 :root:not([data-theme='lunar-stillness']) .side-appearance .lucide-moon {
   display: none;
+}
+.sidebar .side-tip,
+.side-popup {
+  position: absolute;
+  left: calc(100% + 9px);
+  right: auto;
+}
+.sidebar .side-tip {
+  transform: translateY(-50%);
+  visibility: visible;
+  z-index: 5;
+}
+.side-popup {
+  width: min(296px, calc(100vw / var(--ui-scale, 1) - 94px));
+  max-height: calc(100% - 16px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  border: var(--stroke);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+  background-color: var(--color-popover);
+}
+.side-popup h2 {
+  padding: var(--space-2) var(--space-3);
+}
+.side-popup .side-view-all {
+  border-top: var(--separator);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  width: 100%;
+  color: var(--color-link);
+  font: var(--type-nav);
 }
 .workspace {
   display: grid;
@@ -212,65 +326,6 @@ main {
 }
 .development a {
   text-decoration: underline;
-}
-@media (max-width: 1120px) {
-  .shell {
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
-  .sidebar {
-    padding-inline: 6px;
-  }
-  .sidebar > header {
-    justify-content: center;
-    height: 50px;
-  }
-  .wordmark {
-    font-size: 22px;
-    padding-left: 0;
-  }
-  .sidebar .nav-item {
-    padding-inline: 0;
-    justify-content: center;
-  }
-  .sidebar .nav-item:not(.pinned-item) span,
-  .side-search kbd {
-    display: none;
-  }
-  .side-caption {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .side-caption button:first-child {
-    justify-content: center;
-    gap: 3px;
-    padding: 0;
-  }
-  .side-caption [aria-label],
-  .side-pages button {
-    width: 26px;
-  }
-  .side-caption:has([aria-label]) button:first-child {
-    flex-basis: 100%;
-  }
-  .side-empty {
-    padding: 4px;
-    text-align: center;
-  }
-  .side-pages {
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-  }
-  .side-pages small {
-    order: -1;
-    width: 100%;
-    text-align: center;
-  }
-  .sidebar .pinned-item {
-    font-size: 12px;
-  }
-  .pinned-item svg {
-    display: none;
-  }
 }
 @media (max-width: 880px) {
   .toolbar small {

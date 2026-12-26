@@ -55,16 +55,18 @@ Journal prompts can be hidden without rewriting their associations. Home visibil
 
 ## Keyboard shortcuts
 
-| Action            | Default      | Scope                  |
-| ----------------- | ------------ | ---------------------- |
-| New note          | Ctrl+N       | Application            |
-| New journal entry | Ctrl+Shift+N | Application            |
-| Find and replace  | Ctrl+F       | Active writing         |
-| Global search     | Ctrl+K       | Application            |
-| Settings          | Ctrl+,       | Application            |
-| Save              | Ctrl+S       | Active writing         |
-| Focus mode        | Ctrl+Shift+F | Active note            |
-| Toggle sidebar    | Ctrl+B       | Outside editing fields |
+| Action            | Default        | Scope          |
+| ----------------- | -------------- | -------------- |
+| New note          | Ctrl+N         | Application    |
+| New journal entry | Ctrl+Shift+N   | Application    |
+| Find and replace  | Ctrl+F         | Active writing |
+| Global search     | Ctrl+K         | Application    |
+| Settings          | Ctrl+,         | Application    |
+| Save              | Ctrl+S         | Active writing |
+| Focus mode        | Ctrl+Shift+F   | Active note    |
+| Toggle sidebar    | Ctrl+Backslash | Application    |
+
+The sidebar starts expanded. At desktop widths, the header button or Ctrl+Backslash saves the choice in the protected profile. At 1120 effective pixels or less, either control opens or closes a temporary overlay. Widening the window restores the saved choice. Reset Appearance or all preferences to restore expanded mode. The old Ctrl+B binding migrates automatically, leaving Bold and Ctrl+Shift+B for Quote available in the editors.
 
 Search the [registry](../src/features/settings/shortcuts.ts), activate the current binding, press a supported combination and choose Assign. Clear a conflicting action first or choose another key. Clear, restore an individual binding or confirm restoring all shortcuts. Dialog dismissal, Escape and editing keys remain available. Composition and open dialogs suppress application shortcuts. The recorder accepts a conservative subset of Ctrl combinations. Some browser or OS shortcuts may be intercepted before delivery. Global search opens Quick Search. Find and replace applies to the active Notes or Journal body. See [Search](SEARCH.md).
 

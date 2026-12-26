@@ -70,6 +70,14 @@ At 1440×900 and 100% scale, the attached [sidebar](../src/components/layout/Sid
 
 The local Edge review in `.tools/12.2C.1/review/` uses sample data at 19:35 on December 26, 2026. Compare `sidebar-themes.png`, four Home views, Notes and Tags & Organization at 1440×900. Checks also covered 1366×768, 1920×1080, 760×520, 125% scale, both density extremes, reduced motion, artwork off, long names, keyboard focus, shortcut changes and recovery history. Separate isolated WebView2 runs covered search, recovery and restarts in all four themes. Physical DPI and screen reader review remain open.
 
+## Sidebar collapse · Phase 12.2C.2
+
+The 68px rail replaces the 96px treatment. The [layout hook](../src/components/layout/useSidebar.ts) applies the 1120px breakpoint after accounting for interface scale. In narrow windows the expanded sidebar overlays the workspace, which keeps its rail allocation. Escape, navigation or moving focus outside dismisses the overlay. The rail always exposes Library destinations. Favorites opens the same six-item pages as Pinned, with keyboard navigation and a link to filtered Full Search.
+
+The shell exposes the effective state through `data-sidebar` and constraints through `data-narrow`. Width and group height use CSS transitions of 240ms inward and 300ms outward. The existing motion rules disable these transitions. The fixed landscape stays outside the animated columns. Future Wild Plum artwork can use a shrinkable flex child before the footer with its own timing and zero minimum height. No artwork space is reserved.
+
+The local Edge review in `.tools/12.2C.2/review/` includes the four theme pairs, `sidebar-themes.png`, Notes, Favorites, a narrow overlay and `sidebar-motion.webp`. The animation samples the actual CSS transitions at 20ms intervals with pauses at both widths. Captures use development data at 1440×900 and the same local time as 12.2C.1. Additional checks covered 1366×768, 1920×1080, 760×520, 125% scale, rapid reversals, reduced motion, selection and undo. Windows checks use disposable profiles for protected persistence, reduced motion, restart and reset. Native frame timing, physical DPI changes and assistive technology remain manual checks.
+
 ## Historical review record · Phase 6.5
 
 [Soft Dawn](review/screenshots/themes/home-soft-dawn.png) · [Quiet Sage](review/screenshots/themes/home-quiet-sage.png) · [Amber Dusk](review/screenshots/themes/home-amber-dusk.png) · [Lunar Stillness](review/screenshots/themes/home-lunar-stillness.png)

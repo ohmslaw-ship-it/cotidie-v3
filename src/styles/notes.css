@@ -427,12 +427,10 @@ input[type='checkbox'] {
 .tiptap .ProseMirror-selectednode {
   outline: 2px solid var(--color-accent);
 }
-.shell.focused:not(.with-sidebar),
-.shell.collapsed {
+.shell.focused:not(.with-sidebar) {
   grid-template-columns: 1fr;
 }
 .focused:not(.with-sidebar) .sidebar,
-.collapsed .sidebar,
 .focused .toolbar {
   display: none;
 }

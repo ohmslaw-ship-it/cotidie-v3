@@ -133,9 +133,30 @@ it('limits opt-in reminders to one local day and a bounded wake window', () => {
   expect(reminderDue(p, new Date(2027, 0, 15, 21, 0), '')).toBe(false)
   expect(reminderDue(p, new Date(2027, 0, 15, 19, 59), '')).toBe(false)
 })
+it('upgrades the old sidebar binding without changing custom bindings or unrelated preferences', async () => {
+  const store = createStore()
+  for (const sidebar of ['Ctrl+B', 'Ctrl+F3', '']) {
+    const keys = { ...shortcuts, sidebar, note: 'Ctrl+M' }
+    await store.load(async () => ({ revision: 2, tray: false, values: { keys, scale: 115 } }))
+    expect(store.snapshot()).toMatchObject({
+      keys: { ...keys, sidebar: sidebar === 'Ctrl+B' ? 'Ctrl+\\' : sidebar },
+      scale: 115,
+      sidebarCollapsed: false,
+    })
+  }
+  expect(normalize({ sidebarCollapsed: 'yes' }).sidebarCollapsed).toBe(false)
+  await store.update({ sidebarCollapsed: true })
+  const fresh = createStore()
+  await fresh.load(async () => ({ revision: 3, tray: false, values: store.snapshot() }))
+  expect(fresh.snapshot().sidebarCollapsed).toBe(true)
+  await fresh.update(resetValues('Appearance'))
+  expect(fresh.snapshot().sidebarCollapsed).toBe(false)
+})
 it('rejects shortcut collisions and reserves editing, IME and dialog input', () => {
   const key = (key: string) => new KeyboardEvent('keydown', { key, ctrlKey: true })
-  expect(match(key('b'), shortcuts)).toBe('sidebar')
+  expect(match(key('\\'), shortcuts)).toBe('sidebar')
+  expect(allowed('Ctrl+B')).toBe(false)
+  expect(allowed('Ctrl+Shift+B')).toBe(false)
   expect(match(key('m'), { ...shortcuts, note: 'Ctrl+M' })).toBe('note')
   expect(
     match(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, isComposing: true }), shortcuts),
