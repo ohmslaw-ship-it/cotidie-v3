@@ -106,6 +106,12 @@ Use the approved living shell and [shared design tokens](APPEARANCE.md) within e
 
 The owner approved 12.2A and authorized the [shared background](APPEARANCE.md#atmospheric-background-integration--phase-122b). Use the four branch-free artworks at their native proportions. Lossless WebP preserves the source pixels and the existing offline packaging checks. Keep one shell layer independent of navigation and scrolling. The stored artwork switch now applies to all workspaces. Keep editors opaque, preserve the approved schedule and bound crossfades to two scenes. Leave native chrome, sidebar structure, Wild Plum and dashboard design for later phases. Stop before 12.2C.
 
+## Phase 12.2C.1 · Sidebar structure, styling and navigation
+
+The owner approved 12.2A and 12.2B. Follow the [expanded living shell](APPEARANCE.md#sidebar--phase-122c1) and keep the existing workspace model. Notebooks reveals the Notes filter. Favorites applies Full Search’s active favorites filter. Pinned pages through those same active notes and journal entries as direct shortcuts, with Add Favorite beside the caption. No independent pins or notebook catalog are stored.
+
+Quick Search moves to the sidebar with a toolbar fallback when hidden. The footer opens Settings or its Appearance category. Archive and Trash share recovery. Only fixed tab names enter hash history. Keep group state local, preserve the existing narrow layout and keyboard toggle, and stop for review before 12.2C.2.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

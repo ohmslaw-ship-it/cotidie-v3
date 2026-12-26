@@ -13,7 +13,7 @@ import { checkTarget } from '../repositories/search'
 import { record, trackOpened } from '../features/search/history'
 import { Session } from '../features/notes/session'
 import { asItem } from '../repositories/notes'
-import { useRoute, href, currentRoute } from './routes'
+import { useRoute, href, currentRoute, useRecoveryTab } from './routes'
 import { Boundary } from './Boundary'
 
 import { localDate } from '../components/ui/dates'
@@ -56,12 +56,14 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   useEffect(() => service.start(session), [service, session])
   useEffect(() => trackOpened(session), [session])
   const [quick, show] = useState(false)
+  const [favoriteSearch, setFavoriteSearch] = useState(false)
   const [memory] = useState(() => {
     let value = initialContext
     return {
       get: () => value,
       set: (next: typeof value) => {
         value = next
+        setFavoriteSearch(next.filters.favorite)
       },
     }
   })
@@ -69,6 +71,8 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
   const [searchKey, restart] = useState(0)
   const [archived, preview] = useState<{ id: string; key: string }>()
   const requested = useRoute()
+  const recoveryTab = useRecoveryTab()
+  const [notebooks, requestNotebooks] = useState(false)
   const [route, setRoute] = useState(requested)
   const [tagRequest, requestTag] = useState<{ id: string; key: string }>()
   const tones = useMemo(() => {
@@ -175,12 +179,14 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
           session.clear()
         setNow(new Date())
         if (requested !== 'Journal') setHistoryRequested(false)
+        if (requested !== 'Notes') requestNotebooks(false)
         if (requested !== 'Archive') preview(undefined)
         if (requested !== 'Tags') requestTag(undefined)
         setRoute(requested)
         setFocus(false)
       },
       () => {
+        requestNotebooks(false)
         location.hash = href(route)
       },
     )
@@ -311,6 +317,11 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
     })
   }
   const searchProps = { session, service, today, zone, open: result }
+  function fullSearch(query: string, favorite = false) {
+    memory.set({ ...initialContext, query, filters: { ...initialContext.filters, favorite } })
+    restart((k) => k + 1)
+    location.hash = href('Search')
+  }
   function open(item: Item, favorite = false) {
     void session
       .run(async () => {
@@ -347,6 +358,19 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
         <Landscape route={route} />
         <Sidebar
           active={route}
+          trash={recoveryTab === 'Trash'}
+          search={() => show(true)}
+          favoriteSearch={favoriteSearch}
+          browseFavorites={() => fullSearch('', true)}
+          notebooks={() => {
+            setFocus(false)
+            requestNotebooks(true)
+            location.hash = href('Notes')
+          }}
+          appearance={() => {
+            choose('Appearance')
+            location.hash = href('Settings')
+          }}
           favorites={data.items.filter((i) => i.favorite)}
           open={open}
           add={() => {
@@ -442,12 +466,18 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
                 </Suspense>
               ) : route === 'Archive' ? (
                 <Suspense fallback={<p role="status">Opening archive…</p>}>
-                  <Archive session={session} key={archived?.key} initial={archived?.id} />
+                  <Archive
+                    session={session}
+                    key={archived?.key}
+                    initial={archived?.id}
+                    tab={recoveryTab}
+                  />
                 </Suspense>
               ) : writing ? (
                 <Suspense fallback={<p role="status">Opening notes…</p>}>
                   <Notes
                     session={session}
+                    notebookRequest={notebooks ? () => requestNotebooks(false) : undefined}
                     focus={focused}
                     toggle={() => setFocus(!focused)}
                     create={create}
@@ -480,9 +510,7 @@ export function App({ data: initial, store }: { data: Workspace; store?: Session
             all={(query) => {
               show(false)
               record(session, query)
-              memory.set({ ...initialContext, query })
-              restart((k) => k + 1)
-              location.hash = href('Search')
+              fullSearch(query)
             }}
           />
         )}

@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { Archive as Box, Trash2, Tags } from 'lucide-react'
 import { Button } from '../../components/ui'
+import { recoveryHref } from '../../app/routes'
 import type { Session } from '../notes/session'
 import { Query, Sort, Pages, pageSize } from '../tags/Controls'
 import { normalizeTag, tagNames } from '../tags/tags'
@@ -10,9 +11,19 @@ import { Details } from './Details'
 import { Actions, Dialogs, type Request, type Run } from './Dialogs'
 
 const icons = [Box, Trash2, Tags]
-export default function Archive({ session, initial }: { session: Session; initial?: string }) {
+function switchTo(next: Tab) {
+  location.hash = recoveryHref[next]
+}
+export default function Archive({
+  session,
+  initial,
+  tab,
+}: {
+  session: Session
+  initial?: string
+  tab: Tab
+}) {
   const { notes, catalog, busy } = session.snapshot()
-  const [tab, switchTo] = useState<Tab>('Archived')
   const counts = useMemo(
     () => [
       notes.filter((n) => n.status === 'archived').length,

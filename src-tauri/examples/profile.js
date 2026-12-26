@@ -60,7 +60,7 @@ async function profile() {
     () => $('a[download]'),
   )
   await measure(
-    () => $('.toolbar .search').click(),
+    () => $('.sidebar .side-search').click(),
     () => $('.quick-search input'),
   )
   await measure(

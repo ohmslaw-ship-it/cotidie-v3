@@ -168,7 +168,7 @@
   --type-section: 450 var(--text-heading)/1.2 var(--font-display);
   --type-card: 500 clamp(18px, 1.33vw, 23px)/1.25 var(--font-display);
   --type-editorial: italic 400 clamp(18px, 1.38vw, 24px)/1.4 var(--font-display);
-  --type-nav: 500 var(--text-body)/1.35 var(--font-sans);
+  --type-nav: 400 14px/1.35 var(--font-sans);
   --type-ui: 400 var(--text-body)/1.5 var(--font-sans);
   --type-secondary: 400 clamp(13px, 0.9vw, 15px)/1.45 var(--font-sans);
   --type-meta: 400 var(--text-caption)/1.4 var(--font-sans);
@@ -190,7 +190,7 @@
   --pad: clamp(18px, 1.45vw, var(--space-6));
   --inset: clamp(var(--space-6), 2.1vw, 44px);
   --nav-gap: 14px;
-  --nav-height: clamp(36px, 4.1vh, 44px);
+  --nav-height: clamp(34px, 4.05vh, 40px);
   --control-compact: 32px;
   --control-height: 40px;
   --icon-small: 15px;
@@ -229,8 +229,7 @@ a {
 :is(button, a):active {
   background-color: var(--color-pressed);
 }
-:focus-visible,
-.search:focus-within {
+:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

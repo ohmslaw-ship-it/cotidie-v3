@@ -146,7 +146,7 @@ fn verify(w: WebviewWindow, phase: &str, token: &str) {
                 &w,
                 "quick-partial",
                 r#"
-              $('.toolbar .search').click()
+              $('.sidebar .side-search').click()
               fill(await find('.quick-search input'),'distinctive5000')
               await find('.quick-search .search-hit mark')
             "#,
@@ -190,7 +190,7 @@ fn verify(w: WebviewWindow, phase: &str, token: &str) {
                 &w,
                 "incremental",
                 r#"
-              $('.toolbar .search').click()
+              $('.sidebar .side-search').click()
               fill(await find('.quick-search input'),'Updated demo')
               await find('.search-hit mark')
               $('[aria-label="Close search"]').click()

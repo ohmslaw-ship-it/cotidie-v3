@@ -78,7 +78,7 @@ it('creates future journal writing, reopens it, and preserves the date across ed
   await screen.findByText('Tomorrow')
   expect(selected().title).toContain('0 notes')
   await nav(u, 'Archive')
-  await u.click(await screen.findByText('Trash'))
+  await u.click(await screen.findByRole('tab', { name: /Trash/ }))
   await u.click(await screen.findByText('Dated'))
   expect(screen.queryByLabelText('Writing area')).toBeNull()
   await u.click(screen.getByText('Restore'))

@@ -45,12 +45,14 @@ export function Collection({
   open,
   create,
   collapse,
+  notebookRequest,
 }: {
   notes: Note[]
   selected?: string
   open: (id: string) => void
   create: (book: string, folder: string) => void
   collapse: () => void
+  notebookRequest?: () => void
 }) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('updated')
@@ -113,7 +115,7 @@ export function Collection({
           <option value="title">Alphabetical</option>
         </select>
       </div>
-      {filters && (
+      {(filters || notebookRequest) && (
         <div className="filters">
           <label>
             <input
@@ -131,6 +133,15 @@ export function Collection({
           </select>
           <select
             aria-label="Notebook filter"
+            ref={
+              notebookRequest &&
+              ((select) => {
+                if (!select) return
+                select.focus()
+                setFilters(true)
+                notebookRequest()
+              })
+            }
             value={book}
             onChange={(e) => {
               setBook(e.target.value)

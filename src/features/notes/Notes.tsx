@@ -10,11 +10,13 @@ export function Notes({
   create,
   focus,
   toggle,
+  notebookRequest,
 }: {
   session: Session
   create: (book?: string, folder?: string, copy?: boolean) => void
   focus: boolean
   toggle: () => void
+  notebookRequest?: () => void
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const { notes, draft, busy } = session.snapshot()
@@ -23,11 +25,18 @@ export function Notes({
     [notes],
   )
   const selected = draft?.note.status === 'active' && !draft.note.journal ? draft.note : undefined
-  const hidden = (collapsed || focus) && !!selected
+  const hidden = !notebookRequest && (collapsed || focus) && !!selected
   return (
     <div className={hidden ? 'writing hide-list' : 'writing'} aria-busy={busy}>
       <Collection
         notes={collection}
+        notebookRequest={
+          notebookRequest &&
+          (() => {
+            setCollapsed(false)
+            notebookRequest()
+          })
+        }
         selected={selected?.id}
         open={(id) => session.run(() => session.open(id))}
         create={create}

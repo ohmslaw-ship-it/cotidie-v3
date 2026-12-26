@@ -24,7 +24,7 @@ Settings → Appearance is available from the sidebar and profile button. New pr
 
 ## Design foundation · Phase 12.2A
 
-Use [base.css](../src/styles/base.css) for shared tokens. The approved `references/phase-12/shell/cotidie-living-shell.html` supplies the type proportions, panel and sidebar hues, text, dividers and destination colors. Lunar Stillness anchors dark mode. Light canvases soften the prototype wash for extended reading. Keep panels opaque over the existing layout. Reserve `--color-atmosphere`, `--panel-opacity` and `--sidebar-opacity` for later artwork passes.
+Use [base.css](../src/styles/base.css) for shared tokens. The approved `references/phase-12/shell/cotidie-living-shell.html` supplies the type proportions, panel and sidebar hues, text, dividers and destination colors. Lunar Stillness anchors dark mode. Light canvases soften the prototype wash for extended reading. Keep panels opaque over the existing layout. Reserve `--color-atmosphere` and `--panel-opacity` for later artwork passes.
 
 - Apply `font: var(--type-…)` with the matching `--tracking-*` token. Newsreader covers the text wordmark, greeting, page, section, card and italic editorial roles. Inter covers nav, UI, secondary text, metadata and Notes. Source Serif 4 covers Journal writing and reading. [main.tsx](../src/main.tsx) imports local Fontsource variable weights and italics with Unicode subsets. The Windows notices include all three OFL licenses.
 - Use `--color-canvas` for the native backing, `--color-workspace` for the shell and `--color-surface`, `--color-neutral`, `--color-editor` and `--color-popover` for content. Pair `--color-ink`, secondary and muted text with these surfaces. Reuse selection, focus, action, status and `--icon-*` tokens. Check contrast in all four themes.
@@ -61,6 +61,14 @@ One image is mounted at rest. The engine waits for decode and discards stale res
 Local captures in `.tools/12.2B/review/` include the prototype and Edge browser preview at 1440×900 with demonstration data and a fixed local time of 18:15. Checked Home across four themes, Journal, Notes and Calendar. Additional checks covered 1366×768, 1920×1080, 2560×1080, 760×520, 85% and 125% interface scale, independent scrolling, rapid changes, schedule boundaries, motion overrides, system mode, image failures, editor history and Quick Search.
 
 The isolated Windows window check and 21 WebView2 launches covered geometry, tray behavior and fixed-theme restarts. Screenshots show browser content only. Physical DPI changes and frame-by-frame native startup remain unverified. Existing panels obscure parts of the scenery, including the moon's lower right at 2560×1080. At some scales the greeting crosses the sunset. Keep the current layout pending separate review.
+
+## Sidebar · Phase 12.2C.1
+
+At 1440×900 and 100% scale, the attached [sidebar](../src/components/layout/Sidebar.tsx) measures 246px with 12px insets, a 62px header, 30px Newsreader wordmark, 14px Inter labels and 18px Lucide icons. Comfortable rows measure 36.4px here and adapt between 34 and 40px. Compact and Spacious retain 32 and 46px. The existing 96px narrow layout applies through 1120px. The navigation scrolls independently between Search and the fixed footer. Free space above the footer yields to content.
+
+[Shell styles](../src/styles/shell.css) mix the existing sidebar color at `--sidebar-opacity` over the single landscape layer, with 6px backdrop blur. Without artwork the surface is opaque. The footer sun or moon opens Appearance. Search displays the configured binding when expanded. Library and Pinned start open each session. Pinned shows six direct shortcuts per page with full titles available on hover and to assistive technology.
+
+The local Edge review in `.tools/12.2C.1/review/` uses sample data at 19:35 on December 26, 2026. Compare `sidebar-themes.png`, four Home views, Notes and Tags & Organization at 1440×900. Checks also covered 1366×768, 1920×1080, 760×520, 125% scale, both density extremes, reduced motion, artwork off, long names, keyboard focus, shortcut changes and recovery history. Separate isolated WebView2 runs covered search, recovery and restarts in all four themes. Physical DPI and screen reader review remain open.
 
 ## Historical review record · Phase 6.5
 

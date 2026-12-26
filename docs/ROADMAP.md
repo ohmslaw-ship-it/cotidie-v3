@@ -105,8 +105,9 @@ Future enhancements include optional local and private Journal mood tracking, da
 ### Phase 12 design requirements
 
 - [x] **12.2A · Design Foundation** — owner approved. See [typography, theme tokens and surface conventions](APPEARANCE.md#design-foundation--phase-122a). Checked four themes in Edge, writing preferences, desktop sizes and isolated WebView2 restarts.
-- [x] **12.2B · Atmospheric Background Integration** — [shared branch-free landscapes](APPEARANCE.md#atmospheric-background-integration--phase-122b), workspace visibility, motion and offline fallback implemented for review.
-- [ ] Stop for owner review before 12.2C. Sidebar and title bar integration remain ahead of 12.2D Wild Plum and subsequent workspace passes.
+- [x] **12.2B · Atmospheric Background Integration** — owner approved the [shared branch-free landscapes](APPEARANCE.md#atmospheric-background-integration--phase-122b), workspace visibility, motion and offline fallback.
+- [x] **12.2C.1 · Sidebar structure, styling and navigation** — [expanded sidebar](APPEARANCE.md#sidebar--phase-122c1), Quick Search, Library and Pinned groups, recovery tabs and Appearance shortcut implemented for review.
+- [ ] Stop for owner review before 12.2C.2. Sidebar collapse, title bar integration, Wild Plum and workspace redesigns remain separate.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.
 

@@ -357,9 +357,6 @@
   .shell {
     --toolbar: 74px;
   }
-  .side-scroll {
-    margin-top: 4px;
-  }
   .center-pane {
     row-gap: 16px;
   }
