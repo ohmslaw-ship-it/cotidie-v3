@@ -383,6 +383,8 @@ button:disabled:not(.new-note, .tag-primary, .tag-danger) {
     :where(
       .shell,
       .sidebar,
+      .wild-plum,
+      .wild-plum *,
       .side-fold,
       .wordmark,
       .sidebar .nav-item span,

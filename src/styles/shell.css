@@ -225,7 +225,42 @@
   color: var(--color-secondary);
   padding: 6px 13px;
 }
-/* Only spare height above the footer is available for future artwork. */
+/* The scrollable navigation gets its full intrinsic height first. */
+.wild-plum {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--space-3));
+  pointer-events: none;
+  user-select: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.wild-plum[data-animated] {
+  transition:
+    opacity 100ms ease-out,
+    visibility 100ms;
+}
+.wild-plum[data-visible] {
+  visibility: visible;
+  opacity: 1;
+}
+.wild-plum[data-visible][data-animated] {
+  transition: opacity 160ms ease-in;
+}
+.wild-plum[data-smooth] stop {
+  transition: stop-color 650ms ease;
+}
+.wild-plum svg {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: var(--sidebar-full);
+  max-width: calc(100% + 1px);
+  height: 184px;
+  max-height: max(0px, 100% - 5px);
+  stroke-width: 1;
+}
 .sidebar footer {
   margin-top: auto;
   height: max(52px, calc(var(--nav-height) + 8px));

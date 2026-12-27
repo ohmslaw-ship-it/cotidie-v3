@@ -108,8 +108,11 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [x] **12.2B · Atmospheric Background Integration** — owner approved the [shared branch-free landscapes](APPEARANCE.md#atmospheric-background-integration--phase-122b), workspace visibility, motion and offline fallback.
 - [x] **12.2C.1 · Sidebar structure, styling and navigation** — owner approved the [expanded sidebar](APPEARANCE.md#sidebar--phase-122c1), Quick Search, Library and Pinned groups, recovery tabs and Appearance shortcut.
 - [x] **12.2C.2 · Sidebar collapse, responsive behavior and persistence** — owner approved the [navigation rail](APPEARANCE.md#sidebar-collapse--phase-122c2), temporary narrow overlay, Favorites, shortcut and profile restoration.
-- [x] **12.2C.3 · Integrated Windows title bar** — implemented for [visual review and remaining Windows checks](APPEARANCE.md#integrated-windows-title-bar--phase-122c3). Keep the standard frame available for high contrast and initialization failure.
-- [ ] Stop here for owner review. Wild Plum and workspace redesigns remain separate.
+- [x] **12.2C.3 · Integrated Windows title bar** — owner approved the [integrated caption](APPEARANCE.md#integrated-windows-title-bar--phase-122c3). Keep the standard frame available for high contrast and initialization failure.
+- [x] **12.2D.1 · Wild Plum botanical sidebar integration** — ported the [reference illustration and bloom](APPEARANCE.md#wild-plum--phase-122d1), four palettes, responsive visibility, reduced motion and runtime cooldown. Review files are in `.tools/12.2D.1/review/`.
+- [ ] Stop after 12.2D.1 for owner visual review.
+- [ ] **12.2D.2 · Occasional breeze and motion refinement** — keep the illustration still at rest until this phase is approved.
+- [ ] **Settings redesign · Botanical accents preference** — offer Animated, Static and Off. Preserve reduced motion.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.
 
@@ -121,6 +124,7 @@ Future enhancements include optional local and private Journal mood tracking, da
 
 #### Final visual refinement checklist
 
+- [ ] Reassess Wild Plum placement, scale, color balance and animation subtlety.
 - [ ] Review sidebar section heading prominence.
 - [ ] Review Home action card proportions, especially with the sidebar collapsed.
 - [ ] Make the supporting greeting copy more personal.

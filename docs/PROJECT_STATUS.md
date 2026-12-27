@@ -1,6 +1,10 @@
 # Development handoff
 
-## Phase 12.2C.3 · Integrated Windows title bar
+## Phase 12.2D.1 · Wild Plum
+
+The owner approved the integrated Windows caption. [Wild Plum](APPEARANCE.md#wild-plum--phase-122d1) is ready for visual review. Stop here before 12.2D.2. See `.tools/12.2D.1/review/` for native theme captures, a motion recording, responsive checks and deterministic comparisons with the approved HTML. The [roadmap](ROADMAP.md) retains the Settings preference, final refinements, security audit and repository checkpoint.
+
+## Historical checkpoint · Phase 12.2C.3 · Integrated Windows title bar
 
 The owner approved 12.2A through 12.2C.2. The [integrated Windows caption](APPEARANCE.md#integrated-windows-title-bar--phase-122c3) is ready for owner review. Stop here. See the [roadmap](ROADMAP.md#final-visual-refinement-checklist) for deferred refinements and the final security audit.
 

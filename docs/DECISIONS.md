@@ -126,6 +126,12 @@ Tauri 2.13.1 exposes [titleBarStyle](https://v2.tauri.app/reference/config/#titl
 
 Use Tauri's resizable undecorated window with native shadow. Tao retains the Win32 system menu, sizing frame, maximize and minimize styles and monitor work-area handling. Draw accessible controls with the existing theme tokens. A transparent native input target supplies [HTMAXBUTTON for Snap Layouts](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/apply-snap-layout-menu) above WebView2. Route window commands through the original HWND and the existing guarded close path. Fall back to standard Windows decorations when forced colors are active at launch or target creation fails. No new crates, capability grants, persisted fields or installer changes. Stop here for review.
 
+## Phase 12.2D.1 · Wild Plum botanical sidebar integration
+
+The owner approved the integrated caption. Port the [approved SVG and choreography](APPEARANCE.md#wild-plum--phase-122d1) directly from the local HTML prototype. Keep the existing 246px sidebar, 68px rail, caption, landscape and footer. Give navigation all the height it needs before drawing the branch. Use the reference opening, a short fade within the existing collapse and a three-second runtime replay cooldown.
+
+Resolve all four palettes and blossom openness through the existing appearance engine. Keep growth and theme interpolation independent and stop drawing at rest. Reduced motion takes effect immediately. Reserve the internal Animated, Static and Off modes for future Settings work without persisting anything. Stop for visual review before breeze or workspace changes.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

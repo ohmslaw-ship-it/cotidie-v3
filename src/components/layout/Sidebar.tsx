@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { href, recoveryHref, routes, type Route } from '../../app/routes'
 import { usePrefs } from '../../features/settings/store'
+import { WildPlum } from '../../features/appearance/WildPlum'
 import type { Item } from '../../types/workspace'
 import { NavItem } from '../ui'
 import type { useSidebar } from './useSidebar'
@@ -321,6 +322,7 @@ export function Sidebar({
           />
         </div>
       </nav>
+      <WildPlum collapsed={collapsed} narrow={layout.narrow} />
       <footer>
         {link('Settings')}
         <button
