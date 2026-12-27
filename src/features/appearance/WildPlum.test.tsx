@@ -10,7 +10,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('starts once under Strict Mode, keeps a saved rail dormant and scopes the SVG definitions', () => {
+function mockBrowser() {
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
   vi.useFakeTimers()
   const disconnect = vi.fn()
   vi.stubGlobal(
@@ -30,6 +31,11 @@ it('starts once under Strict Mode, keeps a saved rail dormant and scopes the SVG
     if (tag === 'path') Object.assign(element, { getTotalLength: () => 100 })
     return element
   })
+  return disconnect
+}
+
+it('starts once under Strict Mode, keeps a saved rail dormant and scopes the SVG definitions', () => {
+  const disconnect = mockBrowser()
   const view = (collapsed: boolean) => (
     <StrictMode>
       <WildPlum collapsed={false} narrow={false} />
@@ -45,7 +51,7 @@ it('starts once under Strict Mode, keeps a saved rail dormant and scopes the SVG
   expect(second?.querySelector('path')).toBeNull()
   expect(vi.getTimerCount()).toBe(1)
   vi.advanceTimersByTime(1800)
-  expect(vi.getTimerCount()).toBe(0)
+  expect(vi.getTimerCount()).toBe(1)
   rerender(view(false))
   for (const slot of [first, second]) {
     const wood = slot?.querySelector('linearGradient')?.id
@@ -53,8 +59,54 @@ it('starts once under Strict Mode, keeps a saved rail dormant and scopes the SVG
   }
   const ids = Array.from(container.querySelectorAll('[id]'), (el) => el.id)
   expect(new Set(ids).size).toBe(10)
-  expect(vi.getTimerCount()).toBe(1)
+  expect(vi.getTimerCount()).toBe(2)
   unmount()
   expect(vi.getTimerCount()).toBe(0)
   expect(disconnect).toHaveBeenCalledTimes(4)
+})
+
+it('restores the exact same SVG over repeated breezes, interruptions and mode changes', () => {
+  mockBrowser()
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  const view = (mode: 'animated' | 'off' | 'static', collapsed = false) => (
+    <StrictMode>
+      <WildPlum mode={mode} collapsed={collapsed} narrow={false} />
+    </StrictMode>
+  )
+  const { container, rerender, unmount } = render(view('animated'))
+  vi.advanceTimersByTime(1800)
+  const svg = container.querySelector('svg')!
+  const rest = svg.innerHTML
+  const root = svg.querySelector('g')
+  for (let i = 0; i < 4; i++) {
+    vi.advanceTimersToNextTimer()
+    vi.advanceTimersByTime(2000)
+    expect(svg.innerHTML === rest).toBe(false)
+    expect(svg.querySelector('path')?.getAttribute('d')).toMatch(/^M-6.000 179.000 /)
+    vi.advanceTimersByTime(3000)
+    expect(svg.innerHTML === rest).toBe(true)
+    expect(svg.querySelector('g')).toBe(root)
+    expect(vi.getTimerCount()).toBe(1)
+  }
+  vi.advanceTimersToNextTimer()
+  vi.advanceTimersByTime(1900)
+  rerender(view('animated', true))
+  expect(svg.innerHTML === rest).toBe(true)
+  rerender(view('animated'))
+  rerender(view('animated', true))
+  rerender(view('animated'))
+  expect(svg.innerHTML === rest).toBe(true)
+  for (const mode of ['static', 'off'] as const) {
+    vi.advanceTimersToNextTimer()
+    vi.advanceTimersByTime(2100)
+    expect(svg.innerHTML === rest).toBe(false)
+    rerender(view(mode))
+    expect(svg.innerHTML === rest).toBe(true)
+    expect(svg.parentElement?.hasAttribute('data-visible')).toBe(mode === 'static')
+    expect(vi.getTimerCount()).toBe(0)
+    rerender(view('animated'))
+  }
+  unmount()
+  window.dispatchEvent(new Event('focus'))
+  expect(vi.getTimerCount()).toBe(0)
 })

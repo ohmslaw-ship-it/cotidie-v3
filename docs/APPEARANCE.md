@@ -119,6 +119,28 @@ Local files in `.tools/12.2D.1/review/` are separate from application assets.
 - `wild-plum-reference-comparison.png` pairs the original and Edge preview at 2× pixel density. `wild-plum-bloom-sequence.png` samples the production drawing function deterministically at 0%, 15%, 30%, 50%, 75% and 100%. At all six stages in all four themes, the 981 descendant elements matched the reference in order and attributes after normalizing gradient IDs. All computed gradient stop colors matched. The surrounding sidebar retains Cotidie's own background.
 - Checked 1920×1080, 1440×900, 1366×768, 760×520 and a taller narrow overlay. Edge checks covered 85–125% interface scale, simulated pixel ratios up to 2, rapid reversals, manual and scheduled changes, live reduced motion, focus, navigation, editor selection and typing. Native checks covered minimize and restore, window state, tray and disposable restarts. Physical mixed-DPI transitions and screen reader testing remain open.
 
+## Wild Plum occasional breeze · Phase 12.2D.2
+
+Animated mode adds an occasional breeze after the approved bloom. The [breeze controller](../src/features/appearance/plumBreeze.ts) uses the appearance engine's resolved theme. It draws a fresh uniform interval after full bloom, after each breeze and when eligibility returns. A late timeout after sleep is discarded. Workspace navigation leaves the timer alone.
+
+| Theme           | Prototype power | Multiplier | Duration | Rest interval |
+| --------------- | --------------: | ---------: | -------: | ------------: |
+| Soft Dawn       |            0.78 |       1.10 |    4.2 s |       45–65 s |
+| Quiet Sage      |            1.00 |       1.15 |    3.6 s |       35–50 s |
+| Amber Dusk      |            0.88 |       1.10 |    4.0 s |       40–60 s |
+| Lunar Stillness |            0.58 |       1.00 |    4.8 s |       55–75 s |
+
+- Editing in contenteditable areas, titles, search or other writable fields eases active movement to rest over 180ms. Only input and composition activity matters. The controller never reads keys or text. Composition blocks scheduling through completion. After eight quiet seconds, a full rest interval starts.
+- Manual and scheduled theme changes use the same short settle. Color and openness retain their existing transitions. The next interval uses the new theme after the sprig is stationary.
+- Blur, minimization, hidden documents, open dialogs, collapse and loss of space cancel the breeze and restore exact paths and transforms. Effective reduced motion and Static show the finished drawing immediately. Off hides it. The Settings redesign will expose Animated, Static and Off. This phase adds no preference.
+- The [renderer](../src/features/appearance/sprig.ts) follows `references/phase-12/animations/cotidie-wild-plum-breeze.html`. It parses resting twig coordinates once and applies the same traveling displacement to stems, highlights and attachment points. Leaves, buds and delayed blossoms rotate locally. Only 28 paths and 41 tip groups change during a breeze. There is one pending timeout at most and no idle frame loop, React frame updates or layout reads during movement.
+
+### Breeze review
+
+In `.tools/12.2D.2/review/`, the Lunar and Sage MP4s show native WebView2 at 1440×900 and 100% scaling, cropped to the bottom 246×330 pixels. An isolated external harness shortened the wait while retaining real motion duration. The comparison and sequence PNGs are deterministic Edge samples at 2× and 1× respectively. All 981 descendant elements and gradient colors matched the intensity-adjusted prototype at 0%, 25%, 40%, 52%, 65%, 80% and 100% in all four themes after normalizing gradient IDs.
+
+Checked 1366×768, 1440×900 and 1920×1080 in WebView2 and Edge. The 2560×1440 check used Edge at 2048×1152 logical pixels and a device scale factor of 1.25. Physical Windows scaling and owner review of the cadence during ordinary writing remain open.
+
 ## Historical review record · Phase 6.5
 
 [Soft Dawn](review/screenshots/themes/home-soft-dawn.png) · [Quiet Sage](review/screenshots/themes/home-quiet-sage.png) · [Amber Dusk](review/screenshots/themes/home-amber-dusk.png) · [Lunar Stillness](review/screenshots/themes/home-lunar-stillness.png)

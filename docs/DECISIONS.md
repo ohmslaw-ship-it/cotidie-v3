@@ -132,6 +132,10 @@ The owner approved the integrated caption. Port the [approved SVG and choreograp
 
 Resolve all four palettes and blossom openness through the existing appearance engine. Keep growth and theme interpolation independent and stop drawing at rest. Reduced motion takes effect immediately. Reserve the internal Animated, Static and Off modes for future Settings work without persisting anything. Stop for visual review before breeze or workspace changes.
 
+## Phase 12.2D.2 · Wild Plum occasional breeze
+
+The owner approved the illustration and bloom. Keep their geometry and timing intact. Apply the [approved theme profiles](APPEARANCE.md#wild-plum-occasional-breeze--phase-122d2) to the existing SVG and wait for a full randomized interval even on first use. Settle over 180ms for writing or theme changes. Restore the original coordinates immediately when hidden, blocked or motion is disabled. Keep activity detection content-free and review triggers external. Stop for visual review before customization or other design changes.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

@@ -1,5 +1,6 @@
 import { memo, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { appearance } from './engine'
+import { plumBreeze } from './plumBreeze'
 import { plumMotion } from './plumMotion'
 import { plumPalettes } from './plumPalettes'
 import { createSprig } from './sprig'
@@ -45,12 +46,16 @@ export const WildPlum = memo(function WildPlum({ collapsed, narrow, mode = 'anim
     if (!motion.current && host.current) {
       const group = host.current
       let draw: ReturnType<typeof createSprig> | undefined
-      motion.current = plumMotion((progress, amount) => {
-        draw ??= createSprig(group, id)
-        draw(progress, amount)
-      })
+      motion.current = plumMotion(
+        (progress, amount) => {
+          draw ??= createSprig(group, id)
+          draw(progress, amount)
+        },
+        plumBreeze((phase, power) => draw?.bend(phase, power)),
+      )
     }
     motion.current?.update({
+      theme: active,
       collapsed,
       narrow,
       room: room && mode !== 'off',
@@ -58,7 +63,7 @@ export const WildPlum = memo(function WildPlum({ collapsed, narrow, mode = 'anim
       smooth,
       openness,
     })
-  }, [collapsed, narrow, room, mode, animated, smooth, openness, id])
+  }, [active, collapsed, narrow, room, mode, animated, smooth, openness, id])
 
   const visible = room && !collapsed && mode !== 'off'
   return (

@@ -110,8 +110,9 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [x] **12.2C.2 · Sidebar collapse, responsive behavior and persistence** — owner approved the [navigation rail](APPEARANCE.md#sidebar-collapse--phase-122c2), temporary narrow overlay, Favorites, shortcut and profile restoration.
 - [x] **12.2C.3 · Integrated Windows title bar** — owner approved the [integrated caption](APPEARANCE.md#integrated-windows-title-bar--phase-122c3). Keep the standard frame available for high contrast and initialization failure.
 - [x] **12.2D.1 · Wild Plum botanical sidebar integration** — ported the [reference illustration and bloom](APPEARANCE.md#wild-plum--phase-122d1), four palettes, responsive visibility, reduced motion and runtime cooldown. Review files are in `.tools/12.2D.1/review/`.
-- [ ] Stop after 12.2D.1 for owner visual review.
-- [ ] **12.2D.2 · Occasional breeze and motion refinement** — keep the illustration still at rest until this phase is approved.
+- [x] Owner approved the Phase 12.2D.1 illustration and bloom.
+- [x] **12.2D.2 · Occasional breeze** — [four theme profiles and randomized intervals](APPEARANCE.md#wild-plum-occasional-breeze--phase-122d2) after bloom. Editing and IME input require eight quiet seconds before a new interval. Focus, visibility, dialogs, sidebar space and reduced motion gate movement. No idle frame loop.
+- [ ] Stop after 12.2D.2 for owner visual review of `.tools/12.2D.2/review/`.
 - [ ] **Settings redesign · Botanical accents preference** — offer Animated, Static and Off. Preserve reduced motion.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.

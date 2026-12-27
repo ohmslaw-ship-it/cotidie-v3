@@ -1,3 +1,5 @@
+import type { Theme } from './model'
+import type { plumBreeze } from './plumBreeze'
 import { clamp, ease } from './sprig'
 
 const startupDelay = 550
@@ -6,6 +8,7 @@ const replayCooldown = 3000
 const opennessDuration = 720
 
 type View = {
+  theme: Theme
   collapsed: boolean
   narrow: boolean
   room: boolean
@@ -16,7 +19,10 @@ type View = {
 
 // One short-lived frame request serves both tracks. Theme changes never reset
 // the growth clock, even when they arrive during the startup delay.
-export function plumMotion(paint: (progress: number, openness: number) => void) {
+export function plumMotion(
+  paint: (progress: number, openness: number) => void,
+  breeze?: ReturnType<typeof plumBreeze>,
+) {
   let previous: View | undefined
   let progress = 1
   let lastBloom = -Infinity
@@ -26,7 +32,7 @@ export function plumMotion(paint: (progress: number, openness: number) => void) 
   let delay: number | undefined
   let frame: number | undefined
 
-  function stop() {
+  function stopBloom() {
     clearTimeout(delay)
     if (frame !== undefined) cancelAnimationFrame(frame)
     delay = undefined
@@ -53,6 +59,7 @@ export function plumMotion(paint: (progress: number, openness: number) => void) 
     }
     paint(progress, openness)
     schedule()
+    if (progress === 1 && !shift) breeze?.update(previous?.theme, true)
   }
 
   function begin() {
@@ -65,7 +72,8 @@ export function plumMotion(paint: (progress: number, openness: number) => void) 
     const before = previous
     previous = view
     if (view.collapsed || !view.room || !view.animated) {
-      stop()
+      stopBloom()
+      breeze?.update(undefined, false)
       progress = 1
       openness = view.openness
       if (!view.collapsed && view.room) paint(progress, openness)
@@ -90,7 +98,14 @@ export function plumMotion(paint: (progress: number, openness: number) => void) 
     }
     paint(progress, openness)
     schedule()
+    breeze?.update(view.theme, progress === 1 && !shift)
   }
 
-  return { update, stop }
+  return {
+    update,
+    stop() {
+      stopBloom()
+      breeze?.stop()
+    },
+  }
 }

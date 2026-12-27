@@ -19,9 +19,26 @@ function paintPath(p: SVGElement, d: string, fill: string, opacity: number) {
   path(p, d, fill).setAttribute('opacity', String(opacity))
 }
 
+// The same radial pulse moves twig coordinates and the tips attached to them.
+// See references/phase-12/animations/cotidie-wild-plum-breeze.html.
+function anchor(x: number, y: number) {
+  const r = Math.min(1, Math.hypot(x + 6, 179 - y) / 220)
+  return {
+    r,
+    position(t: number, power: number, rounded = false) {
+      const z = clamp((t - 0.2 * r) / 0.79)
+      const pulse = Math.sin(Math.PI * z) ** 2 * Math.sin(Math.PI * 2 * z + 0.78)
+      const dx = power * r * r * 3.4 * pulse
+      const dy = power * r * r * (1.5 - x * 0.025) * pulse
+      return rounded ? (x + dx).toFixed(3) + ' ' + (y + dy).toFixed(3) : x + dx + ' ' + (y + dy)
+    },
+  }
+}
+
 export function createSprig(host: SVGGElement, id: string) {
   const root = document.createElementNS('http://www.w3.org/2000/svg', 'g')
   const paint = (name: string) => 'url(#' + id + '-' + name + ')'
+  const bends: ((t: number, power: number) => void)[] = []
   const actions: ((progress: number) => void)[] = []
   const petals: ((progress: number, openness: number) => void)[] = []
   function tween(start: number, duration: number, fn: (k: number) => void) {
@@ -32,9 +49,37 @@ export function createSprig(host: SVGGElement, id: string) {
       last = k
     })
   }
-  function place(x: number, y: number, angle: number, t: number, d: number, s: number, arc = 12) {
+  function place(
+    x: number,
+    y: number,
+    angle: number,
+    t: number,
+    d: number,
+    s: number,
+    kind: 'leaf' | 'bud' | 'flower',
+    arc = 12,
+  ) {
     const a = g(root, 'translate(' + x + ' ' + y + ') rotate(' + angle + ')'),
       b = g(a)
+    const rest = a.getAttribute('transform')!
+    const { r, position } = anchor(x, y)
+    const lag = kind === 'flower' ? 0.05 : 0.015
+    const variation = 0.017 * Math.sin(x)
+    const amplitude = kind === 'leaf' ? 6 : kind === 'flower' ? 2.1 : 3
+    bends.push((time, power) => {
+      if (!power) return a.setAttribute('transform', rest)
+      const u = clamp((time - 0.19 * r - lag - variation) / 0.73)
+      const tilt =
+        power *
+        r *
+        amplitude *
+        Math.sin(Math.PI * u) ** 2 *
+        (Math.sin(2 * Math.PI * u + 0.55) + 0.21 * Math.sin(5 * Math.PI * u + x))
+      a.setAttribute(
+        'transform',
+        'translate(' + position(time, power) + ') rotate(' + (angle + tilt) + ')',
+      )
+    })
     tween(t, d, (k) => {
       const f = s * k * (1 + 0.11 * Math.sin(k * Math.PI))
       b.setAttribute(
@@ -49,6 +94,17 @@ export function createSprig(host: SVGGElement, id: string) {
       l = n.getTotalLength()
     const m = path(root, d, 'none', '#ffe1a3', w * 0.18)
     m.setAttribute('transform', 'translate(0 ' + -w * 0.35 + ')')
+    // Compile the fixed absolute coordinate pairs once, preserving path commands.
+    const parts = d.split(/(-?\d+ -?\d+)/).map((part, i) => {
+      if (i % 2 === 0) return () => part
+      const [x, y] = part.split(' ').map(Number)
+      return anchor(x!, y!).position
+    })
+    bends.push((time, power) => {
+      const shape = power ? parts.map((point) => point(time, power, true)).join('') : d
+      n.setAttribute('d', shape)
+      m.setAttribute('d', shape)
+    })
     for (const el of [n, m]) {
       el.setAttribute('stroke-dasharray', l + ' ' + (l + 4))
       tween(t, end - t, (k) => {
@@ -72,7 +128,7 @@ export function createSprig(host: SVGGElement, id: string) {
   twig('M94 114 Q102 116 106 110', 0.29, 0.34, 0.93)
   twig('M150 104 Q159 98 163 91', 0.38, 0.43, 1)
   function leaf(x: number, y: number, a: number, s: number, t: number, flip: number) {
-    const b = place(x, y, a, t, 0.23, s, flip * 33),
+    const b = place(x, y, a, t, 0.23, s, 'leaf', flip * 33),
       l = g(b, 'scale(' + flip + ' 1)')
     path(
       l,
@@ -116,7 +172,7 @@ export function createSprig(host: SVGGElement, id: string) {
   leaf(185, 138, 103, 0.72, 0.53, -1)
   leaf(177, 155, 129, 0.5, 0.56, 1)
   function bud(x: number, y: number, a: number, s: number, t: number) {
-    const b = place(x, y, a, t, 0.18, s)
+    const b = place(x, y, a, t, 0.18, s, 'bud')
     path(b, 'M0 0 C-9 -9 -4 -18 0 -18 C6 -15 8 -8 0 0', paint('silk'), '#ffe3c2', 0.32)
     path(b, 'M-1 -1 Q-6 -10 3 -15 Q0 -11 -1 -1', paint('blue'))
     path(b, 'M0 2 Q-5 -1 -6 -9 L0 -4 L5 -11 Q5 0 0 2', paint('leaf'), '#edcb91', 0.32)
@@ -140,7 +196,7 @@ export function createSprig(host: SVGGElement, id: string) {
     tilt: number,
     phase: number,
   ) {
-    const head = place(x, y, a, t, 0.18, s, 14),
+    const head = place(x, y, a, t, 0.18, s, 'flower', 14),
       b = g(head),
       center = g(b),
       gold = g(center)
@@ -216,8 +272,12 @@ export function createSprig(host: SVGGElement, id: string) {
   blossom(160, 142, 26, 0.68, 0.55, 0.71, 0.48)
 
   host.replaceChildren(root)
-  return (progress: number, openness: number) => {
+  function draw(progress: number, openness: number) {
     for (const action of actions) action(progress)
     for (const petal of petals) petal(progress, openness)
   }
+  draw.bend = (phase: number, power: number) => {
+    for (const bend of bends) bend(phase, power)
+  }
+  return draw
 }

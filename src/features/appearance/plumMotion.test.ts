@@ -3,6 +3,7 @@ import { plumMotion } from './plumMotion'
 import { plumPalettes } from './plumPalettes'
 
 const expanded = {
+  theme: 'lunar-stillness' as const,
   collapsed: false,
   narrow: false,
   room: true,
