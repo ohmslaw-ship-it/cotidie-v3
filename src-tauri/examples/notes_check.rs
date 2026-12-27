@@ -55,6 +55,7 @@ fn main() {
     };
     assert_ne!(args[1], "activate", "second process became an owner");
     let tray_check = args[1] == "preferences";
+    let pending_note = args[1] == "create";
     let appearance_script;
     let profiling = args[1] == "profile";
     let script = if profiling {
@@ -471,7 +472,15 @@ await find('.paper [spellcheck="false"]')
                     );
                     return;
                 }
-                window.close().unwrap();
+                if pending_note && !window.is_decorated().unwrap() {
+                    // Exercise the caption's actual close path with a pending title.
+                    // The next launch checks the saved title, text and attachment.
+                    window
+                        .eval("document.querySelector('.caption-close')?.click()")
+                        .unwrap();
+                } else {
+                    window.close().unwrap();
+                }
                 return;
             }
             thread::sleep(Duration::from_millis(25))

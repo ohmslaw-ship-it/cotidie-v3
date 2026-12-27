@@ -1,4 +1,6 @@
-import { StrictMode } from 'react'
+import { StrictMode, type ReactNode } from 'react'
+import { WindowControls } from './components/layout/WindowControls'
+import { initCaption } from './repositories/caption'
 import { Boundary } from './app/Boundary'
 import { startupMessage } from './app/startup'
 import { createRoot } from 'react-dom/client'
@@ -31,13 +33,24 @@ function Failure({ message }: { message: string }) {
 }
 const root = createRoot(document.getElementById('root')!)
 async function open() {
+  let integrated = false
+  function render(content: ReactNode) {
+    root.render(
+      <>
+        {content}
+        {integrated && <WindowControls />}
+      </>,
+    )
+  }
   try {
+    integrated = await initCaption()
+    if (integrated) document.documentElement.dataset.caption = ''
     await initializeStorage()
     const [saved] = await Promise.all([readAppearance(), settings.load()])
     const prefs = recover(saved)
     const stop = appearance.start(prefs)
     if (import.meta.hot) import.meta.hot.dispose(stop)
-    root.render(<main role="status">Unlocking writing and checking tag links…</main>)
+    render(<main role="status">Unlocking writing and checking tag links…</main>)
     await syncWindow(appearance.snapshot().active, prefs.mode === 'system', true)
     const data = await loadWorkspace()
     const session = new Session(data)
@@ -52,7 +65,7 @@ async function open() {
       )
         await session.run(() => session.open(p.noteId))
     }
-    root.render(
+    render(
       <StrictMode>
         <Boundary>
           <App
@@ -68,7 +81,7 @@ async function open() {
       </StrictMode>,
     )
   } catch (error) {
-    root.render(<Failure message={startupMessage(error)} />)
+    render(<Failure message={startupMessage(error)} />)
 
     const { active, prefs } = appearance.snapshot()
     document.documentElement.dataset.theme = active

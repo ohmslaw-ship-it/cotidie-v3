@@ -107,16 +107,26 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [x] **12.2A · Design Foundation** — owner approved. See [typography, theme tokens and surface conventions](APPEARANCE.md#design-foundation--phase-122a). Checked four themes in Edge, writing preferences, desktop sizes and isolated WebView2 restarts.
 - [x] **12.2B · Atmospheric Background Integration** — owner approved the [shared branch-free landscapes](APPEARANCE.md#atmospheric-background-integration--phase-122b), workspace visibility, motion and offline fallback.
 - [x] **12.2C.1 · Sidebar structure, styling and navigation** — owner approved the [expanded sidebar](APPEARANCE.md#sidebar--phase-122c1), Quick Search, Library and Pinned groups, recovery tabs and Appearance shortcut.
-- [x] **12.2C.2 · Sidebar collapse, responsive behavior and persistence** — [navigation rail](APPEARANCE.md#sidebar-collapse--phase-122c2), temporary narrow overlay, Favorites, shortcut and profile restoration implemented for review.
-- [ ] Stop for owner review before 12.2C.3. Wild Plum, title bar integration and workspace redesigns remain separate.
+- [x] **12.2C.2 · Sidebar collapse, responsive behavior and persistence** — owner approved the [navigation rail](APPEARANCE.md#sidebar-collapse--phase-122c2), temporary narrow overlay, Favorites, shortcut and profile restoration.
+- [x] **12.2C.3 · Integrated Windows title bar** — implemented for [visual review and remaining Windows checks](APPEARANCE.md#integrated-windows-title-bar--phase-122c3). Keep the standard frame available for high contrast and initialization failure.
+- [ ] Stop here for owner review. Wild Plum and workspace redesigns remain separate.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.
 
 - Include Quick Search, Full Search, previews, filters and Find and Replace in the comprehensive review. Preserve reduced motion and editor personalization.
 - Include Settings in the comprehensive review. Preserve editor typography choices, interface density and scale in the future design system.
 - Establish one design system before designing individual workspaces. Use the approved Lunar Stillness mockup as a primary benchmark. Review the saved references under references/design-overhaul, references/themes and references/landscapes.
-- Reconsider typography including editorial serif headings and review iconography. Recalibrate application-wide spacing, screen utilization, sidebar proportions, cards and surface hierarchy. Explore integrated desktop window chrome.
+- Reconsider typography including editorial serif headings and review iconography. Recalibrate application-wide spacing, screen utilization, sidebar proportions, cards and surface hierarchy.
 - Revisit greeting composition with the future dashboard layout. Preserve the approved artwork's existing stars, lighting and fades across all four themes.
+
+#### Final visual refinement checklist
+
+- [ ] Review sidebar section heading prominence.
+- [ ] Review Home action card proportions, especially with the sidebar collapsed.
+- [ ] Make the supporting greeting copy more personal.
+- [ ] Polish notification and profile visuals.
+- [ ] Review final title bar spacing and alignment, including narrow windows over bright artwork.
+- [ ] Check typography, iconography and spacing consistency across workspaces.
 
 ### Phase 13 security and privacy requirements
 

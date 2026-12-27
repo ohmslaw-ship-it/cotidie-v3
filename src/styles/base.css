@@ -9,7 +9,14 @@
 @import './appearance.css';
 @import './settings.css';
 @import './search.css';
+@import './caption.css';
 :root {
+  --caption-height: 44px;
+  --caption-button: 46px;
+  --caption-width: calc(3 * var(--caption-button));
+  --color-caption-close: #c42b1c;
+  --color-caption-close-pressed: #a92317;
+  --color-caption-close-ink: #fff;
   --tag-sage: #99ac98;
   --tag-olive: #adb18b;
   --tag-sand: #cfb999;
@@ -68,6 +75,8 @@
 }
 [data-theme='amber-dusk'] {
   color-scheme: light;
+  --caption-sky: var(--color-light);
+  --caption-sky-inactive: var(--color-surface);
   --color-atmosphere: #ffcfab;
   --greeting-wash: 58%;
   --color-landscape-edge: #fdd4b1;

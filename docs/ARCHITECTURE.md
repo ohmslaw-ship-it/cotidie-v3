@@ -1,6 +1,14 @@
 # Architecture
 
-Windows hosts a Tauri 2 process with a WebView2 renderer. Vite assembles React, local Inter fonts, Lucide icons and Tailwind CSS. All release assets ship locally. The Windows frame owns resize, minimize, maximize, restore and close. The window-state plugin tracks position, size and maximization. The tray menu offers Show and Quit. Settings owns separate persistent minimize and close choices.
+Windows hosts a Tauri 2 process with a WebView2 renderer. Vite assembles React, local Inter fonts, Lucide icons and Tailwind CSS. All release assets ship locally. Windows owns resize, minimize, maximize, restore and close through the [integrated caption](#windows-caption). The window-state plugin tracks position, size and maximization. The tray menu offers Show and Quit. Settings owns separate persistent minimize and close choices.
+
+## Windows caption
+
+[WindowControls](../src/components/layout/WindowControls.tsx) stays mounted beside startup, recovery and the shell, outside interface zoom. Its [repository](../src/repositories/caption.ts) exposes initialization, state and a fixed action enum. [Rust](../src-tauri/src/caption.rs) operates on the invoking window. The frontend supplies no HWND, coordinates or raw Windows messages. The window starts hidden with its final insets so a decoration change cannot overwrite saved dimensions before profile restoration.
+
+WebView2 receives client input before the host. A non-painting child HWND answers native maximize hit tests above the webview. Its bounds use client width and window DPI, excluding Tauri's top resize margin when restored. It owns pointer capture until release or cancellation. The HTML button provides keyboard and assistive access. Resize, focus and changes to the device-pixel size of the target refresh state. A modal hides the target while browser controls are inert. Windows destroys the child with its parent.
+
+Only unused header space can initiate a move. Motion begins the native HTCAPTION loop. A double click toggles the actual zoom state. Right-click opens the system menu. SC_CLOSE flows through WM_CLOSE, CloseRequested and the existing save, retry and tray decisions. The renderer has no new core or plugin permissions. See [tradeoffs](DECISIONS.md#phase-122c3--integrated-windows-title-bar).
 
 ## Ownership
 

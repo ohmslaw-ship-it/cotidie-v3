@@ -1,0 +1,111 @@
+/* Keep the system targets outside the app's independent interface zoom.
+   Match caption.rs at 96 DPI. Only focus mode needs an extra row. */
+:root[data-caption]:has(.shell) {
+  /* Scroll only the workspace and sidebar. A viewport scrollbar displaces
+     fixed controls from the right edge of the native client rectangle. */
+  overflow: clip;
+}
+:root[data-caption] .shell {
+  --caption-row: calc(var(--caption-height) / var(--ui-scale, 1));
+}
+:root[data-caption] .toolbar {
+  height: var(--caption-row);
+  padding-inline: 0 calc((var(--caption-width) + 16px) / var(--ui-scale, 1));
+  gap: var(--space-2);
+}
+:root[data-caption] .toolbar button {
+  width: min(34px, calc(var(--caption-row) - 8px));
+  height: min(34px, calc(var(--caption-row) - 8px));
+  font-size: 14px;
+}
+:root[data-caption] .toolbar small {
+  margin-right: var(--space-1);
+}
+:root[data-caption] .focused .workspace {
+  grid-template-rows: var(--caption-row) minmax(0, 1fr);
+}
+:root[data-caption] .focused .toolbar {
+  display: flex;
+}
+:root[data-caption] .focused .toolbar > :not([data-drag-space]) {
+  display: none;
+}
+.caption {
+  --caption-ink: var(--color-ink);
+  --caption-inactive: var(--color-secondary);
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  user-select: none;
+  color: var(--caption-ink);
+}
+.shell:has(> .landscapes[data-level='immersive'] img[data-visible='true']:not([hidden]))
+  ~ .caption {
+  --caption-ink: var(--caption-sky, var(--color-ink));
+  --caption-inactive: var(--caption-sky-inactive, var(--color-secondary));
+}
+/* Startup, retry and render recovery have no workspace toolbar. */
+#root:not(:has(.shell)) > .caption {
+  left: 0;
+}
+:root[data-caption] #root > :is(main, [role='alert']) {
+  margin-top: var(--caption-height);
+}
+.caption [role='group'] {
+  display: flex;
+  width: var(--caption-width);
+  height: var(--caption-height);
+  margin-left: auto;
+}
+.shell:not(.focused) ~ .caption::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: -6px;
+  border-left: 1px solid color-mix(in srgb, var(--caption-ink) 22%, transparent);
+}
+.caption button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  cursor: default;
+  outline-offset: -3px;
+  transition: none;
+}
+.caption svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  pointer-events: none;
+}
+.caption[data-inactive] button:not(:hover) {
+  color: var(--caption-inactive);
+}
+.caption-target {
+  position: absolute;
+  width: var(--caption-button);
+  height: var(--caption-height);
+  pointer-events: none;
+}
+:root:has(:modal) .caption-target {
+  display: none;
+}
+.caption button:hover,
+:root[data-max-button='hover'] .caption-max {
+  background-color: color-mix(in srgb, var(--caption-ink) 10%, transparent);
+}
+.caption button:active,
+:root[data-max-button='pressed'] .caption-max {
+  background-color: color-mix(in srgb, var(--caption-ink) 16%, transparent);
+}
+.caption .caption-close:hover {
+  background-color: var(--color-caption-close);
+  color: var(--color-caption-close-ink);
+}
+.caption .caption-close:active {
+  background-color: var(--color-caption-close-pressed);
+}

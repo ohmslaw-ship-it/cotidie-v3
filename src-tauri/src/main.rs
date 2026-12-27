@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod appearance;
+mod caption;
 pub mod instance;
 mod notes;
 pub(crate) mod protection;
@@ -88,6 +89,9 @@ pub fn builder(owner: instance::Owner) -> tauri::Builder<tauri::Wry> {
         })
         .invoke_handler(tauri::generate_handler![
             desktop_info,
+            caption::init_caption,
+            caption::caption_action,
+            caption::caption_state,
             initialize_storage,
             appearance::appearance_preferences,
             appearance::set_appearance,

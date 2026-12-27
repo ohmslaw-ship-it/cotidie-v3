@@ -118,6 +118,14 @@ The owner approved the expanded sidebar. Keep both widths in one mounted shell a
 
 Tiptap binds Ctrl+Shift+B to block quotes and Ctrl+B to Bold. Use Ctrl+Backslash for the application shortcut. Upgrade the legacy Ctrl+B sidebar assignment during normalization. Preserve custom and cleared bindings. Stop for owner review before 12.2C.3.
 
+## Phase 12.2C.3 · Integrated Windows title bar
+
+The owner approved 12.2C.2. Use the existing landscape and toolbar for the [Windows caption](APPEARANCE.md#integrated-windows-title-bar--phase-122c3). Keep the text wordmark, 68px rail, content offsets and appearance engine. The browser retains its own frame.
+
+Tauri 2.13.1 exposes [titleBarStyle](https://v2.tauri.app/reference/config/#titlebarstyle) on macOS. The standard Windows caption reserves a separate row. Microsoft's [WebView2 overlay](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2experimentalwindowcontrolsoverlay?view=webview2-1.0.4438-prerelease) is experimental and absent from the locked stable bindings. Avoid a prerelease runtime, a second windowing framework and global input hooks.
+
+Use Tauri's resizable undecorated window with native shadow. Tao retains the Win32 system menu, sizing frame, maximize and minimize styles and monitor work-area handling. Draw accessible controls with the existing theme tokens. A transparent native input target supplies [HTMAXBUTTON for Snap Layouts](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/apply-snap-layout-menu) above WebView2. Route window commands through the original HWND and the existing guarded close path. Fall back to standard Windows decorations when forced colors are active at launch or target creation fails. No new crates, capability grants, persisted fields or installer changes. Stop here for review.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

@@ -53,6 +53,8 @@ The check builds two NSIS versions under a unique product and identifier in the 
 
 ## Smoke checks
 
+For the [integrated caption review](APPEARANCE.md#integrated-windows-title-bar--phase-122c3), rebuild dist first. The blank window_check checks the Tauri frame, geometry and tray without HTML. The notes_check creation phase clicks the rendered Close button while the new title is pending and uses ordinary close for the standard frame fallback. Run reliability_check for failed Quit recovery. Use an isolated profile for interactive tests. Check that dragging empty space moves the window, that dragging from an interactive control never does, and that opening a dialog disables the native maximize target. Compare the maximize hit area and glyph after a monitor move, restoration, snapping and a change of interface scale.
+
 The window_check example opens three short-lived Windows processes under a separate local.cotidie.check profile. It checks real window dimensions, position, state across restarts and close behavior. It sets the native tray checkbox and calls the registered Show and Quit handlers directly. Verify the Explorer notification-area menu separately. The test uses a blank webview so it can run without a development server.
 
 Check the release Home for empty lists, zero counts and no sample label. Check development with Ctrl+K, arrow keys, Escape, route links, prompt refresh and Write in Journal. Check keyboard focus and narrow panes. Compare 1366×768 and 1920×1080 with the reference and inspect 4K at display scaling.

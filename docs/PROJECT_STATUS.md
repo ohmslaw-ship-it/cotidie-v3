@@ -1,6 +1,12 @@
 # Development handoff
 
-## Phase 12.2B · Atmospheric Background Integration
+## Phase 12.2C.3 · Integrated Windows title bar
+
+The owner approved 12.2A through 12.2C.2. The [integrated Windows caption](APPEARANCE.md#integrated-windows-title-bar--phase-122c3) is ready for owner review. Stop here. See the [roadmap](ROADMAP.md#final-visual-refinement-checklist) for deferred refinements and the final security audit.
+
+105 frontend and 25 default Rust tests passed. The Windows geometry and tray check, 21 disposable WebView2 launches, reliability suite, browser preview, simulated scaling and unbundled Windows build passed. Native screenshots and review sheets are in `.tools/12.2C.3/review/`. See the [manual checks](APPEARANCE.md#remaining-manual-checks) for platform limits.
+
+## Historical checkpoint · Phase 12.2B · Atmospheric Background Integration
 
 The owner approved the design foundation. The [shared atmospheric background](APPEARANCE.md#atmospheric-background-integration--phase-122b) is ready for review. Stop before 12.2C. The remaining design passes precede the Phase 13 Security and Privacy Audit and the [repository checkpoint](ROADMAP.md).
 

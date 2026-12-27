@@ -21,6 +21,7 @@ import type { Item } from '../../types/workspace'
 import { NavItem } from '../ui'
 import type { useSidebar } from './useSidebar'
 import { SidebarTooltip } from './SidebarTooltip'
+import { captionDrag } from './WindowControls'
 
 function Fold({ hidden, children }: { hidden: boolean; children: ReactNode }) {
   return (
@@ -236,7 +237,7 @@ export function Sidebar({
         if (overlay && (e.target as Element).closest('.nav-item,.side-appearance')) show(false)
       }}
     >
-      <header>
+      <header {...captionDrag}>
         <div className="wordmark">cotidie</div>
         <button
           ref={control}
