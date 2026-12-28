@@ -112,7 +112,9 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [x] **12.2D.1 · Wild Plum botanical sidebar integration** — ported the [reference illustration and bloom](APPEARANCE.md#wild-plum--phase-122d1), four palettes, responsive visibility, reduced motion and runtime cooldown. Review files are in `.tools/12.2D.1/review/`.
 - [x] Owner approved the Phase 12.2D.1 illustration and bloom.
 - [x] **12.2D.2 · Occasional breeze** — [four theme profiles and randomized intervals](APPEARANCE.md#wild-plum-occasional-breeze--phase-122d2) after bloom. Editing and IME input require eight quiet seconds before a new interval. Focus, visibility, dialogs, sidebar space and reduced motion gate movement. No idle frame loop.
-- [ ] Stop after 12.2D.2 for owner visual review of `.tools/12.2D.2/review/`.
+- [x] Owner accepted 12.2D.2 behavior and selected Natural for greater visibility.
+- [x] **12.2D.2b · Wild Plum Natural breeze** — ported [studio variant 2](APPEARANCE.md#natural-breeze--phase-122d2b) and verified all four themes with the existing schedule and safeguards.
+- [ ] Stop after 12.2D.2b for owner visual review of `.tools/12.2D.2b/review/`.
 - [ ] **Settings redesign · Botanical accents preference** — offer Animated, Static and Off. Preserve reduced motion.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.

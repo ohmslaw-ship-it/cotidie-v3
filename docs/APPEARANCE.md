@@ -123,19 +123,27 @@ Local files in `.tools/12.2D.1/review/` are separate from application assets.
 
 Animated mode adds an occasional breeze after the approved bloom. The [breeze controller](../src/features/appearance/plumBreeze.ts) uses the appearance engine's resolved theme. It draws a fresh uniform interval after full bloom, after each breeze and when eligibility returns. A late timeout after sleep is discarded. Workspace navigation leaves the timer alone.
 
-| Theme           | Prototype power | Multiplier | Duration | Rest interval |
-| --------------- | --------------: | ---------: | -------: | ------------: |
-| Soft Dawn       |            0.78 |       1.10 |    4.2 s |       45–65 s |
-| Quiet Sage      |            1.00 |       1.15 |    3.6 s |       35–50 s |
-| Amber Dusk      |            0.88 |       1.10 |    4.0 s |       40–60 s |
-| Lunar Stillness |            0.58 |       1.00 |    4.8 s |       55–75 s |
+| Theme           | Existing power | Multiplier | Duration | Rest interval |
+| --------------- | -------------: | ---------: | -------: | ------------: |
+| Soft Dawn       |          0.858 |       2.00 |    4.2 s |       45–65 s |
+| Quiet Sage      |          1.150 |       1.70 |    3.6 s |       35–50 s |
+| Amber Dusk      |          0.968 |       2.00 |    4.0 s |       40–60 s |
+| Lunar Stillness |          0.580 |       2.50 |    4.8 s |       55–75 s |
 
 - Editing in contenteditable areas, titles, search or other writable fields eases active movement to rest over 180ms. Only input and composition activity matters. The controller never reads keys or text. Composition blocks scheduling through completion. After eight quiet seconds, a full rest interval starts.
 - Manual and scheduled theme changes use the same short settle. Color and openness retain their existing transitions. The next interval uses the new theme after the sprig is stationary.
 - Blur, minimization, hidden documents, open dialogs, collapse and loss of space cancel the breeze and restore exact paths and transforms. Effective reduced motion and Static show the finished drawing immediately. Off hides it. The Settings redesign will expose Animated, Static and Off. This phase adds no preference.
-- The [renderer](../src/features/appearance/sprig.ts) follows `references/phase-12/animations/cotidie-wild-plum-breeze.html`. It parses resting twig coordinates once and applies the same traveling displacement to stems, highlights and attachment points. Leaves, buds and delayed blossoms rotate locally. Only 28 paths and 41 tip groups change during a breeze. There is one pending timeout at most and no idle frame loop, React frame updates or layout reads during movement.
+- The [renderer](../src/features/appearance/sprig.ts) follows `references/phase-12/animations/cotidie-breeze-studio.html`. It parses resting twig coordinates once and applies the same traveling displacement to stems, highlights and attachment points. Leaves, buds and delayed blossoms rotate locally. Only 28 paths and 41 tip groups change during a breeze. There is one pending timeout at most and no idle frame loop, React frame updates or layout reads during movement.
 
-### Breeze review
+### Natural breeze · Phase 12.2D.2b
+
+The table uses the base powers from `references/phase-12/animations/cotidie-breeze-studio.html`, which already include the Phase 12.2D.2 intensity adjustments. Apply the Natural multiplier once. The sweep reverses at 40% strength and lifts again at 14% before settling. Displacement grows with normalized distance from the fixed base raised to 1.24. Local rotation follows a separate clock with stronger leaf flutter and a longer blossom delay.
+
+In Edge, all 981 SVG descendants and gradient colors matched studio variant 2 after normalizing gradient IDs at 0%, 18%, 32%, 38%, 52%, 61%, 65%, 78%, 81%, 90% and 100% in every theme. Bounds sampled at each percentage point stayed clear of navigation and Settings at 1366×768, 1440×900, 1920×1080 and 2560×1440 (2048×1152 at emulated 125%). The original left-edge stem entry remains unchanged.
+
+`.tools/12.2D.2b/review/` contains a comparison sheet and normal-speed WebView2 captures of Lunar Stillness and Quiet Sage, including the full 1440×900 Sage window. Only the external harness shortened waits.
+
+### Earlier breeze review · Phase 12.2D.2
 
 In `.tools/12.2D.2/review/`, the Lunar and Sage MP4s show native WebView2 at 1440×900 and 100% scaling, cropped to the bottom 246×330 pixels. An isolated external harness shortened the wait while retaining real motion duration. The comparison and sequence PNGs are deterministic Edge samples at 2× and 1× respectively. All 981 descendant elements and gradient colors matched the intensity-adjusted prototype at 0%, 25%, 40%, 52%, 65%, 80% and 100% in all four themes after normalizing gradient IDs.
 

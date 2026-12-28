@@ -19,17 +19,28 @@ function paintPath(p: SVGElement, d: string, fill: string, opacity: number) {
   path(p, d, fill).setAttribute('opacity', String(opacity))
 }
 
-// The same radial pulse moves twig coordinates and the tips attached to them.
-// See references/phase-12/animations/cotidie-wild-plum-breeze.html.
+// Natural (variant 2) in references/phase-12/animations/cotidie-breeze-studio.html.
+function hill(u: number, start: number, peak: number, end: number) {
+  if (u < start || u > end) return 0
+  return u < peak ? ease((u - start) / (peak - start)) : 1 - ease((u - peak) / (end - peak))
+}
+
+function wave(u: number) {
+  return hill(u, 0, 0.29, 0.54) - 0.4 * hill(u, 0.47, 0.61, 0.79) + 0.14 * hill(u, 0.7, 0.81, 1)
+}
+
+// Twig coordinates and attached tips share the same displacement from rest.
 function anchor(x: number, y: number) {
   const r = Math.min(1, Math.hypot(x + 6, 179 - y) / 220)
+  const weight = r ** 1.24
+  const horizontal = 1.1 + (179 - y) * 0.023
   return {
     r,
     position(t: number, power: number, rounded = false) {
-      const z = clamp((t - 0.2 * r) / 0.79)
-      const pulse = Math.sin(Math.PI * z) ** 2 * Math.sin(Math.PI * 2 * z + 0.78)
-      const dx = power * r * r * 3.4 * pulse
-      const dy = power * r * r * (1.5 - x * 0.025) * pulse
+      const u = clamp((t - 0.13 * r) / 0.86)
+      const q = wave(u) * power * weight
+      const dx = q * horizontal
+      const dy = q * (x + 6) * 0.021
       return rounded ? (x + dx).toFixed(3) + ' ' + (y + dy).toFixed(3) : x + dx + ' ' + (y + dy)
     },
   }
@@ -65,16 +76,13 @@ export function createSprig(host: SVGGElement, id: string) {
     const { r, position } = anchor(x, y)
     const lag = kind === 'flower' ? 0.05 : 0.015
     const variation = 0.017 * Math.sin(x)
-    const amplitude = kind === 'leaf' ? 6 : kind === 'flower' ? 2.1 : 3
+    const amplitude = kind === 'leaf' ? 6.2 : kind === 'flower' ? 3.2 : 3.8
+    const flutterStrength = kind === 'leaf' ? 0.26 : 0.07
     bends.push((time, power) => {
       if (!power) return a.setAttribute('transform', rest)
       const u = clamp((time - 0.19 * r - lag - variation) / 0.73)
-      const tilt =
-        power *
-        r *
-        amplitude *
-        Math.sin(Math.PI * u) ** 2 *
-        (Math.sin(2 * Math.PI * u + 0.55) + 0.21 * Math.sin(5 * Math.PI * u + x))
+      const flutter = Math.sin(Math.PI * u) ** 2 * Math.sin(6 * Math.PI * u + 0.47 * x)
+      const tilt = power * r * amplitude * (wave(u) + flutterStrength * flutter)
       a.setAttribute(
         'transform',
         'translate(' + position(time, power) + ') rotate(' + (angle + tilt) + ')',
@@ -277,7 +285,8 @@ export function createSprig(host: SVGGElement, id: string) {
     for (const petal of petals) petal(progress, openness)
   }
   draw.bend = (phase: number, power: number) => {
-    for (const bend of bends) bend(phase, power)
+    const strength = phase === 0 || phase === 1 ? 0 : power
+    for (const bend of bends) bend(phase, strength)
   }
   return draw
 }

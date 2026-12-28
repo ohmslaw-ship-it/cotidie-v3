@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { WildPlum } from './WildPlum'
+import { createSprig } from './sprig'
 
 afterEach(() => {
   cleanup()
@@ -63,6 +64,31 @@ it('starts once under Strict Mode, keeps a saved rail dormant and scopes the SVG
   unmount()
   expect(vi.getTimerCount()).toBe(0)
   expect(disconnect).toHaveBeenCalledTimes(4)
+})
+
+it('matches the Natural studio sweep, return and secondary lift at the central Sage blossom', () => {
+  mockBrowser()
+  const host = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+  const draw = createSprig(host, 'sage')
+  draw(1, 1)
+  const rest = host.innerHTML
+  const blossom = host.querySelector('[transform="translate(106 110) rotate(9)"]')!
+  for (const [phase, x, y, angle] of [
+    [0.32, 108.769682, 112.424374, 12.260934],
+    [0.61, 104.897356, 109.034828, 7.343911],
+    [0.78, 106.387321, 110.339032, 9.425969],
+  ] as const) {
+    draw.bend(phase, 1.15 * 1.7)
+    const values = blossom
+      .getAttribute('transform')!
+      .match(/-?[\d.]+/g)!
+      .map(Number)
+    expect(values[0]).toBeCloseTo(x, 5)
+    expect(values[1]).toBeCloseTo(y, 5)
+    expect(values[2]).toBeCloseTo(angle, 5)
+  }
+  draw.bend(1, 1.15 * 1.7)
+  expect(host.innerHTML === rest).toBe(true)
 })
 
 it('restores the exact same SVG over repeated breezes, interruptions and mode changes', () => {

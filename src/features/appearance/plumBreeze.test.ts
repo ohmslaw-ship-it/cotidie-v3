@@ -31,12 +31,12 @@ afterEach(() => {
 })
 
 it.each([
-  ['soft-dawn', 0.78, 1.1, 4200, 45, 65],
-  ['quiet-sage', 1, 1.15, 3600, 35, 50],
-  ['amber-dusk', 0.88, 1.1, 4000, 40, 60],
-  ['lunar-stillness', 0.58, 1, 4800, 55, 75],
-] as const)('uses the approved %s climate', (theme, base, intensity, duration, min, max) => {
-  expect(climates[theme]).toEqual({ base, intensity, duration, min, max })
+  ['soft-dawn', 0.858, 2, 4200, 45, 65],
+  ['quiet-sage', 1.15, 1.7, 3600, 35, 50],
+  ['amber-dusk', 0.968, 2, 4000, 40, 60],
+  ['lunar-stillness', 0.58, 2.5, 4800, 55, 75],
+] as const)('uses the approved %s climate', (theme, base, multiplier, duration, min, max) => {
+  expect(climates[theme]).toEqual({ base, multiplier, duration, min, max })
   expect(interval(theme, 0)).toBe(min * 1000)
   expect(interval(theme, 0.5)).toBe((min + max) * 500)
   expect(interval(theme, 1)).toBe(max * 1000)
@@ -48,7 +48,7 @@ it('waits for bloom, keeps one interval across ordinary updates and redraws it a
   advance(650)
   expect(bend).not.toHaveBeenCalled()
   advance(100)
-  expect(bend).toHaveBeenLastCalledWith(expect.any(Number), 1.15)
+  expect(bend).toHaveBeenLastCalledWith(expect.any(Number), 1.15 * 1.7)
   vi.mocked(Math.random).mockReturnValue(0.8)
   advance(3650)
   expect(bend).toHaveBeenLastCalledWith(0, 0)
@@ -73,7 +73,7 @@ it.each(['input', 'textarea', 'div'])(
     emit('beforeinput')
     advance(90)
     expect(bend.mock.lastCall![1]).toBeGreaterThan(0)
-    expect(bend.mock.lastCall![1]).toBeLessThan(1.15)
+    expect(bend.mock.lastCall![1]).toBeLessThan(1.15 * 1.7)
     emit('input')
     advance(120)
     expect(bend).toHaveBeenLastCalledWith(0, 0)
@@ -94,14 +94,14 @@ it('settles the old movement during openness interpolation and then uses Lunar t
   advance(38000)
   motion.update({ ...sage, theme: 'lunar-stillness', openness: 0.86 })
   advance(100)
-  expect(bend.mock.lastCall![1]).toBeLessThan(1.15)
+  expect(bend.mock.lastCall![1]).toBeLessThan(1.15 * 1.7)
   advance(120)
   expect(bend).toHaveBeenLastCalledWith(0, 0)
   bend.mockClear()
   advance(55400)
   expect(bend).not.toHaveBeenCalled()
   advance(160)
-  expect(bend).toHaveBeenLastCalledWith(expect.any(Number), 0.58)
+  expect(bend).toHaveBeenLastCalledWith(expect.any(Number), 0.58 * 2.5)
 })
 
 it.each([{ collapsed: true }, { animated: false }, { room: false }])(
@@ -117,7 +117,7 @@ it.each([{ collapsed: true }, { animated: false }, { room: false }])(
     advance(34000)
     expect(bend).toHaveBeenLastCalledWith(0, 0)
     advance(2300)
-    expect(bend.mock.lastCall![1]).toBe(1.15)
+    expect(bend.mock.lastCall![1]).toBe(1.15 * 1.7)
   },
 )
 
@@ -143,7 +143,7 @@ it('restarts a full wait after focus, visibility and dialog interruptions', asyn
   advance(34999)
   expect(bend).toHaveBeenLastCalledWith(0, 0)
   advance(50)
-  expect(bend.mock.lastCall![1]).toBe(1.15)
+  expect(bend.mock.lastCall![1]).toBe(1.15 * 1.7)
 })
 
 it('discards an overdue timer after sleep instead of catching up', () => {
@@ -153,5 +153,5 @@ it('discards an overdue timer after sleep instead of catching up', () => {
   expect(bend).not.toHaveBeenCalled()
   expect(vi.getTimerCount()).toBe(1)
   advance(35000)
-  expect(bend.mock.lastCall![1]).toBe(1.15)
+  expect(bend.mock.lastCall![1]).toBe(1.15 * 1.7)
 })

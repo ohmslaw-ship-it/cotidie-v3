@@ -2,10 +2,10 @@ import { clamp, ease } from './sprig'
 import type { Theme } from './model'
 
 export const climates = {
-  'soft-dawn': { base: 0.78, intensity: 1.1, duration: 4200, min: 45, max: 65 },
-  'quiet-sage': { base: 1, intensity: 1.15, duration: 3600, min: 35, max: 50 },
-  'amber-dusk': { base: 0.88, intensity: 1.1, duration: 4000, min: 40, max: 60 },
-  'lunar-stillness': { base: 0.58, intensity: 1, duration: 4800, min: 55, max: 75 },
+  'soft-dawn': { base: 0.858, multiplier: 2, duration: 4200, min: 45, max: 65 },
+  'quiet-sage': { base: 1.15, multiplier: 1.7, duration: 3600, min: 35, max: 50 },
+  'amber-dusk': { base: 0.968, multiplier: 2, duration: 4000, min: 40, max: 60 },
+  'lunar-stillness': { base: 0.58, multiplier: 2.5, duration: 4800, min: 55, max: 75 },
 } satisfies Record<Theme, object>
 
 export function interval(theme: Theme, sample = Math.random()) {
@@ -59,7 +59,7 @@ export function plumBreeze(bend: (phase: number, power: number) => void) {
       if (!theme || Date.now() - due > 1000 || document.hidden) return plan()
       const climate = climates[theme]
       duration = climate.duration
-      power = climate.base * climate.intensity
+      power = climate.base * climate.multiplier
       start = performance.now()
       frame = requestAnimationFrame(tick)
     }, delay)
