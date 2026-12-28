@@ -2,14 +2,16 @@ import { clamp, ease } from './sprig'
 import type { Theme } from './model'
 
 export const climates = {
-  'soft-dawn': { base: 0.858, multiplier: 2, duration: 4200, min: 45, max: 65 },
-  'quiet-sage': { base: 1.15, multiplier: 1.7, duration: 3600, min: 35, max: 50 },
-  'amber-dusk': { base: 0.968, multiplier: 2, duration: 4000, min: 40, max: 60 },
-  'lunar-stillness': { base: 0.58, multiplier: 2.5, duration: 4800, min: 55, max: 75 },
+  'soft-dawn': { base: 0.858, multiplier: 2, duration: 4200, min: 20, max: 35 },
+  'quiet-sage': { base: 1.15, multiplier: 1.7, duration: 3600, min: 15, max: 25 },
+  'amber-dusk': { base: 0.968, multiplier: 2, duration: 4000, min: 20, max: 30 },
+  'lunar-stillness': { base: 0.58, multiplier: 2.5, duration: 4800, min: 25, max: 40 },
 } satisfies Record<Theme, object>
 
-export function interval(theme: Theme, sample = Math.random()) {
-  const { min, max } = climates[theme]
+const startupInterval = { min: 6, max: 10 }
+
+export function interval(theme: Theme | 'startup', sample = Math.random()) {
+  const { min, max } = theme === 'startup' ? startupInterval : climates[theme]
   return 1000 * (min + sample * (max - min))
 }
 
@@ -38,7 +40,7 @@ export function plumBreeze(bend: (phase: number, power: number) => void) {
 
   // A single timeout covers either writing inactivity or the next breeze.
   // A running frame hands scheduling back here after restoring the SVG.
-  function plan() {
+  function plan(startup = false) {
     clearTimeout(timer)
     timer = undefined
     if (!theme || !focused || document.hidden || modal) {
@@ -51,7 +53,7 @@ export function plumBreeze(bend: (phase: number, power: number) => void) {
       timer = window.setTimeout(plan, wait)
       return
     }
-    const delay = interval(theme)
+    const delay = interval(startup ? 'startup' : theme)
     const due = Date.now() + delay
     timer = window.setTimeout(() => {
       timer = undefined
@@ -78,16 +80,16 @@ export function plumBreeze(bend: (phase: number, power: number) => void) {
     frame = requestAnimationFrame(tick)
   }
 
-  function settle() {
+  function settle(startup = false) {
     if (frame !== undefined) settling ??= performance.now()
-    plan()
+    plan(startup)
   }
 
-  function update(next: Theme | undefined, stationary: boolean) {
+  function update(next: Theme | undefined, stationary: boolean, startup = false) {
     if (theme === next && ready === stationary) return
     theme = next
     ready = stationary
-    settle()
+    settle(startup)
   }
 
   function writing(event: Event) {

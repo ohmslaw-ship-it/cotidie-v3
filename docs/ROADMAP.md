@@ -114,7 +114,9 @@ Future enhancements include optional local and private Journal mood tracking, da
 - [x] **12.2D.2 · Occasional breeze** — [four theme profiles and randomized intervals](APPEARANCE.md#wild-plum-occasional-breeze--phase-122d2) after bloom. Editing and IME input require eight quiet seconds before a new interval. Focus, visibility, dialogs, sidebar space and reduced motion gate movement. No idle frame loop.
 - [x] Owner accepted 12.2D.2 behavior and selected Natural for greater visibility.
 - [x] **12.2D.2b · Wild Plum Natural breeze** — ported [studio variant 2](APPEARANCE.md#natural-breeze--phase-122d2b) and verified all four themes with the existing schedule and safeguards.
-- [ ] Stop after 12.2D.2b for owner visual review of `.tools/12.2D.2b/review/`.
+- [x] Owner visually approved the Natural breeze on desktop.
+- [x] **12.2D.2c · Wild Plum scheduling** — botanical sidebar and Natural breeze implementation complete with a [one-time startup wait and shorter theme intervals](APPEARANCE.md#breeze-scheduling--phase-122d2c).
+- [ ] Stop after 12.2D.2c for owner verification of the new scheduling on desktop.
 - [ ] **Settings redesign · Botanical accents preference** — offer Animated, Static and Off. Preserve reduced motion.
 
 - Review the definitive logo, text wordmark, application and tray icons, installer branding, surface hierarchy, responsive behavior and accessibility together.

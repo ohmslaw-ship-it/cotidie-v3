@@ -31,10 +31,10 @@ afterEach(() => {
 })
 
 it.each([
-  ['soft-dawn', 0.858, 2, 4200, 45, 65],
-  ['quiet-sage', 1.15, 1.7, 3600, 35, 50],
-  ['amber-dusk', 0.968, 2, 4000, 40, 60],
-  ['lunar-stillness', 0.58, 2.5, 4800, 55, 75],
+  ['soft-dawn', 0.858, 2, 4200, 20, 35],
+  ['quiet-sage', 1.15, 1.7, 3600, 15, 25],
+  ['amber-dusk', 0.968, 2, 4000, 20, 30],
+  ['lunar-stillness', 0.58, 2.5, 4800, 25, 40],
 ] as const)('uses the approved %s climate', (theme, base, multiplier, duration, min, max) => {
   expect(climates[theme]).toEqual({ base, multiplier, duration, min, max })
   expect(interval(theme, 0)).toBe(min * 1000)
@@ -42,8 +42,61 @@ it.each([
   expect(interval(theme, 1)).toBe(max * 1000)
 })
 
+it.each([0, 0.5, 1])('samples the startup wait after bloom at %s', (sample) => {
+  vi.mocked(Math.random).mockReturnValue(sample)
+  const delay = 6000 + sample * 4000
+  expect(interval('startup', sample)).toBe(delay)
+  advance(1650 + delay)
+  expect(bend).not.toHaveBeenCalled()
+  advance(100)
+  expect(bend).toHaveBeenCalled()
+})
+
+it('discards the introductory wait on blur and waits a full interval after recovery', () => {
+  advance(7500)
+  window.dispatchEvent(new Event('blur'))
+  expect(vi.getTimerCount()).toBe(0)
+  advance(60000)
+  window.dispatchEvent(new Event('focus'))
+  advance(14999)
+  expect(bend).not.toHaveBeenCalled()
+  advance(30)
+  expect(bend).toHaveBeenCalled()
+})
+
+it('requires eight quiet seconds and a regular wait after typing during the introduction', () => {
+  advance(5000)
+  const input = document.body.appendChild(document.createElement('input'))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  advance(22999)
+  expect(bend).not.toHaveBeenCalled()
+  advance(30)
+  expect(bend).toHaveBeenCalled()
+})
+
+it('replaces the introductory wait with the new theme interval', () => {
+  advance(5000)
+  motion.update({ ...sage, theme: 'amber-dusk', smooth: false })
+  advance(19999)
+  expect(bend).not.toHaveBeenCalled()
+  advance(30)
+  expect(bend.mock.lastCall![1]).toBe(0.968 * 2)
+})
+
+it('skips the introduction when reduced motion interrupts startup bloom', () => {
+  advance(800)
+  motion.update({ ...sage, animated: false })
+  expect(vi.getTimerCount()).toBe(0)
+  advance(30000)
+  motion.update(sage)
+  advance(14999)
+  expect(bend).not.toHaveBeenCalled()
+  advance(30)
+  expect(bend).toHaveBeenCalled()
+})
+
 it('waits for bloom, keeps one interval across ordinary updates and redraws it after settling', () => {
-  advance(36000)
+  advance(7000)
   motion.update(sage)
   advance(650)
   expect(bend).not.toHaveBeenCalled()
@@ -53,7 +106,7 @@ it('waits for bloom, keeps one interval across ordinary updates and redraws it a
   advance(3650)
   expect(bend).toHaveBeenLastCalledWith(0, 0)
   bend.mockClear()
-  advance(46000)
+  advance(22000)
   expect(bend).not.toHaveBeenCalled()
   expect(vi.getTimerCount()).toBe(1)
   advance(1100)
@@ -69,7 +122,7 @@ it.each(['input', 'textarea', 'div'])(
     const field = document.body.appendChild(document.createElement(tag))
     if (tag === 'div') Object.defineProperty(field, 'isContentEditable', { value: true })
     const emit = (name: string) => field.dispatchEvent(new Event(name, { bubbles: true }))
-    advance(38000)
+    advance(9000)
     emit('beforeinput')
     advance(90)
     expect(bend.mock.lastCall![1]).toBeGreaterThan(0)
@@ -83,7 +136,7 @@ it.each(['input', 'textarea', 'div'])(
     emit('compositionend')
     advance(7500)
     emit('input')
-    advance(42999)
+    advance(22999)
     expect(bend).not.toHaveBeenCalled()
     advance(30)
     expect(bend).toHaveBeenCalled()
@@ -91,14 +144,14 @@ it.each(['input', 'textarea', 'div'])(
 )
 
 it('settles the old movement during openness interpolation and then uses Lunar timing', () => {
-  advance(38000)
+  advance(9000)
   motion.update({ ...sage, theme: 'lunar-stillness', openness: 0.86 })
   advance(100)
   expect(bend.mock.lastCall![1]).toBeLessThan(1.15 * 1.7)
   advance(120)
   expect(bend).toHaveBeenLastCalledWith(0, 0)
   bend.mockClear()
-  advance(55400)
+  advance(25400)
   expect(bend).not.toHaveBeenCalled()
   advance(160)
   expect(bend).toHaveBeenLastCalledWith(expect.any(Number), 0.58 * 2.5)
@@ -107,14 +160,14 @@ it('settles the old movement during openness interpolation and then uses Lunar t
 it.each([{ collapsed: true }, { animated: false }, { room: false }])(
   'cancels and restores immediately for %o',
   (patch) => {
-    advance(38000)
+    advance(9000)
     motion.update({ ...sage, ...patch })
     expect(bend).toHaveBeenLastCalledWith(0, 0)
     expect(vi.getTimerCount()).toBe(0)
     motion.update(sage)
     motion.update({ ...sage, collapsed: true })
     motion.update(sage)
-    advance(34000)
+    advance(14000)
     expect(bend).toHaveBeenLastCalledWith(0, 0)
     advance(2300)
     expect(bend.mock.lastCall![1]).toBe(1.15 * 1.7)
@@ -122,25 +175,25 @@ it.each([{ collapsed: true }, { animated: false }, { room: false }])(
 )
 
 it('restarts a full wait after focus, visibility and dialog interruptions', async () => {
-  advance(38000)
+  advance(9000)
   window.dispatchEvent(new Event('blur'))
   expect(bend).toHaveBeenLastCalledWith(0, 0)
   expect(vi.getTimerCount()).toBe(0)
   window.dispatchEvent(new Event('focus'))
-  advance(34000)
+  advance(14000)
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
   document.dispatchEvent(new Event('visibilitychange'))
   expect(vi.getTimerCount()).toBe(0)
   hidden.mockReturnValue(false)
   document.dispatchEvent(new Event('visibilitychange'))
-  advance(34000)
+  advance(14000)
   const dialog = document.body.appendChild(document.createElement('dialog'))
   dialog.open = true
   dialog.dispatchEvent(new Event('toggle'))
   expect(vi.getTimerCount()).toBe(0)
   dialog.remove()
   await Promise.resolve()
-  advance(34999)
+  advance(14999)
   expect(bend).toHaveBeenLastCalledWith(0, 0)
   advance(50)
   expect(bend.mock.lastCall![1]).toBe(1.15 * 1.7)
@@ -149,9 +202,9 @@ it('restarts a full wait after focus, visibility and dialog interruptions', asyn
 it('discards an overdue timer after sleep instead of catching up', () => {
   advance(2000)
   vi.setSystemTime(Date.now() + 120000)
-  advance(35000)
+  advance(6000)
   expect(bend).not.toHaveBeenCalled()
   expect(vi.getTimerCount()).toBe(1)
-  advance(35000)
+  advance(15000)
   expect(bend.mock.lastCall![1]).toBe(1.15 * 1.7)
 })

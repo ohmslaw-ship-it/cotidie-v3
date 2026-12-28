@@ -121,14 +121,18 @@ Local files in `.tools/12.2D.1/review/` are separate from application assets.
 
 ## Wild Plum occasional breeze · Phase 12.2D.2
 
-Animated mode adds an occasional breeze after the approved bloom. The [breeze controller](../src/features/appearance/plumBreeze.ts) uses the appearance engine's resolved theme. It draws a fresh uniform interval after full bloom, after each breeze and when eligibility returns. A late timeout after sleep is discarded. Workspace navigation leaves the timer alone.
+### Breeze scheduling · Phase 12.2D.2c
+
+The owner approved Natural on desktop. The botanical sidebar and Natural breeze are complete pending owner verification of the timing. In Animated mode, only the initial startup bloom can schedule a 6–10 second wait. The sidebar must be expanded, visible and eligible when that bloom finishes. A skipped or interrupted introduction never retries. Workspace navigation leaves the timer alone.
+
+The [breeze controller](../src/features/appearance/plumBreeze.ts) independently samples a uniform rest interval for the resolved theme after each breeze and when eligibility returns. Sidebar expansion and theme changes use regular intervals once the drawing is stationary. A late timeout after sleep is discarded.
 
 | Theme           | Existing power | Multiplier | Duration | Rest interval |
 | --------------- | -------------: | ---------: | -------: | ------------: |
-| Soft Dawn       |          0.858 |       2.00 |    4.2 s |       45–65 s |
-| Quiet Sage      |          1.150 |       1.70 |    3.6 s |       35–50 s |
-| Amber Dusk      |          0.968 |       2.00 |    4.0 s |       40–60 s |
-| Lunar Stillness |          0.580 |       2.50 |    4.8 s |       55–75 s |
+| Soft Dawn       |          0.858 |       2.00 |    4.2 s |       20–35 s |
+| Quiet Sage      |          1.150 |       1.70 |    3.6 s |       15–25 s |
+| Amber Dusk      |          0.968 |       2.00 |    4.0 s |       20–30 s |
+| Lunar Stillness |          0.580 |       2.50 |    4.8 s |       25–40 s |
 
 - Editing in contenteditable areas, titles, search or other writable fields eases active movement to rest over 180ms. Only input and composition activity matters. The controller never reads keys or text. Composition blocks scheduling through completion. After eight quiet seconds, a full rest interval starts.
 - Manual and scheduled theme changes use the same short settle. Color and openness retain their existing transitions. The next interval uses the new theme after the sprig is stationary.

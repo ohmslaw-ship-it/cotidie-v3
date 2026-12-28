@@ -140,6 +140,10 @@ The owner approved the illustration and bloom. Keep their geometry and timing in
 
 The owner accepted the breeze behavior and chose [Natural](APPEARANCE.md#natural-breeze--phase-122d2b) for greater visibility at desktop scale. Use only variant 2 of the comparison studio. Apply its multiplier once to each existing theme power. Keep the illustration, bloom, schedule and interruption rules intact. Stop for review without adding controls.
 
+## Phase 12.2D.2c · Wild Plum breeze scheduling
+
+The owner approved Natural on desktop and found the waits too long. Allow one 6–10 second wait after the initial startup bloom. Discard interrupted waits and draw a fresh [regular theme interval](APPEARANCE.md#breeze-scheduling--phase-122d2c) when eligible again. Keep all motion and suppression rules unchanged. Stop for owner timing verification.
+
 ### Owner mandate for the final repository checkpoint
 
 After Phase 13 and final regression validation, present a disposition plan for removing proprietary source and internal materials from externally accessible GitHub and deciding any public distribution repository needs. Follow the [mandatory roadmap checkpoint](ROADMAP.md#mandatory-repository-and-distribution-checkpoint-after-phase-13). First preserve a complete secure private copy with source, history, references, build infrastructure, required assets including four bundled landscapes, licenses and legal notices. Verify private build and maintenance. Preserve runtime assets in distributions.

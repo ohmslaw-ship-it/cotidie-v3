@@ -24,6 +24,7 @@ export function plumMotion(
   breeze?: ReturnType<typeof plumBreeze>,
 ) {
   let previous: View | undefined
+  let startupBloom = false
   let progress = 1
   let lastBloom = -Infinity
   let lastFrame = 0
@@ -33,6 +34,7 @@ export function plumMotion(
   let frame: number | undefined
 
   function stopBloom() {
+    startupBloom = false
     clearTimeout(delay)
     if (frame !== undefined) cancelAnimationFrame(frame)
     delay = undefined
@@ -59,7 +61,10 @@ export function plumMotion(
     }
     paint(progress, openness)
     schedule()
-    if (progress === 1 && !shift) breeze?.update(previous?.theme, true)
+    if (progress === 1) {
+      if (!shift) breeze?.update(previous?.theme, true, startupBloom)
+      startupBloom = false
+    }
   }
 
   function begin() {
@@ -87,7 +92,8 @@ export function plumMotion(
       openness = view.openness
       if (!before || (expanded && performance.now() - lastBloom >= replayCooldown)) {
         progress = 0
-        if (!before) delay = window.setTimeout(begin, startupDelay)
+        startupBloom = !before
+        if (startupBloom) delay = window.setTimeout(begin, startupDelay)
         else begin()
       }
     } else if (!view.smooth) {
